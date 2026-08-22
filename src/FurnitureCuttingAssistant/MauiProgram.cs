@@ -23,6 +23,11 @@ public static class MauiProgram
 			Path.Combine(FileSystem.AppDataDirectory, Data.Database.DatabaseConstants.FileName),
 			services.GetRequiredService<Data.Migrations.MigrationRunner>(),
 			services.GetRequiredService<ILogger<Data.Database.DatabaseService>>()));
+		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IProjectRepository, Data.Repositories.ProjectRepository>();
+		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IFurnitureElementRepository, Data.Repositories.FurnitureElementRepository>();
+		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IPartRepository, Data.Repositories.PartRepository>();
+		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IMaterialRepository, Data.Repositories.MaterialRepository>();
+		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IEdgeBandRepository, Data.Repositories.EdgeBandRepository>();
 
 #if DEBUG
 		builder.Logging.AddDebug();
