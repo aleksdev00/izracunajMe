@@ -7,7 +7,6 @@ public partial class AppShell : Shell
         InitializeComponent();
         ProjectsContent.Content = projectsPage;
         MaterialsContent.Content = materialsPage;
-        SettingsContent.Content = new PlaceholderPage("Podešavanja", "Podešavanja će biti dostupna u kasnijoj fazi.");
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.NewProject, typeof(Features.Projects.NewProjectPage));
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.ProjectDetails, typeof(Features.Projects.ProjectDetailsPage));
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.ProjectMaterials, typeof(Features.Materials.ProjectMaterialsPage));
@@ -23,20 +22,4 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.FinalPartsList, typeof(Features.FinalPartsList.FinalPartsListPage));
     }
 
-    private sealed class PlaceholderPage : ContentPage
-    {
-        public PlaceholderPage(string title, string message)
-        {
-            Title = title;
-            Content = new VerticalStackLayout
-            {
-                Padding = new Thickness(16, 20), Spacing = 12,
-                Children =
-                {
-                    new Label { Text = title, Style = Application.Current?.Resources["PageTitle"] as Style },
-                    new Label { Text = message, Style = Application.Current?.Resources["SecondaryBody"] as Style }
-                }
-            };
-        }
-    }
 }
