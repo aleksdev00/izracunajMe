@@ -25,6 +25,7 @@
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Migrations\*.cs" Link="Data\Migrations\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Entities\*.cs" Link="Data\Entities\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Repositories\*.cs" Link="Data\Repositories\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Seed\*.cs" Link="Data\Seed\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
