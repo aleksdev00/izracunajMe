@@ -39,6 +39,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<Features.EdgeBanding.EdgeBandingViewModel>();
 		builder.Services.AddTransient<Features.EdgeBanding.EdgeBandEditorPage>();
 		builder.Services.AddTransient<Features.EdgeBanding.EdgeBandEditorViewModel>();
+		builder.Services.AddTransient<Features.FinalPartsList.FinalPartsListPage>();
+		builder.Services.AddTransient<Features.FinalPartsList.FinalPartsListViewModel>();
 		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration001InitialSchema>();
 		builder.Services.AddSingleton<Data.Migrations.MigrationRunner>();
 		builder.Services.AddSingleton<Data.Database.IDatabaseService>(services => new Data.Database.DatabaseService(
@@ -51,11 +53,13 @@ public static class MauiProgram
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IPartRepository, Data.Repositories.PartRepository>();
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IMaterialRepository, Data.Repositories.MaterialRepository>();
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IEdgeBandRepository, Data.Repositories.EdgeBandRepository>();
+		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IFinalPartsListRepository, Data.Repositories.FinalPartsListRepository>();
 		builder.Services.AddSingleton<Core.Application.Services.IProjectService, Core.Application.Services.ProjectService>();
 		builder.Services.AddSingleton<Core.Application.Services.IFurnitureElementService, Core.Application.Services.FurnitureElementService>();
 		builder.Services.AddSingleton<Core.Application.Services.IPartService, Core.Application.Services.PartService>();
 		builder.Services.AddSingleton<Core.Application.Services.IMaterialService, Core.Application.Services.MaterialService>();
 		builder.Services.AddSingleton<Core.Application.Services.IEdgeBandService, Core.Application.Services.EdgeBandService>();
+		builder.Services.AddSingleton<Core.Application.Services.IFinalPartsListService, Core.Application.Services.FinalPartsListService>();
 
 #if DEBUG
 		builder.Logging.AddDebug();

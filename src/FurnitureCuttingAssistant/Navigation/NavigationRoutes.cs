@@ -15,4 +15,5 @@ public static class NavigationRoutes
     public const string EditPart = "part/edit";
     public const string EdgeBanding = "part/edge-banding";
     public const string NewEdgeBand = "edge-band/new";
+    public const string FinalPartsList = "project/final-parts";
 }

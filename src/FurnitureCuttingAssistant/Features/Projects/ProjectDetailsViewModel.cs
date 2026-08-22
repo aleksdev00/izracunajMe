@@ -101,6 +101,7 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IMaterial
     [RelayCommand] private Task OpenMaterialsAsync() => navigation.GoToProjectMaterialsAsync(projectId);
     [RelayCommand] private Task AddElementAsync() => navigation.GoToNewElementAsync(projectId);
     [RelayCommand] private Task OpenElementAsync(Guid id) => navigation.GoToElementDetailsAsync(id);
+    [RelayCommand] private Task OpenFinalPartsListAsync() => navigation.GoToFinalPartsListAsync(projectId);
 
     private async Task ShowNotFoundAsync()
     {
