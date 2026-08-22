@@ -41,6 +41,7 @@ public partial class PartEditorViewModel(
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private bool isLoading=true;
     [ObservableProperty] private bool isNotFound;
+    [ObservableProperty] private string edgeBandSummary="Bez kanta";
     public bool IsEdit=>partId!=Guid.Empty;
     public bool HasContent=>!IsLoading&&!IsNotFound;
     partial void OnIsLoadingChanged(bool value)=>OnPropertyChanged(nameof(HasContent));
@@ -64,6 +65,7 @@ public partial class PartEditorViewModel(
                 await LoadMaterialsAsync();
                 var selected=projectMaterials.FirstOrDefault(x=>x.Id==selectedMaterialId)??await materials.GetMaterialAsync(selectedMaterialId);
                 if(selected is not null)SetSelectedMaterial(selected);
+                EdgeBandSummary=PartPresentation.EdgeSummary(part.EdgeBandAssignments);
             }
             else if(Guid.TryParse(elementIdText,out elementId))
             {
@@ -76,7 +78,17 @@ public partial class PartEditorViewModel(
         finally{IsLoading=false;}
     }
 
-    public async Task RefreshMaterialsAsync(){if(projectId!=Guid.Empty&&!IsBusy)await LoadMaterialsAsync();}
+    public async Task RefreshAsync()
+    {
+        if(projectId!=Guid.Empty&&!IsBusy)await LoadMaterialsAsync();
+        if(partId!=Guid.Empty&&!IsBusy)
+        {
+            var part=await parts.GetPartAsync(partId);
+            if(part is not null)EdgeBandSummary=PartPresentation.EdgeSummary(part.EdgeBandAssignments);
+        }
+    }
+
+    [RelayCommand] private Task ConfigureEdgeBandingAsync()=>partId==Guid.Empty?Task.CompletedTask:navigation.GoToEdgeBandingAsync(partId);
 
     [RelayCommand]
     private async Task SelectMaterialAsync()

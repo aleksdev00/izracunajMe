@@ -19,6 +19,8 @@ public sealed class ShellNavigationService : IAppNavigationService
     public Task GoToEditElementAsync(Guid elementId) => Shell.Current.GoToAsync($"{NavigationRoutes.EditElement}?elementId={elementId:D}");
     public Task GoToNewPartAsync(Guid elementId) => Shell.Current.GoToAsync($"{NavigationRoutes.NewPart}?elementId={elementId:D}");
     public Task GoToEditPartAsync(Guid partId) => Shell.Current.GoToAsync($"{NavigationRoutes.EditPart}?partId={partId:D}");
+    public Task GoToEdgeBandingAsync(Guid partId) => Shell.Current.GoToAsync($"{NavigationRoutes.EdgeBanding}?partId={partId:D}");
+    public Task GoToNewEdgeBandAsync() => Shell.Current.GoToAsync(NavigationRoutes.NewEdgeBand);
     public Task GoToElementAfterPartAsync(Guid elementId) => Shell.Current.GoToAsync($"../{NavigationRoutes.ElementDetails}?elementId={elementId:D}");
     public Task GoBackAsync() => Shell.Current.GoToAsync("..");
 

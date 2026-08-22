@@ -18,6 +18,8 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.ElementDetails, typeof(Features.Elements.ElementDetailsPage));
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.NewPart, typeof(Features.Parts.PartEditorPage));
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.EditPart, typeof(Features.Parts.PartEditorPage));
+        Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.EdgeBanding, typeof(Features.EdgeBanding.EdgeBandingPage));
+        Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.NewEdgeBand, typeof(Features.EdgeBanding.EdgeBandEditorPage));
     }
 
     private sealed class PlaceholderPage : ContentPage

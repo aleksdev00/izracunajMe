@@ -13,4 +13,6 @@ public static class NavigationRoutes
     public const string EditElement = "element/edit";
     public const string NewPart = "part/new";
     public const string EditPart = "part/edit";
+    public const string EdgeBanding = "part/edge-banding";
+    public const string NewEdgeBand = "edge-band/new";
 }

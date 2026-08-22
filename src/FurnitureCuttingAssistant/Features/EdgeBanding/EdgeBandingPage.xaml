@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="FurnitureCuttingAssistant.Features.EdgeBanding.EdgeBandingPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:edge="clr-namespace:FurnitureCuttingAssistant.Features.EdgeBanding" xmlns:shared="clr-namespace:FurnitureCuttingAssistant.Features.Shared.Components" x:DataType="edge:EdgeBandingViewModel" Title="{Binding Title}">
+ <Grid>
+  <ScrollView IsVisible="{Binding HasContent}"><VerticalStackLayout Padding="16,20,16,36" Spacing="18" MaximumWidthRequest="620" HorizontalOptions="Fill">
+   <Label Text="{Binding Title}" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1"/>
+   <Border Style="{StaticResource CardBorder}"><VerticalStackLayout Spacing="6"><Grid ColumnDefinitions="*,Auto"><Label Text="{Binding PartSummary}" Style="{StaticResource CardTitle}"/><Label Grid.Column="1" Text="{Binding MaterialSummary}" Style="{StaticResource SecondaryBody}"/></Grid><Label Text="{Binding DimensionsText}" Style="{StaticResource DimensionPrimary}"/></VerticalStackLayout></Border>
+   <shared:EdgeBandBoardView LengthText="{Binding LengthText}" WidthText="{Binding WidthText}" DimensionText="{Binding DimensionsText}" TopSelected="{Binding TopSelected}" RightSelected="{Binding RightSelected}" BottomSelected="{Binding BottomSelected}" LeftSelected="{Binding LeftSelected}" ActiveEdge="{Binding ActiveEdge}" EdgeTappedCommand="{Binding EdgeTappedCommand}"/>
+   <Label Text="Dodirni ivicu da izabereš kant." Style="{StaticResource SecondaryBody}"/>
+   <Label Text="{Binding SelectedEdgesText}" Style="{StaticResource SecondaryBody}"/>
+   <Label Text="{Binding AssignmentDetailsText}" Style="{StaticResource Caption}"/>
+   <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyConverter}}"/>
+  </VerticalStackLayout></ScrollView>
+  <Grid IsVisible="{Binding IsPickerOpen}" BackgroundColor="#88000000" ZIndex="10">
+   <Grid.GestureRecognizers><TapGestureRecognizer Command="{Binding ClosePickerCommand}"/></Grid.GestureRecognizers>
+   <Border VerticalOptions="End" BackgroundColor="{AppThemeBinding Light={StaticResource Surface}, Dark={StaticResource SurfaceDark}}" Stroke="{AppThemeBinding Light={StaticResource Border}, Dark={StaticResource BorderDark}}" StrokeShape="RoundRectangle 20,20,0,0" Padding="16,10,16,24" MaximumHeightRequest="650">
+    <Border.GestureRecognizers><TapGestureRecognizer/></Border.GestureRecognizers>
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="12">
+     <BoxView HeightRequest="4" WidthRequest="42" CornerRadius="2" Color="{AppThemeBinding Light={StaticResource ForegroundMuted}, Dark={StaticResource ForegroundMutedDark}}" HorizontalOptions="Center"/>
+     <VerticalStackLayout Grid.Row="1"><Label Text="{Binding PickerTitle}" Style="{StaticResource SectionTitle}"/><Label Text="Izaberi kant za ovu ivicu" Style="{StaticResource SecondaryBody}"/></VerticalStackLayout>
+     <SearchBar Grid.Row="2" Placeholder="Pretraži naziv ili šifru" Text="{Binding SearchText}" SearchCommand="{Binding SearchCommand}" MinimumHeightRequest="48"/>
+     <CollectionView Grid.Row="3" ItemsSource="{Binding PickerItems}" SelectionMode="None"><CollectionView.ItemTemplate><DataTemplate x:DataType="edge:EdgeBandPickerItem"><Border Style="{StaticResource SelectableCard}" Margin="0,3"><Border.GestureRecognizers><TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type edge:EdgeBandingViewModel}}, Path=SelectCommand}" CommandParameter="{Binding}"/></Border.GestureRecognizers><Grid ColumnDefinitions="40,*" MinimumHeightRequest="52"><Label Text="{Binding SelectionMark}" FontSize="24" TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" VerticalTextAlignment="Center"/><VerticalStackLayout Grid.Column="1" VerticalOptions="Center"><Label Text="{Binding Name}" Style="{StaticResource CardTitle}"/><Label Text="{Binding Metadata}" Style="{StaticResource SecondaryBody}" IsVisible="{Binding HasMetadata}"/></VerticalStackLayout></Grid></Border></DataTemplate></CollectionView.ItemTemplate></CollectionView>
+     <Button Grid.Row="4" Text="+ Dodaj kant ručno" Style="{StaticResource SecondaryButton}" Command="{Binding CreateCommand}"/>
+     <Button Grid.Row="5" Text="Potvrdi izbor" Style="{StaticResource PrimaryButton}" Command="{Binding ConfirmCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"/>
+    </Grid>
+   </Border>
+  </Grid>
+ </Grid>
+</ContentPage>

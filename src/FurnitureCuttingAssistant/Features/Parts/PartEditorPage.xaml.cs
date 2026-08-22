@@ -7,5 +7,5 @@ public partial class PartEditorPage : ContentPage, IQueryAttributable
     public void ApplyQueryAttributes(IDictionary<string,object> query)=>_=viewModel.InitializeAsync(
         query.TryGetValue("elementId",out var elementId)?elementId?.ToString():null,
         query.TryGetValue("partId",out var partId)?partId?.ToString():null);
-    protected override void OnAppearing(){base.OnAppearing();_=viewModel.RefreshMaterialsAsync();}
+    protected override void OnAppearing(){base.OnAppearing();_=viewModel.RefreshAsync();}
 }

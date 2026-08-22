@@ -13,6 +13,8 @@ public interface IAppNavigationService
     Task GoToEditElementAsync(Guid elementId);
     Task GoToNewPartAsync(Guid elementId);
     Task GoToEditPartAsync(Guid partId);
+    Task GoToEdgeBandingAsync(Guid partId);
+    Task GoToNewEdgeBandAsync();
     Task GoToElementAfterPartAsync(Guid elementId);
     Task GoBackAsync();
     Task<string?> ShowProjectActionsAsync(string projectName);
