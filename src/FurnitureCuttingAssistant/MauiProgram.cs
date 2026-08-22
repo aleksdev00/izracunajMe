@@ -23,6 +23,12 @@ public static class MauiProgram
 		builder.Services.AddTransient<Features.Projects.NewProjectViewModel>();
 		builder.Services.AddTransient<Features.Projects.ProjectDetailsPage>();
 		builder.Services.AddTransient<Features.Projects.ProjectDetailsViewModel>();
+		builder.Services.AddTransient<Features.Materials.MaterialCatalogPage>();
+		builder.Services.AddTransient<Features.Materials.MaterialCatalogViewModel>();
+		builder.Services.AddTransient<Features.Materials.ProjectMaterialsPage>();
+		builder.Services.AddTransient<Features.Materials.ProjectMaterialsViewModel>();
+		builder.Services.AddTransient<Features.Materials.MaterialEditorPage>();
+		builder.Services.AddTransient<Features.Materials.MaterialEditorViewModel>();
 		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration001InitialSchema>();
 		builder.Services.AddSingleton<Data.Migrations.MigrationRunner>();
 		builder.Services.AddSingleton<Data.Database.IDatabaseService>(services => new Data.Database.DatabaseService(

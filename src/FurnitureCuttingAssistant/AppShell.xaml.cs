@@ -2,14 +2,17 @@
 
 public partial class AppShell : Shell
 {
-    public AppShell(Features.Projects.ProjectsPage projectsPage)
+    public AppShell(Features.Projects.ProjectsPage projectsPage, Features.Materials.MaterialCatalogPage materialsPage)
     {
         InitializeComponent();
         ProjectsContent.Content = projectsPage;
-        MaterialsContent.Content = new PlaceholderPage("Materijali", "Upravljanje materijalima biće dostupno u sledećoj fazi.");
+        MaterialsContent.Content = materialsPage;
         SettingsContent.Content = new PlaceholderPage("Podešavanja", "Podešavanja će biti dostupna u kasnijoj fazi.");
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.NewProject, typeof(Features.Projects.NewProjectPage));
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.ProjectDetails, typeof(Features.Projects.ProjectDetailsPage));
+        Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.ProjectMaterials, typeof(Features.Materials.ProjectMaterialsPage));
+        Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.MaterialCatalog, typeof(Features.Materials.MaterialCatalogPage));
+        Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.NewMaterial, typeof(Features.Materials.MaterialEditorPage));
     }
 
     private sealed class PlaceholderPage : ContentPage

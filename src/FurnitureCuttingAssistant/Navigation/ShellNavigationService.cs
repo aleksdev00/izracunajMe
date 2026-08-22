@@ -11,6 +11,9 @@ public sealed class ShellNavigationService : IAppNavigationService
     }
 
     public Task GoToProjectsAsync() => Shell.Current.GoToAsync($"//{NavigationRoutes.Projects}");
+    public Task GoToProjectMaterialsAsync(Guid projectId) => Shell.Current.GoToAsync($"{NavigationRoutes.ProjectMaterials}?projectId={projectId:D}");
+    public Task GoToMaterialCatalogAsync(Guid projectId) => Shell.Current.GoToAsync($"{NavigationRoutes.MaterialCatalog}?projectId={projectId:D}");
+    public Task GoToNewMaterialAsync(Guid? projectId = null) => Shell.Current.GoToAsync(projectId.HasValue ? $"{NavigationRoutes.NewMaterial}?projectId={projectId.Value:D}" : NavigationRoutes.NewMaterial);
     public Task GoBackAsync() => Shell.Current.GoToAsync("..");
 
     public Task<string?> ShowProjectActionsAsync(string projectName) =>
@@ -23,4 +26,6 @@ public sealed class ShellNavigationService : IAppNavigationService
         Shell.Current.DisplayAlertAsync("Obriši projekat?", $"Projekat „{projectName}“, svi elementi i delovi biće trajno obrisani.", "Obriši projekat", "Odustani");
 
     public Task ShowMessageAsync(string title, string message) => Shell.Current.DisplayAlertAsync(title, message, "U redu");
+    public Task<bool> ConfirmRemoveMaterialAsync(string materialName) =>
+        Shell.Current.DisplayAlertAsync("Ukloni iz projekta?", $"„{materialName}“ će ostati u katalogu materijala.", "Ukloni", "Odustani");
 }

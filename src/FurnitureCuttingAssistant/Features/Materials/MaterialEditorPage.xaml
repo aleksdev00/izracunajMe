@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="FurnitureCuttingAssistant.Features.Materials.MaterialEditorPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:materials="clr-namespace:FurnitureCuttingAssistant.Features.Materials" x:DataType="materials:MaterialEditorViewModel" Title="Novi materijal">
+ <ScrollView><VerticalStackLayout Padding="16,20,16,32" Spacing="16" MaximumWidthRequest="600" HorizontalOptions="Fill">
+  <Label Text="Novi materijal" Style="{StaticResource PageTitle}"/>
+  <VerticalStackLayout Spacing="5"><Label Text="Naziv"/><Entry Text="{Binding Name}" ReturnType="Next"/><Label Text="{Binding NameError}" Style="{StaticResource ErrorText}" IsVisible="{Binding NameError, Converter={StaticResource StringNotEmptyConverter}}"/></VerticalStackLayout>
+  <VerticalStackLayout Spacing="5"><Label Text="Šifra / dekor"/><Entry Text="{Binding Code}" ReturnType="Next"/></VerticalStackLayout>
+  <VerticalStackLayout Spacing="5"><Label Text="Tip materijala"/><Picker Title="Izaberi tip materijala" ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}"/><Label Text="{Binding TypeError}" Style="{StaticResource ErrorText}" IsVisible="{Binding TypeError, Converter={StaticResource StringNotEmptyConverter}}"/></VerticalStackLayout>
+  <VerticalStackLayout Spacing="5"><Label Text="Debljina (mm)"/><Entry Text="{Binding ThicknessText}" Keyboard="Numeric" ReturnType="Done"/><Label Text="{Binding ThicknessError}" Style="{StaticResource ErrorText}" IsVisible="{Binding ThicknessError, Converter={StaticResource StringNotEmptyConverter}}"/></VerticalStackLayout>
+  <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyConverter}}"/>
+  <Button Text="Sačuvaj materijal" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}"/>
+ </VerticalStackLayout></ScrollView>
+</ContentPage>

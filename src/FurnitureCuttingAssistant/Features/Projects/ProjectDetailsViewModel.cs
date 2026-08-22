@@ -3,16 +3,21 @@ using CommunityToolkit.Mvvm.Input;
 using FurnitureCuttingAssistant.Core.Application.Services;
 using FurnitureCuttingAssistant.Core.Domain.Entities;
 using FurnitureCuttingAssistant.Navigation;
+using FurnitureCuttingAssistant.Features.Materials;
+using System.Collections.ObjectModel;
 
 namespace FurnitureCuttingAssistant.Features.Projects;
 
-public partial class ProjectDetailsViewModel(IProjectService projects, IAppNavigationService navigation) : ObservableObject
+public partial class ProjectDetailsViewModel(IProjectService projects, IMaterialService materials, IAppNavigationService navigation) : ObservableObject
 {
     private Guid projectId;
     private Project? project;
     [ObservableProperty] private string title = "Projekat";
     [ObservableProperty] private string? note;
     [ObservableProperty] private string elementCountText = "0 elemenata";
+    [ObservableProperty] private string materialCountText = "0 materijala u projektu";
+    public ObservableCollection<MaterialCardModel> MaterialItems { get; } = [];
+    public bool HasMaterials => MaterialItems.Count > 0;
     [ObservableProperty] private bool hasNote;
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private bool isNotFound;
@@ -38,6 +43,10 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IAppNavig
             if (summary is null) { await ShowNotFoundAsync(); return; }
             project = summary.Project; Title = project.Name; Note = project.Note; HasNote = !string.IsNullOrWhiteSpace(Note);
             ElementCountText = ProjectPresentation.ElementCount(summary.ElementCount); IsNotFound = false; OnPropertyChanged(nameof(HasProject));
+            var assigned = await materials.GetProjectMaterialsAsync(projectId);
+            MaterialItems.Clear(); foreach (var material in assigned.Take(3)) MaterialItems.Add(new(material, true));
+            MaterialCountText = assigned.Count == 1 ? "1 materijal u projektu" : $"{assigned.Count} materijala u projektu";
+            OnPropertyChanged(nameof(HasMaterials));
         }
         catch { ErrorMessage = "Projekat nije učitan. Pokušaj ponovo."; }
         finally { IsBusy = false; }
@@ -83,6 +92,7 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IAppNavig
     }
 
     [RelayCommand] private Task BackAsync() => navigation.GoBackAsync();
+    [RelayCommand] private Task OpenMaterialsAsync() => navigation.GoToProjectMaterialsAsync(projectId);
 
     private async Task ShowNotFoundAsync()
     {
