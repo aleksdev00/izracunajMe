@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FurnitureCuttingAssistant.Core.Application.Services;
 using FurnitureCuttingAssistant.Core.Application.Validation;
+using FurnitureCuttingAssistant.Core.Calculations;
 using FurnitureCuttingAssistant.Core.Domain.Entities;
 using FurnitureCuttingAssistant.Core.Domain.Enums;
 using FurnitureCuttingAssistant.Features.Shared.Presentation;
@@ -13,8 +14,10 @@ public partial class PartEditorViewModel(
     IPartService parts,
     IFurnitureElementService elements,
     IMaterialService materials,
+    IInternalDimensionCalculator internalDimensionCalculator,
     IAppNavigationService navigation) : ObservableObject
 {
+    private readonly PartDimensionCalculationSession calculationSession = new(internalDimensionCalculator);
     private Guid partId;
     private Guid elementId;
     private Guid projectId;
@@ -42,6 +45,16 @@ public partial class PartEditorViewModel(
     [ObservableProperty] private bool isLoading=true;
     [ObservableProperty] private bool isNotFound;
     [ObservableProperty] private string edgeBandSummary="Bez kanta";
+    [ObservableProperty] private bool isCalculationHelperVisible;
+    [ObservableProperty] private bool applyToLength=true;
+    [ObservableProperty] private string calculationExternalText=string.Empty;
+    [ObservableProperty] private string calculationFirstThicknessText=string.Empty;
+    [ObservableProperty] private string calculationSecondThicknessText=string.Empty;
+    [ObservableProperty] private string calculationResultText="—";
+    [ObservableProperty] private string? calculationError;
+    private decimal? calculatedDimension;
+    public string SelectedCalculationTargetText=>ApplyToLength?"Izabrano: Dužina":"Izabrano: Širina";
+    partial void OnApplyToLengthChanged(bool value)=>OnPropertyChanged(nameof(SelectedCalculationTargetText));
     public bool IsEdit=>partId!=Guid.Empty;
     public bool HasContent=>!IsLoading&&!IsNotFound;
     partial void OnIsLoadingChanged(bool value)=>OnPropertyChanged(nameof(HasContent));
@@ -99,6 +112,59 @@ public partial class PartEditorViewModel(
     }
 
     [RelayCommand] private Task ManageMaterialsAsync()=>navigation.GoToProjectMaterialsAsync(projectId);
+
+    [RelayCommand]
+    private void OpenCalculationHelper()
+    {
+        IsCalculationHelperVisible=true;
+        CalculationError=null;
+        Recalculate();
+    }
+
+    [RelayCommand]
+    private void CancelCalculation()
+    {
+        IsCalculationHelperVisible=false;
+        CalculationError=null;
+    }
+
+    [RelayCommand]
+    private void SelectCalculationTarget(string target)
+    {
+        ApplyToLength=!string.Equals(target,"Width",StringComparison.Ordinal);
+    }
+
+    [RelayCommand]
+    private void ApplyCalculation()
+    {
+        Recalculate();
+        if(!calculatedDimension.HasValue)return;
+        var length=LengthText;
+        var width=WidthText;
+        PartDimensionCalculationSession.Apply(ApplyToLength?PartDimensionTarget.Length:PartDimensionTarget.Width,calculatedDimension.Value,ref length,ref width);
+        LengthText=length;
+        WidthText=width;
+        if(ApplyToLength)LengthError=null;else WidthError=null;
+        IsCalculationHelperVisible=false;
+    }
+
+    partial void OnCalculationExternalTextChanged(string value)=>Recalculate();
+    partial void OnCalculationFirstThicknessTextChanged(string value)=>Recalculate();
+    partial void OnCalculationSecondThicknessTextChanged(string value)=>Recalculate();
+
+    private void Recalculate()
+    {
+        var result=calculationSession.Calculate(CalculationExternalText,CalculationFirstThicknessText,CalculationSecondThicknessText);
+        calculatedDimension=result.IsSuccess?result.Value:null;
+        CalculationResultText=result.IsSuccess?$"{NumericPresentation.Decimal(result.Value!.Value)} mm":"—";
+        CalculationError=result.ErrorCode switch
+        {
+            CalculationErrorCode.MissingInput=>"Nedostaju podaci za izračunavanje.",
+            CalculationErrorCode.NonPositiveInput=>"Sve mere moraju biti veće od 0.",
+            CalculationErrorCode.NonPositiveResult=>"Nije moguće izračunati unutrašnju meru. Debljine su veće od dostupne mere.",
+            _=>null
+        };
+    }
 
     [RelayCommand]
     private async Task SaveAsync()

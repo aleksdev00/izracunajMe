@@ -17,6 +17,7 @@ public static class MauiProgram
 
 		builder.Services.AddSingleton<AppShell>();
 		builder.Services.AddSingleton<Navigation.IAppNavigationService, Navigation.ShellNavigationService>();
+		builder.Services.AddSingleton<Core.Calculations.IInternalDimensionCalculator, Core.Calculations.InternalDimensionCalculator>();
 		builder.Services.AddTransient<Features.Projects.ProjectsPage>();
 		builder.Services.AddTransient<Features.Projects.ProjectsViewModel>();
 		builder.Services.AddTransient<Features.Projects.NewProjectPage>();
