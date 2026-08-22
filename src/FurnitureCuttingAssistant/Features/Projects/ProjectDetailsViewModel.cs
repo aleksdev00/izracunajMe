@@ -4,11 +4,12 @@ using FurnitureCuttingAssistant.Core.Application.Services;
 using FurnitureCuttingAssistant.Core.Domain.Entities;
 using FurnitureCuttingAssistant.Navigation;
 using FurnitureCuttingAssistant.Features.Materials;
+using FurnitureCuttingAssistant.Features.Elements;
 using System.Collections.ObjectModel;
 
 namespace FurnitureCuttingAssistant.Features.Projects;
 
-public partial class ProjectDetailsViewModel(IProjectService projects, IMaterialService materials, IAppNavigationService navigation) : ObservableObject
+public partial class ProjectDetailsViewModel(IProjectService projects, IMaterialService materials, IFurnitureElementService elements, IAppNavigationService navigation) : ObservableObject
 {
     private Guid projectId;
     private Project? project;
@@ -17,7 +18,9 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IMaterial
     [ObservableProperty] private string elementCountText = "0 elemenata";
     [ObservableProperty] private string materialCountText = "0 materijala u projektu";
     public ObservableCollection<MaterialCardModel> MaterialItems { get; } = [];
+    public ObservableCollection<ElementCardModel> ElementItems { get; } = [];
     public bool HasMaterials => MaterialItems.Count > 0;
+    public bool HasElements => ElementItems.Count > 0;
     [ObservableProperty] private bool hasNote;
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private bool isNotFound;
@@ -43,6 +46,9 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IMaterial
             if (summary is null) { await ShowNotFoundAsync(); return; }
             project = summary.Project; Title = project.Name; Note = project.Note; HasNote = !string.IsNullOrWhiteSpace(Note);
             ElementCountText = ProjectPresentation.ElementCount(summary.ElementCount); IsNotFound = false; OnPropertyChanged(nameof(HasProject));
+            var projectElements = await elements.GetElementsAsync(projectId);
+            ElementItems.Clear(); foreach (var element in projectElements) ElementItems.Add(ElementCardModel.From(element));
+            OnPropertyChanged(nameof(HasElements));
             var assigned = await materials.GetProjectMaterialsAsync(projectId);
             MaterialItems.Clear(); foreach (var material in assigned.Take(3)) MaterialItems.Add(new(material, true));
             MaterialCountText = assigned.Count == 1 ? "1 materijal u projektu" : $"{assigned.Count} materijala u projektu";
@@ -93,6 +99,8 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IMaterial
 
     [RelayCommand] private Task BackAsync() => navigation.GoBackAsync();
     [RelayCommand] private Task OpenMaterialsAsync() => navigation.GoToProjectMaterialsAsync(projectId);
+    [RelayCommand] private Task AddElementAsync() => navigation.GoToNewElementAsync(projectId);
+    [RelayCommand] private Task OpenElementAsync(Guid id) => navigation.GoToElementDetailsAsync(id);
 
     private async Task ShowNotFoundAsync()
     {

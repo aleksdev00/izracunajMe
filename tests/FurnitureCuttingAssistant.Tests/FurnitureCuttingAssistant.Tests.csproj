@@ -23,6 +23,8 @@
   <ItemGroup>
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Projects\ProjectPresentation.cs" Link="Presentation\ProjectPresentation.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Materials\MaterialPresentation.cs" Link="Presentation\MaterialPresentation.cs" />
+    <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Shared\Presentation\NumericPresentation.cs" Link="Presentation\NumericPresentation.cs" />
+    <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Elements\ElementPresentation.cs" Link="Presentation\ElementPresentation.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Database\*.cs" Link="Data\Database\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Migrations\*.cs" Link="Data\Migrations\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Entities\*.cs" Link="Data\Entities\%(Filename)%(Extension)" />

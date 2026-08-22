@@ -13,6 +13,8 @@ public sealed class FurnitureElementService(IFurnitureElementRepository reposito
         var validation = FurnitureElementValidator.Validate(element);
         if (!validation.IsValid) return ApplicationResult<FurnitureElement>.ValidationFailure(validation);
         if (element.Id == Guid.Empty) element.Id = Guid.NewGuid();
+        var existing = await repository.GetByProjectIdAsync(element.ProjectId, ct);
+        element.SortOrder = existing.Count == 0 ? 0 : existing.Max(x => x.SortOrder) + 1;
         var now = DateTimeOffset.UtcNow; element.CreatedAt = element.UpdatedAt = now;
         await repository.AddAsync(element, ct);
         return ApplicationResult<FurnitureElement>.Success(element);

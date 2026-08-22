@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="FurnitureCuttingAssistant.Features.Elements.ElementDetailsPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:elements="clr-namespace:FurnitureCuttingAssistant.Features.Elements" x:DataType="elements:ElementDetailsViewModel" Title="{Binding Title}">
+ <ScrollView><VerticalStackLayout Padding="16,20,16,32" Spacing="20" MaximumWidthRequest="600" HorizontalOptions="Fill">
+  <VerticalStackLayout IsVisible="{Binding HasContent}" Spacing="20">
+   <Label Text="{Binding Title}" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1"/>
+   <Border Style="{StaticResource SelectableCard}"><VerticalStackLayout Spacing="8"><Grid ColumnDefinitions="*,Auto"><Label Text="Ukupne dimenzije" Style="{StaticResource SecondaryBody}" VerticalOptions="Center"/><Button Grid.Column="1" Text="Izmeni" Style="{StaticResource GhostButton}" Command="{Binding EditCommand}"/></Grid><Label Text="{Binding DimensionsText}" Style="{StaticResource DimensionText}"/><Label Text="{Binding Note}" Style="{StaticResource SecondaryBody}" IsVisible="{Binding HasNote}"/></VerticalStackLayout></Border>
+   <Label Text="Delovi" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="Level2"/>
+   <Border Style="{StaticResource CardBorder}"><Label Text="Još nema delova." Style="{StaticResource SecondaryBody}" HorizontalTextAlignment="Center"/></Border>
+   <Button Text="Obriši element" Style="{StaticResource DestructiveButton}" Command="{Binding DeleteCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}" HorizontalOptions="Fill"/>
+  </VerticalStackLayout>
+  <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"/>
+  <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyConverter}}"/>
+ </VerticalStackLayout></ScrollView>
+</ContentPage>

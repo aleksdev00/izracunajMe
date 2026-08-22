@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="FurnitureCuttingAssistant.Features.Elements.ElementEditorPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:elements="clr-namespace:FurnitureCuttingAssistant.Features.Elements" xmlns:shared="clr-namespace:FurnitureCuttingAssistant.Features.Shared.Components" x:DataType="elements:ElementEditorViewModel" Title="{Binding PageTitle}">
+ <ScrollView><VerticalStackLayout Padding="16,20,16,32" Spacing="16" MaximumWidthRequest="600" HorizontalOptions="Fill">
+  <VerticalStackLayout IsVisible="{Binding HasContent}" Spacing="16">
+   <Label Text="{Binding PageTitle}" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1"/>
+   <VerticalStackLayout Spacing="5"><Label Text="Naziv elementa"/><Border Style="{StaticResource InputBorderStyle}"><Entry Text="{Binding Name}" Style="{StaticResource TextEntry}" ReturnType="Next"/></Border><Label Text="{Binding NameError}" Style="{StaticResource ErrorText}" IsVisible="{Binding NameError, Converter={StaticResource StringNotEmptyConverter}}"/></VerticalStackLayout>
+   <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="12">
+    <shared:DimensionInputView LabelText="Širina" ValueText="{Binding WidthText, Mode=TwoWay}" Placeholder="600" ErrorText="{Binding WidthError}" HasError="{Binding WidthError, Converter={StaticResource StringNotEmptyConverter}}"/>
+    <shared:DimensionInputView Grid.Column="1" LabelText="Visina" ValueText="{Binding HeightText, Mode=TwoWay}" Placeholder="700" ErrorText="{Binding HeightError}" HasError="{Binding HeightError, Converter={StaticResource StringNotEmptyConverter}}"/>
+    <shared:DimensionInputView Grid.Row="1" Grid.ColumnSpan="2" LabelText="Dubina" ValueText="{Binding DepthText, Mode=TwoWay}" Placeholder="300" ErrorText="{Binding DepthError}" HasError="{Binding DepthError, Converter={StaticResource StringNotEmptyConverter}}"/>
+   </Grid>
+   <VerticalStackLayout Spacing="5"><Label Text="Napomena (opciono)"/><Border Style="{StaticResource InputBorderStyle}"><Editor Text="{Binding Note}" AutoSize="TextChanges" MinimumHeightRequest="96"/></Border></VerticalStackLayout>
+   <Border Style="{StaticResource CardBorder}" IsVisible="{Binding HasPreview}"><VerticalStackLayout Spacing="5"><Label Text="Pregled dimenzija" Style="{StaticResource SecondaryBody}"/><Label Text="{Binding DimensionsPreview}" Style="{StaticResource DimensionText}" SemanticProperties.Description="Pregled ukupnih dimenzija"/><Label Text="Svaku meru možeš kasnije promeniti." Style="{StaticResource SecondaryBody}"/></VerticalStackLayout></Border>
+   <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyConverter}}"/>
+   <Button Text="{Binding ActionText}" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}" HorizontalOptions="Fill"/>
+  </VerticalStackLayout>
+  <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"/>
+ </VerticalStackLayout></ScrollView>
+</ContentPage>

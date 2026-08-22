@@ -8,4 +8,7 @@ public static class NavigationRoutes
     public const string ProjectMaterials = "project/materials";
     public const string MaterialCatalog = "material/catalog";
     public const string NewMaterial = "material/new";
+    public const string NewElement = "element/new";
+    public const string ElementDetails = "element/details";
+    public const string EditElement = "element/edit";
 }
