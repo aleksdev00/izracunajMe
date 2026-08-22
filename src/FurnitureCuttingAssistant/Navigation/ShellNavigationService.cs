@@ -17,6 +17,9 @@ public sealed class ShellNavigationService : IAppNavigationService
     public Task GoToNewElementAsync(Guid projectId) => Shell.Current.GoToAsync($"{NavigationRoutes.NewElement}?projectId={projectId:D}");
     public Task GoToElementDetailsAsync(Guid elementId, bool replaceCurrent = false) => Shell.Current.GoToAsync($"{(replaceCurrent ? "../" : string.Empty)}{NavigationRoutes.ElementDetails}?elementId={elementId:D}");
     public Task GoToEditElementAsync(Guid elementId) => Shell.Current.GoToAsync($"{NavigationRoutes.EditElement}?elementId={elementId:D}");
+    public Task GoToNewPartAsync(Guid elementId) => Shell.Current.GoToAsync($"{NavigationRoutes.NewPart}?elementId={elementId:D}");
+    public Task GoToEditPartAsync(Guid partId) => Shell.Current.GoToAsync($"{NavigationRoutes.EditPart}?partId={partId:D}");
+    public Task GoToElementAfterPartAsync(Guid elementId) => Shell.Current.GoToAsync($"../{NavigationRoutes.ElementDetails}?elementId={elementId:D}");
     public Task GoBackAsync() => Shell.Current.GoToAsync("..");
 
     public Task<string?> ShowProjectActionsAsync(string projectName) =>
@@ -35,5 +38,15 @@ public sealed class ShellNavigationService : IAppNavigationService
     {
         var message = partCount > 0 ? $"Biće obrisano {partCount} delova iz ovog elementa." : string.Empty;
         return Shell.Current.DisplayAlertAsync("Obriši element?", message, "Obriši element", "Odustani");
+    }
+    public Task<bool> ConfirmDeletePartAsync(string partName) =>
+        Shell.Current.DisplayAlertAsync("Obriši deo?", $"Deo „{partName}“ biće trajno obrisan.", "Obriši deo", "Odustani");
+    public async Task<int?> SelectMaterialAsync(IReadOnlyList<string> materialNames)
+    {
+        var cancel="Odustani";
+        var selected=await Shell.Current.DisplayActionSheetAsync("Materijal",cancel,null,materialNames.ToArray());
+        if(string.IsNullOrEmpty(selected)||selected==cancel)return null;
+        for(var index=0;index<materialNames.Count;index++)if(materialNames[index]==selected)return index;
+        return null;
     }
 }

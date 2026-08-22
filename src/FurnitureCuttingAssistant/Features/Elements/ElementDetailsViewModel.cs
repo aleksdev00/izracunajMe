@@ -1,7 +1,9 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FurnitureCuttingAssistant.Core.Application.Services;
 using FurnitureCuttingAssistant.Core.Domain.Entities;
+using FurnitureCuttingAssistant.Features.Parts;
 using FurnitureCuttingAssistant.Navigation;
 
 namespace FurnitureCuttingAssistant.Features.Elements;
@@ -9,6 +11,7 @@ namespace FurnitureCuttingAssistant.Features.Elements;
 public partial class ElementDetailsViewModel(
     IFurnitureElementService elements,
     IPartService parts,
+    IMaterialService materials,
     IAppNavigationService navigation) : ObservableObject
 {
     private Guid elementId;
@@ -21,6 +24,11 @@ public partial class ElementDetailsViewModel(
     [ObservableProperty] private bool isLoading = true;
     [ObservableProperty] private bool isNotFound;
     [ObservableProperty] private string? errorMessage;
+    [ObservableProperty] private string differentPartsText="0 različitih delova";
+    [ObservableProperty] private string totalPiecesText="0 komada ukupno";
+    [ObservableProperty] private bool hasParts;
+    public ObservableCollection<PartCardModel> PartItems { get; }=[];
+    public bool IsPartsEmpty=>!HasParts;
     public bool HasContent => element is not null && !IsLoading && !IsNotFound;
     partial void OnIsLoadingChanged(bool value) => OnPropertyChanged(nameof(HasContent));
     partial void OnIsNotFoundChanged(bool value) => OnPropertyChanged(nameof(HasContent));
@@ -43,6 +51,16 @@ public partial class ElementDetailsViewModel(
             Title = element.Name;
             DimensionsText = ElementPresentation.Dimensions(element.Width!.Value, element.Height!.Value, element.Depth!.Value);
             Note = element.Note; HasNote = !string.IsNullOrWhiteSpace(Note); IsNotFound = false;
+            var loadedParts=await parts.GetPartsAsync(element.Id);
+            var materialMap=(await materials.GetProjectMaterialsAsync(element.ProjectId)).ToDictionary(x=>x.Id);
+            foreach(var materialId in loadedParts.Select(x=>x.MaterialId).Distinct().Where(x=>!materialMap.ContainsKey(x)))
+            {
+                var historical=await materials.GetMaterialAsync(materialId);if(historical is not null)materialMap[historical.Id]=historical;
+            }
+            PartItems.Clear();foreach(var part in loadedParts)PartItems.Add(PartCardModel.From(part,materialMap.GetValueOrDefault(part.MaterialId)));
+            HasParts=PartItems.Count>0;OnPropertyChanged(nameof(IsPartsEmpty));
+            DifferentPartsText=PartItems.Count==1?"1 različit deo":$"{PartItems.Count} različitih delova";
+            var total=loadedParts.Sum(x=>x.Quantity);TotalPiecesText=total==1?"1 komad ukupno":$"{total} komada ukupno";
             OnPropertyChanged(nameof(HasContent));
         }
         catch { ErrorMessage = "Element nije moguće učitati.\nPokušaj ponovo."; }
@@ -50,6 +68,8 @@ public partial class ElementDetailsViewModel(
     }
 
     [RelayCommand] private Task EditAsync() => element is null ? Task.CompletedTask : navigation.GoToEditElementAsync(element.Id);
+    [RelayCommand] private Task AddPartAsync()=>element is null?Task.CompletedTask:navigation.GoToNewPartAsync(element.Id);
+    [RelayCommand] private Task EditPartAsync(PartCardModel item)=>navigation.GoToEditPartAsync(item.Id);
 
     [RelayCommand]
     private async Task DeleteAsync()

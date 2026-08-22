@@ -11,4 +11,6 @@ public static class NavigationRoutes
     public const string NewElement = "element/new";
     public const string ElementDetails = "element/details";
     public const string EditElement = "element/edit";
+    public const string NewPart = "part/new";
+    public const string EditPart = "part/edit";
 }

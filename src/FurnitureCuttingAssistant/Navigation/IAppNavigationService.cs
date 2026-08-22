@@ -11,6 +11,9 @@ public interface IAppNavigationService
     Task GoToNewElementAsync(Guid projectId);
     Task GoToElementDetailsAsync(Guid elementId, bool replaceCurrent = false);
     Task GoToEditElementAsync(Guid elementId);
+    Task GoToNewPartAsync(Guid elementId);
+    Task GoToEditPartAsync(Guid partId);
+    Task GoToElementAfterPartAsync(Guid elementId);
     Task GoBackAsync();
     Task<string?> ShowProjectActionsAsync(string projectName);
     Task<string?> PromptForProjectNameAsync(string currentName);
@@ -18,4 +21,6 @@ public interface IAppNavigationService
     Task ShowMessageAsync(string title, string message);
     Task<bool> ConfirmRemoveMaterialAsync(string materialName);
     Task<bool> ConfirmDeleteElementAsync(int partCount);
+    Task<bool> ConfirmDeletePartAsync(string partName);
+    Task<int?> SelectMaterialAsync(IReadOnlyList<string> materialNames);
 }
