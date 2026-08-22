@@ -11,7 +11,7 @@ public sealed class ApplicationServiceTests
     [Fact]
     public async Task Project_create_validates_sets_equal_timestamps_and_calls_repository()
     {
-        var repo=new ProjectFake();var service=new ProjectService(repo);var project=new Project{Name="  "};
+        var repo=new ProjectFake();var service=new ProjectService(repo,new ElementFake());var project=new Project{Name="  "};
         var invalid=await service.CreateProjectAsync(project);
         Assert.Equal(ApplicationErrorCode.Validation,invalid.ErrorCode);Assert.Contains(invalid.Errors,e=>e.Code==ValidationErrorCode.ProjectNameRequired);Assert.Equal(0,repo.AddCalls);
         project.Name="Kitchen";var valid=await service.CreateProjectAsync(project);
@@ -23,14 +23,26 @@ public sealed class ApplicationServiceTests
     public async Task Project_update_preserves_identity_and_created_time_and_missing_is_not_found()
     {
         var repo=new ProjectFake();var id=Guid.NewGuid();var created=DateTimeOffset.UtcNow.AddDays(-2);repo.Items[id]=new(){Id=id,Name="Old",CreatedAt=created,UpdatedAt=created};
-        var replacement=new Project{Id=Guid.NewGuid(),Name="New"};var result=await new ProjectService(repo).UpdateProjectAsync(id,replacement);
+        var replacement=new Project{Id=Guid.NewGuid(),Name="New"};var result=await new ProjectService(repo,new ElementFake()).UpdateProjectAsync(id,replacement);
         Assert.True(result.IsSuccess);Assert.Equal(id,replacement.Id);Assert.Equal(created,replacement.CreatedAt);Assert.True(replacement.UpdatedAt>created);
-        Assert.Equal(ApplicationErrorCode.NotFound,(await new ProjectService(repo).UpdateProjectAsync(Guid.NewGuid(),new(){Name="x"})).ErrorCode);
+        Assert.Equal(ApplicationErrorCode.NotFound,(await new ProjectService(repo,new ElementFake()).UpdateProjectAsync(Guid.NewGuid(),new(){Name="x"})).ErrorCode);
     }
 
     [Fact]
     public async Task Project_delete_delegates_and_missing_is_predictable()
-    {var repo=new ProjectFake();var p=new Project{Name="x"};repo.Items[p.Id]=p;var s=new ProjectService(repo);Assert.True((await s.DeleteProjectAsync(p.Id)).IsSuccess);Assert.Equal(1,repo.DeleteCalls);Assert.Equal(ApplicationErrorCode.NotFound,(await s.DeleteProjectAsync(p.Id)).ErrorCode);}
+    {var repo=new ProjectFake();var p=new Project{Name="x"};repo.Items[p.Id]=p;var s=new ProjectService(repo,new ElementFake());Assert.True((await s.DeleteProjectAsync(p.Id)).IsSuccess);Assert.Equal(1,repo.DeleteCalls);Assert.Equal(ApplicationErrorCode.NotFound,(await s.DeleteProjectAsync(p.Id)).ErrorCode);}
+
+    [Fact]
+    public async Task Project_summaries_compose_real_element_counts_without_loading_parts()
+    {
+        var projects=new ProjectFake();var elements=new ElementFake();var project=new Project{Name="P"};projects.Items[project.Id]=project;
+        elements.Items[Guid.NewGuid()]=new(){ProjectId=project.Id,Name="E1",Width=1,Height=1,Depth=1};
+        elements.Items[Guid.NewGuid()]=new(){ProjectId=project.Id,Name="E2",Width=1,Height=1,Depth=1};
+        var service=new ProjectService(projects,elements);
+        Assert.Equal(2,(await service.GetProjectSummariesAsync()).Single().ElementCount);
+        Assert.Equal(2,(await service.GetProjectSummaryAsync(project.Id))!.ElementCount);
+        Assert.Null(await service.GetProjectSummaryAsync(Guid.NewGuid()));
+    }
 
     [Fact]
     public async Task Element_requires_final_dimensions_and_preserves_relationship_on_update()

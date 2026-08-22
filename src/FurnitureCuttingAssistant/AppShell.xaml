@@ -5,9 +5,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     Title="Furniture Cutting Assistant">
 
-    <ShellContent
-        x:Name="StartupContent"
-        Title="Home"
-        Route="MainPage" />
+    <TabBar>
+        <ShellContent x:Name="ProjectsContent" Title="Projekti" Route="projects" />
+        <ShellContent x:Name="MaterialsContent" Title="Materijali" Route="materials" />
+        <ShellContent x:Name="SettingsContent" Title="Podešavanja" Route="settings" />
+    </TabBar>
 
 </Shell>

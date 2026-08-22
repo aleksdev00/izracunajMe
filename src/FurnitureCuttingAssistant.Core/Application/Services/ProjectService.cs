@@ -1,13 +1,29 @@
 using FurnitureCuttingAssistant.Core.Application.Interfaces.Persistence;
+using FurnitureCuttingAssistant.Core.Application.Models;
 using FurnitureCuttingAssistant.Core.Domain.Entities;
 using FurnitureCuttingAssistant.Core.Domain.Validation;
 
 namespace FurnitureCuttingAssistant.Core.Application.Services;
 
-public sealed class ProjectService(IProjectRepository repository) : IProjectService
+public sealed class ProjectService(IProjectRepository repository, IFurnitureElementRepository elements) : IProjectService
 {
     public Task<IReadOnlyList<Project>> GetProjectsAsync(CancellationToken ct = default) => repository.GetAllAsync(ct);
     public Task<Project?> GetProjectAsync(Guid id, CancellationToken ct = default) => repository.GetByIdAsync(id, ct);
+
+    public async Task<IReadOnlyList<ProjectSummary>> GetProjectSummariesAsync(CancellationToken ct = default)
+    {
+        var projects = await repository.GetAllAsync(ct);
+        var summaries = new List<ProjectSummary>(projects.Count);
+        foreach (var project in projects)
+            summaries.Add(new(project, (await elements.GetByProjectIdAsync(project.Id, ct)).Count));
+        return summaries;
+    }
+
+    public async Task<ProjectSummary?> GetProjectSummaryAsync(Guid id, CancellationToken ct = default)
+    {
+        var project = await repository.GetByIdAsync(id, ct);
+        return project is null ? null : new(project, (await elements.GetByProjectIdAsync(id, ct)).Count);
+    }
 
     public async Task<ApplicationResult<Project>> CreateProjectAsync(Project project, CancellationToken ct = default)
     {

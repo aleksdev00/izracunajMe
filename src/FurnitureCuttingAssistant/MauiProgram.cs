@@ -16,7 +16,13 @@ public static class MauiProgram
 			});
 
 		builder.Services.AddSingleton<AppShell>();
-		builder.Services.AddTransient<MainPage>();
+		builder.Services.AddSingleton<Navigation.IAppNavigationService, Navigation.ShellNavigationService>();
+		builder.Services.AddTransient<Features.Projects.ProjectsPage>();
+		builder.Services.AddTransient<Features.Projects.ProjectsViewModel>();
+		builder.Services.AddTransient<Features.Projects.NewProjectPage>();
+		builder.Services.AddTransient<Features.Projects.NewProjectViewModel>();
+		builder.Services.AddTransient<Features.Projects.ProjectDetailsPage>();
+		builder.Services.AddTransient<Features.Projects.ProjectDetailsViewModel>();
 		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration001InitialSchema>();
 		builder.Services.AddSingleton<Data.Migrations.MigrationRunner>();
 		builder.Services.AddSingleton<Data.Database.IDatabaseService>(services => new Data.Database.DatabaseService(

@@ -17,7 +17,7 @@ public sealed class ApplicationServiceIntegrationTests
         try
         {
             await database.InitializeAsync();
-            var service=new ProjectService(new ProjectRepository(database));
+            var service=new ProjectService(new ProjectRepository(database),new FurnitureElementRepository(database));
             var project=new Project{Name="Service round trip",Note="persisted"};
             Assert.True((await service.CreateProjectAsync(project)).IsSuccess);
             var loaded=await service.GetProjectAsync(project.Id);
@@ -29,4 +29,34 @@ public sealed class ApplicationServiceIntegrationTests
             foreach(var file in new[]{path,path+"-wal",path+"-shm"})if(File.Exists(file))File.Delete(file);
         }
     }
+
+    [Fact]
+    public async Task Project_create_rename_restart_and_delete_workflow_persists()
+    {
+        var path=Path.Combine(Path.GetTempPath(),$"fca-phase8-{Guid.NewGuid():N}.db3");
+        DatabaseService? database=null;
+        try
+        {
+            database=CreateDatabase(path);await database.InitializeAsync();
+            var service=CreateService(database);var created=(await service.CreateProjectAsync(new(){Name="Kuhinja",Note="Mere"})).Value!;
+            await (await database.GetConnectionAsync()).CloseAsync();
+
+            database=CreateDatabase(path);await database.InitializeAsync();service=CreateService(database);
+            var reopened=await service.GetProjectAsync(created.Id);Assert.NotNull(reopened);Assert.Equal("Mere",reopened.Note);
+            Assert.True((await service.UpdateProjectAsync(created.Id,new(){Name="Kuhinja Petrović",Note=reopened.Note})).IsSuccess);
+            await (await database.GetConnectionAsync()).CloseAsync();
+
+            database=CreateDatabase(path);await database.InitializeAsync();service=CreateService(database);
+            Assert.Equal("Kuhinja Petrović",(await service.GetProjectAsync(created.Id))!.Name);
+            Assert.True((await service.DeleteProjectAsync(created.Id)).IsSuccess);Assert.Empty(await service.GetProjectsAsync());
+        }
+        finally
+        {
+            if(database is not null)await (await database.GetConnectionAsync()).CloseAsync();
+            foreach(var file in new[]{path,path+"-wal",path+"-shm"})if(File.Exists(file))File.Delete(file);
+        }
+    }
+
+    private static DatabaseService CreateDatabase(string path)=>new(path,new MigrationRunner([new Migration001InitialSchema()]),NullLogger<DatabaseService>.Instance);
+    private static ProjectService CreateService(DatabaseService database)=>new(new ProjectRepository(database),new FurnitureElementRepository(database));
 }

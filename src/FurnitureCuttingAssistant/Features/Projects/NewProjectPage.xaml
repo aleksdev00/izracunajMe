@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="FurnitureCuttingAssistant.Features.Projects.NewProjectPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" Title="Novi projekat">
+ <ScrollView><VerticalStackLayout Padding="16,20,16,32" Spacing="20" MaximumWidthRequest="600" HorizontalOptions="Fill">
+  <Label Text="Novi projekat" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1"/>
+  <VerticalStackLayout Spacing="8"><Label Text="Naziv projekta" Style="{StaticResource Body}"/><Border Style="{StaticResource InputBorderStyle}"><Border.Triggers><DataTrigger TargetType="Border" Binding="{Binding NameError, Converter={StaticResource StringNotEmptyConverter}}" Value="True"><Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Destructive}, Dark={StaticResource DestructiveDark}}"/><Setter Property="StrokeThickness" Value="2"/></DataTrigger></Border.Triggers><Entry Text="{Binding Name}" ReturnType="Next" MaxLength="120"/></Border><Label Text="{Binding NameError}" Style="{StaticResource ErrorText}" IsVisible="{Binding NameError, Converter={StaticResource StringNotEmptyConverter}}"/></VerticalStackLayout>
+  <VerticalStackLayout Spacing="8"><Label Text="Napomena (opciono)" Style="{StaticResource Body}"/><Border Style="{StaticResource InputBorderStyle}" Padding="10,4"><Editor Text="{Binding Note}" Placeholder="Mere, dogovor sa kupcem…" AutoSize="TextChanges" MaxLength="1000"/></Border></VerticalStackLayout>
+  <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyConverter}}"/>
+  <Button Text="Kreiraj projekat" Style="{StaticResource PrimaryButton}" Command="{Binding CreateCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolConverter}}" HorizontalOptions="Fill"/>
+ </VerticalStackLayout></ScrollView>
+</ContentPage>

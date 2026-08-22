@@ -1,0 +1,93 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using FurnitureCuttingAssistant.Core.Application.Services;
+using FurnitureCuttingAssistant.Core.Domain.Entities;
+using FurnitureCuttingAssistant.Navigation;
+
+namespace FurnitureCuttingAssistant.Features.Projects;
+
+public partial class ProjectDetailsViewModel(IProjectService projects, IAppNavigationService navigation) : ObservableObject
+{
+    private Guid projectId;
+    private Project? project;
+    [ObservableProperty] private string title = "Projekat";
+    [ObservableProperty] private string? note;
+    [ObservableProperty] private string elementCountText = "0 elemenata";
+    [ObservableProperty] private bool hasNote;
+    [ObservableProperty] private bool isBusy;
+    [ObservableProperty] private bool isNotFound;
+    [ObservableProperty] private string? errorMessage;
+    public bool HasProject => project is not null && !IsNotFound;
+
+    partial void OnIsNotFoundChanged(bool value) => OnPropertyChanged(nameof(HasProject));
+
+    public async Task InitializeAsync(string? id)
+    {
+        if (!Guid.TryParse(id, out projectId)) { await ShowNotFoundAsync(); return; }
+        await LoadAsync();
+    }
+
+    [RelayCommand]
+    public async Task LoadAsync()
+    {
+        if (IsBusy || projectId == Guid.Empty) return;
+        IsBusy = true; ErrorMessage = null;
+        try
+        {
+            var summary = await projects.GetProjectSummaryAsync(projectId);
+            if (summary is null) { await ShowNotFoundAsync(); return; }
+            project = summary.Project; Title = project.Name; Note = project.Note; HasNote = !string.IsNullOrWhiteSpace(Note);
+            ElementCountText = ProjectPresentation.ElementCount(summary.ElementCount); IsNotFound = false; OnPropertyChanged(nameof(HasProject));
+        }
+        catch { ErrorMessage = "Projekat nije učitan. Pokušaj ponovo."; }
+        finally { IsBusy = false; }
+    }
+
+    [RelayCommand]
+    private async Task RenameAsync()
+    {
+        if (project is null || IsBusy) return;
+        string? name;
+        while (true)
+        {
+            name = await navigation.PromptForProjectNameAsync(project.Name);
+            if (name is null) return;
+            name = name.Trim();
+            if (name.Length > 0) break;
+            await navigation.ShowMessageAsync("Preimenuj projekat", ProjectPresentation.NameRequiredMessage);
+        }
+        IsBusy = true;
+        try
+        {
+            var result = await projects.UpdateProjectAsync(projectId, new Project { Name = name, Note = project.Note });
+            if (result.IsSuccess) { project = result.Value; Title = project!.Name; }
+            else await navigation.ShowMessageAsync("Preimenuj projekat", ProjectPresentation.ValidationMessage(result.Errors) ?? "Projekat nije sačuvan. Pokušaj ponovo.");
+        }
+        catch { await navigation.ShowMessageAsync("Preimenuj projekat", "Projekat nije sačuvan. Pokušaj ponovo."); }
+        finally { IsBusy = false; }
+    }
+
+    [RelayCommand]
+    private async Task DeleteAsync()
+    {
+        if (project is null || IsBusy || !await navigation.ConfirmDeleteProjectAsync(project.Name)) return;
+        IsBusy = true;
+        try
+        {
+            var result = await projects.DeleteProjectAsync(projectId);
+            if (result.IsSuccess) await navigation.GoToProjectsAsync();
+            else await navigation.ShowMessageAsync("Brisanje projekta", "Projekat nije obrisan.\nPokušaj ponovo.");
+        }
+        catch { await navigation.ShowMessageAsync("Brisanje projekta", "Projekat nije obrisan.\nPokušaj ponovo."); }
+        finally { IsBusy = false; }
+    }
+
+    [RelayCommand] private Task BackAsync() => navigation.GoBackAsync();
+
+    private async Task ShowNotFoundAsync()
+    {
+        project = null; IsNotFound = true; Title = "Projekat"; ErrorMessage = "Projekat više ne postoji."; OnPropertyChanged(nameof(HasProject));
+        await navigation.ShowMessageAsync("Projekat", "Projekat više ne postoji.");
+        await navigation.GoToProjectsAsync();
+    }
+}

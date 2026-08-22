@@ -1,0 +1,26 @@
+namespace FurnitureCuttingAssistant.Navigation;
+
+public sealed class ShellNavigationService : IAppNavigationService
+{
+    public Task GoToNewProjectAsync() => Shell.Current.GoToAsync(NavigationRoutes.NewProject);
+
+    public Task GoToProjectDetailsAsync(Guid projectId, bool replaceCurrent = false)
+    {
+        var prefix = replaceCurrent ? "../" : string.Empty;
+        return Shell.Current.GoToAsync($"{prefix}{NavigationRoutes.ProjectDetails}?projectId={projectId:D}");
+    }
+
+    public Task GoToProjectsAsync() => Shell.Current.GoToAsync($"//{NavigationRoutes.Projects}");
+    public Task GoBackAsync() => Shell.Current.GoToAsync("..");
+
+    public Task<string?> ShowProjectActionsAsync(string projectName) =>
+        Shell.Current.DisplayActionSheetAsync(projectName, "Odustani", null, "Preimenuj", "Obriši");
+
+    public Task<string?> PromptForProjectNameAsync(string currentName) =>
+        Shell.Current.DisplayPromptAsync("Preimenuj projekat", "Naziv", "Sačuvaj", "Otkaži", initialValue: currentName, maxLength: 120);
+
+    public Task<bool> ConfirmDeleteProjectAsync(string projectName) =>
+        Shell.Current.DisplayAlertAsync("Obriši projekat?", $"Projekat „{projectName}“, svi elementi i delovi biće trajno obrisani.", "Obriši projekat", "Odustani");
+
+    public Task ShowMessageAsync(string title, string message) => Shell.Current.DisplayAlertAsync(title, message, "U redu");
+}

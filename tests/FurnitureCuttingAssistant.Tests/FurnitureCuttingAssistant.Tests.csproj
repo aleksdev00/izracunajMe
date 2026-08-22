@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Projects\ProjectPresentation.cs" Link="Presentation\ProjectPresentation.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Database\*.cs" Link="Data\Database\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Migrations\*.cs" Link="Data\Migrations\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Entities\*.cs" Link="Data\Entities\%(Filename)%(Extension)" />
