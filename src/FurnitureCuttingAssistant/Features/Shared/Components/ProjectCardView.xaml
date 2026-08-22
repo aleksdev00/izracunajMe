@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Class="FurnitureCuttingAssistant.Features.Shared.Components.ProjectCardView" x:Name="Root" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+ <Border Style="{StaticResource CardBorder}" SemanticProperties.Description="{Binding ProjectName, Source={x:Reference Root}}"><Border.GestureRecognizers><TapGestureRecognizer Command="{Binding TapCommand, Source={x:Reference Root}}" CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}"/></Border.GestureRecognizers>
+  <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="8"><Label Text="{Binding ProjectName, Source={x:Reference Root}}" Style="{StaticResource CardTitle}"/><Button Grid.Column="1" Text="•••" Style="{StaticResource GhostButton}" Padding="8,0" Command="{Binding OverflowCommand, Source={x:Reference Root}}" CommandParameter="{Binding CommandParameter, Source={x:Reference Root}}" SemanticProperties.Description="Opcije projekta"/><Label Grid.Row="1" Text="{Binding ElementCountText, Source={x:Reference Root}}" Style="{StaticResource SecondaryBody}"/><Label Grid.Row="1" Grid.Column="1" Text="{Binding LastModifiedText, Source={x:Reference Root}}" Style="{StaticResource SecondaryBody}" HorizontalTextAlignment="End"/></Grid>
+ </Border>
+</ContentView>

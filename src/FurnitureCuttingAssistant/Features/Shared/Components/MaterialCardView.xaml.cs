@@ -1,0 +1,13 @@
+using System.Windows.Input;
+namespace FurnitureCuttingAssistant.Features.Shared.Components;
+public partial class MaterialCardView : ContentView
+{
+ static readonly BindablePropertyKey HasCodePropertyKey=BindableProperty.CreateReadOnly(nameof(HasCode),typeof(bool),typeof(MaterialCardView),false);
+ public static readonly BindableProperty HasCodeProperty=HasCodePropertyKey.BindableProperty;
+ public static readonly BindableProperty NameProperty=BindableProperty.Create(nameof(Name),typeof(string),typeof(MaterialCardView),string.Empty);
+ public static readonly BindableProperty MetadataProperty=BindableProperty.Create(nameof(Metadata),typeof(string),typeof(MaterialCardView),string.Empty);
+ public static readonly BindableProperty CodeTextProperty=BindableProperty.Create(nameof(CodeText),typeof(string),typeof(MaterialCardView),string.Empty,propertyChanged:(b,o,n)=>b.SetValue(HasCodePropertyKey,!string.IsNullOrWhiteSpace((string?)n)));
+ public static readonly BindableProperty ThumbnailSourceProperty=BindableProperty.Create(nameof(ThumbnailSource),typeof(ImageSource),typeof(MaterialCardView)); public static readonly BindableProperty HasThumbnailProperty=BindableProperty.Create(nameof(HasThumbnail),typeof(bool),typeof(MaterialCardView),false);
+ public static readonly BindableProperty IsSelectedProperty=BindableProperty.Create(nameof(IsSelected),typeof(bool),typeof(MaterialCardView),false); public static readonly BindableProperty TapCommandProperty=BindableProperty.Create(nameof(TapCommand),typeof(ICommand),typeof(MaterialCardView)); public static readonly BindableProperty CommandParameterProperty=BindableProperty.Create(nameof(CommandParameter),typeof(object),typeof(MaterialCardView));
+ public MaterialCardView()=>InitializeComponent(); public string Name{get=>(string)GetValue(NameProperty);set=>SetValue(NameProperty,value);} public string Metadata{get=>(string)GetValue(MetadataProperty);set=>SetValue(MetadataProperty,value);} public string CodeText{get=>(string)GetValue(CodeTextProperty);set=>SetValue(CodeTextProperty,value);} public bool HasCode=>(bool)GetValue(HasCodeProperty); public ImageSource? ThumbnailSource{get=>(ImageSource?)GetValue(ThumbnailSourceProperty);set=>SetValue(ThumbnailSourceProperty,value);} public bool HasThumbnail{get=>(bool)GetValue(HasThumbnailProperty);set=>SetValue(HasThumbnailProperty,value);} public bool IsSelected{get=>(bool)GetValue(IsSelectedProperty);set=>SetValue(IsSelectedProperty,value);} public ICommand? TapCommand{get=>(ICommand?)GetValue(TapCommandProperty);set=>SetValue(TapCommandProperty,value);} public object? CommandParameter{get=>GetValue(CommandParameterProperty);set=>SetValue(CommandParameterProperty,value);}
+}

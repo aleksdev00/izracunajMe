@@ -1,21 +1,9 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="FurnitureCuttingAssistant.MainPage">
-
-    <VerticalStackLayout
-        Padding="24"
-        Spacing="12"
-        VerticalOptions="Center">
-        <Label
-            HorizontalTextAlignment="Center"
-            SemanticProperties.HeadingLevel="Level1"
-            Style="{StaticResource Headline}"
-            Text="Furniture Cutting Assistant" />
-        <Label
-            HorizontalTextAlignment="Center"
-            Style="{StaticResource SubHeadline}"
-            Text="Application bootstrap is working." />
-    </VerticalStackLayout>
-
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="FurnitureCuttingAssistant.MainPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:components="clr-namespace:FurnitureCuttingAssistant.Features.Shared.Components" Title="Komponente">
+ <ScrollView><VerticalStackLayout Padding="16,20,16,32" Spacing="16" MaximumWidthRequest="600" HorizontalOptions="Fill">
+  <Label Text="Galerija komponenti" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1"/><Label Text="Privremeni Phase 7 pregled · statički podaci" Style="{StaticResource Caption}"/>
+  <Label Text="Kartice" Style="{StaticResource SectionTitle}"/><components:ProjectCardView ProjectName="Kuhinja Petrović" ElementCountText="8 elemenata" LastModifiedText="Izmenjeno danas"/><components:MaterialCardView Name="K110SM Bela" Metadata="Iverica · 18 mm" CodeText="K110SM" IsSelected="True"/><components:PartCardView PartName="Stranica" QuantityText="2" DimensionsText="700 × 300 mm" MaterialText="K110SM Bela · 18 mm" EdgeBandSummaryText="Kant: Desno"/><components:SummaryCardView PrimaryText="7 različitih delova" SecondaryText="10 komada ukupno" IconText="≡"/>
+  <Label Text="Unos" Style="{StaticResource SectionTitle}"/><Grid ColumnDefinitions="*,*" ColumnSpacing="8"><components:DimensionInputView LabelText="Dužina" ValueText="564"/><components:DimensionInputView Grid.Column="1" LabelText="Širina" ValueText="18," HasError="True" ErrorText="Unesi ispravnu meru."/></Grid><components:MaterialSelectorView Name="K110SM Bela" Metadata="Iverica · 18 mm" HasSelection="True"/>
+  <Label Text="Prazno stanje" Style="{StaticResource SectionTitle}"/><Border Style="{StaticResource CardBorder}" Padding="0"><components:EmptyStateView Title="Još nema projekata" Description="Napravi prvi projekat i počni da dodaješ elemente i delove." ActionText="+ Novi projekat" IconText="＋"/></Border>
+ </VerticalStackLayout></ScrollView>
 </ContentPage>
