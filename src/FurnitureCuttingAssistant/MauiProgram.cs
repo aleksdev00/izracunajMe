@@ -17,6 +17,12 @@ public static class MauiProgram
 
 		builder.Services.AddSingleton<AppShell>();
 		builder.Services.AddTransient<MainPage>();
+		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration001InitialSchema>();
+		builder.Services.AddSingleton<Data.Migrations.MigrationRunner>();
+		builder.Services.AddSingleton<Data.Database.IDatabaseService>(services => new Data.Database.DatabaseService(
+			Path.Combine(FileSystem.AppDataDirectory, Data.Database.DatabaseConstants.FileName),
+			services.GetRequiredService<Data.Migrations.MigrationRunner>(),
+			services.GetRequiredService<ILogger<Data.Database.DatabaseService>>()));
 
 #if DEBUG
 		builder.Logging.AddDebug();
