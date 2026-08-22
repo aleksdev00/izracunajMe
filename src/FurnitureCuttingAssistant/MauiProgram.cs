@@ -28,6 +28,11 @@ public static class MauiProgram
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IPartRepository, Data.Repositories.PartRepository>();
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IMaterialRepository, Data.Repositories.MaterialRepository>();
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IEdgeBandRepository, Data.Repositories.EdgeBandRepository>();
+		builder.Services.AddSingleton<Core.Application.Services.IProjectService, Core.Application.Services.ProjectService>();
+		builder.Services.AddSingleton<Core.Application.Services.IFurnitureElementService, Core.Application.Services.FurnitureElementService>();
+		builder.Services.AddSingleton<Core.Application.Services.IPartService, Core.Application.Services.PartService>();
+		builder.Services.AddSingleton<Core.Application.Services.IMaterialService, Core.Application.Services.MaterialService>();
+		builder.Services.AddSingleton<Core.Application.Services.IEdgeBandService, Core.Application.Services.EdgeBandService>();
 
 #if DEBUG
 		builder.Logging.AddDebug();

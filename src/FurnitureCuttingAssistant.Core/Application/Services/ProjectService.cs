@@ -1,0 +1,40 @@
+using FurnitureCuttingAssistant.Core.Application.Interfaces.Persistence;
+using FurnitureCuttingAssistant.Core.Domain.Entities;
+using FurnitureCuttingAssistant.Core.Domain.Validation;
+
+namespace FurnitureCuttingAssistant.Core.Application.Services;
+
+public sealed class ProjectService(IProjectRepository repository) : IProjectService
+{
+    public Task<IReadOnlyList<Project>> GetProjectsAsync(CancellationToken ct = default) => repository.GetAllAsync(ct);
+    public Task<Project?> GetProjectAsync(Guid id, CancellationToken ct = default) => repository.GetByIdAsync(id, ct);
+
+    public async Task<ApplicationResult<Project>> CreateProjectAsync(Project project, CancellationToken ct = default)
+    {
+        var validation = ProjectValidator.Validate(project);
+        if (!validation.IsValid) return ApplicationResult<Project>.ValidationFailure(validation);
+        if (project.Id == Guid.Empty) project.Id = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+        project.CreatedAt = project.UpdatedAt = now;
+        await repository.AddAsync(project, ct);
+        return ApplicationResult<Project>.Success(project);
+    }
+
+    public async Task<ApplicationResult<Project>> UpdateProjectAsync(Guid id, Project project, CancellationToken ct = default)
+    {
+        var validation = ProjectValidator.Validate(project);
+        if (!validation.IsValid) return ApplicationResult<Project>.ValidationFailure(validation);
+        var existing = await repository.GetByIdAsync(id, ct);
+        if (existing is null) return ApplicationResult<Project>.NotFound();
+        project.Id = id; project.CreatedAt = existing.CreatedAt; project.UpdatedAt = DateTimeOffset.UtcNow;
+        await repository.UpdateAsync(project, ct);
+        return ApplicationResult<Project>.Success(project);
+    }
+
+    public async Task<ApplicationResult<bool>> DeleteProjectAsync(Guid id, CancellationToken ct = default)
+    {
+        if (await repository.GetByIdAsync(id, ct) is null) return ApplicationResult<bool>.NotFound();
+        await repository.DeleteAsync(id, ct);
+        return ApplicationResult<bool>.Success(true);
+    }
+}

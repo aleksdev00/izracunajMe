@@ -1,0 +1,29 @@
+using FurnitureCuttingAssistant.Core.Application.Interfaces.Persistence;
+using FurnitureCuttingAssistant.Core.Domain.Entities;
+using FurnitureCuttingAssistant.Core.Domain.Enums;
+using FurnitureCuttingAssistant.Core.Domain.Validation;
+
+namespace FurnitureCuttingAssistant.Core.Application.Services;
+
+public sealed class PartService(IPartRepository repository):IPartService
+{
+    public Task<IReadOnlyList<Part>> GetPartsAsync(Guid elementId,CancellationToken ct=default)=>repository.GetByElementIdAsync(elementId,ct);
+    public Task<Part?> GetPartAsync(Guid id,CancellationToken ct=default)=>repository.GetByIdAsync(id,ct);
+    public async Task<ApplicationResult<Part>> CreatePartAsync(Part part,CancellationToken ct=default)
+    {
+        var validation=PartValidator.Validate(part); if(!validation.IsValid)return ApplicationResult<Part>.ValidationFailure(validation);
+        if(part.Id==Guid.Empty)part.Id=Guid.NewGuid(); part.ValueOrigin=PartValueOrigin.Manual; part.IsManuallyModified=false;
+        var now=DateTimeOffset.UtcNow;part.CreatedAt=part.UpdatedAt=now;await repository.AddAsync(part,ct);return ApplicationResult<Part>.Success(part);
+    }
+    public async Task<ApplicationResult<Part>> UpdatePartAsync(Guid id,Part part,CancellationToken ct=default)
+    {
+        var validation=PartValidator.Validate(part);if(!validation.IsValid)return ApplicationResult<Part>.ValidationFailure(validation);
+        var existing=await repository.GetByIdAsync(id,ct);if(existing is null)return ApplicationResult<Part>.NotFound();
+        part.Id=id;part.FurnitureElementId=existing.FurnitureElementId;part.CreatedAt=existing.CreatedAt;part.UpdatedAt=DateTimeOffset.UtcNow;
+        await repository.UpdateAsync(part,ct);return ApplicationResult<Part>.Success(part);
+    }
+    public async Task<ApplicationResult<bool>> DeletePartAsync(Guid id,CancellationToken ct=default)
+    {if(await repository.GetByIdAsync(id,ct) is null)return ApplicationResult<bool>.NotFound();await repository.DeleteAsync(id,ct);return ApplicationResult<bool>.Success(true);}
+    public async Task<ApplicationResult<Part>> DuplicatePartAsync(Guid id,CancellationToken ct=default)
+    {if(await repository.GetByIdAsync(id,ct) is null)return ApplicationResult<Part>.NotFound();return ApplicationResult<Part>.Success(await repository.DuplicateAsync(id,Guid.NewGuid(),ct));}
+}
