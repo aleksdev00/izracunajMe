@@ -8,4 +8,6 @@ public interface IDatabaseService
     Task InitializeAsync(CancellationToken cancellationToken = default);
     Task<SQLiteAsyncConnection> GetConnectionAsync(CancellationToken cancellationToken = default);
     Task RunInTransactionAsync(Action<SQLiteConnection> operation, CancellationToken cancellationToken = default);
+    Task CreateConsistentSnapshotAsync(string destinationPath, CancellationToken cancellationToken = default);
+    Task ReplaceDatabaseAsync(string validatedDatabasePath, CancellationToken cancellationToken = default);
 }

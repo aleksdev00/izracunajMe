@@ -21,3 +21,5 @@ dotnet build src/FurnitureCuttingAssistant/FurnitureCuttingAssistant.csproj -c R
 ```
 
 Korisnički podaci se čuvaju u SQLite bazi unutar privatnog Android direktorijuma aplikacije (`FileSystem.AppDataDirectory`). Završna lista se izvodi iz aktuelnih podataka i ne čuva se kao zaseban snimak.
+
+Uputstvo za trajni Android identitet, verzionisanje, ručno produkciono potpisivanje, lokalni backup/restore i beta ažuriranja nalazi se u [docs/15_PRODUCTION_DISTRIBUTION_AND_DATA_SAFETY.md](docs/15_PRODUCTION_DISTRIBUTION_AND_DATA_SAFETY.md).

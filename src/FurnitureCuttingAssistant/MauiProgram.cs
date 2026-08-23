@@ -42,6 +42,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<Features.EdgeBanding.EdgeBandEditorViewModel>();
 		builder.Services.AddTransient<Features.FinalPartsList.FinalPartsListPage>();
 		builder.Services.AddTransient<Features.FinalPartsList.FinalPartsListViewModel>();
+		builder.Services.AddTransient<Features.Settings.SettingsPage>();
+		builder.Services.AddTransient<Features.Settings.SettingsViewModel>();
 		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration001InitialSchema>();
 		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration002OptionalElementDepth>();
 		builder.Services.AddSingleton<Data.Migrations.MigrationRunner>();
@@ -50,6 +52,17 @@ public static class MauiProgram
 			services.GetRequiredService<Data.Migrations.MigrationRunner>(),
 			services.GetRequiredService<ILogger<Data.Database.DatabaseService>>()));
 		builder.Services.AddSingleton<Data.Seed.ICatalogSeedService, Data.Seed.CatalogSeedService>();
+		builder.Services.AddSingleton<Services.IAppVersionProvider, Services.MauiAppVersionProvider>();
+		builder.Services.AddSingleton<Services.ISettingsPlatformService, Services.MauiSettingsPlatformService>();
+		builder.Services.AddSingleton<Services.Backup.IBackupService>(services => new Services.Backup.BackupService(
+			services.GetRequiredService<Data.Database.IDatabaseService>(),
+			Path.Combine(FileSystem.CacheDirectory, "backups"),
+			services.GetRequiredService<ILogger<Services.Backup.BackupService>>()));
+		builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(15) });
+		builder.Services.AddSingleton<Services.Updates.IUpdateSource>(services => new Services.Updates.HttpManifestUpdateSource(
+			services.GetRequiredService<HttpClient>(),
+			new Uri("https://raw.githubusercontent.com/aleksdev00/dcformacalc/main/update-manifest.json")));
+		builder.Services.AddSingleton<Services.Updates.IUpdateService, Services.Updates.UpdateService>();
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IProjectRepository, Data.Repositories.ProjectRepository>();
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IFurnitureElementRepository, Data.Repositories.FurnitureElementRepository>();
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IPartRepository, Data.Repositories.PartRepository>();

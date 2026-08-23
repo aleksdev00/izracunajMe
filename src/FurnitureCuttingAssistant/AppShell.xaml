@@ -8,6 +8,7 @@
     <TabBar>
         <ShellContent x:Name="ProjectsContent" Title="Projekti" Route="projects" />
         <ShellContent x:Name="MaterialsContent" Title="Materijali" Route="materials" />
+        <ShellContent x:Name="SettingsContent" Title="Podešavanja" Route="settings" />
     </TabBar>
 
 </Shell>

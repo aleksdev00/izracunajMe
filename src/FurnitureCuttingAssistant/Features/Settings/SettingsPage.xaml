@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="FurnitureCuttingAssistant.Features.Settings.SettingsPage"
+ xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+ Title="Podešavanja" Shell.NavBarIsVisible="False">
+ <ScrollView>
+  <VerticalStackLayout Padding="20,24" Spacing="24" MaximumWidthRequest="600" HorizontalOptions="Fill">
+   <Grid ColumnDefinitions="*,Auto">
+    <Label Text="Podešavanja" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1" />
+    <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+   </Grid>
+
+   <VerticalStackLayout Spacing="10">
+    <Label Text="PODACI" Style="{StaticResource Caption}" />
+    <Button Text="Napravi rezervnu kopiju" Command="{Binding CreateBackupCommand}" IsEnabled="{Binding IsNotBusy}" HorizontalOptions="Fill" />
+    <Button Text="Vrati rezervnu kopiju" Command="{Binding RestoreBackupCommand}" IsEnabled="{Binding IsNotBusy}" HorizontalOptions="Fill" />
+   </VerticalStackLayout>
+
+   <VerticalStackLayout Spacing="10">
+    <Label Text="APLIKACIJA" Style="{StaticResource Caption}" />
+    <Button Text="Proveri ažuriranja" Command="{Binding CheckForUpdatesCommand}" IsEnabled="{Binding IsNotBusy}" HorizontalOptions="Fill" />
+    <Grid Padding="14,8" ColumnDefinitions="*,Auto">
+     <Label Text="Trenutna verzija" />
+     <Label Grid.Column="1" Text="{Binding VersionDisplay}" TextColor="{AppThemeBinding Light={StaticResource ForegroundMuted}, Dark={StaticResource ForegroundMutedDark}}" />
+    </Grid>
+   </VerticalStackLayout>
+
+   <VerticalStackLayout Spacing="6">
+    <Label Text="O APLIKACIJI" Style="{StaticResource Caption}" />
+    <Label Text="Izračunaj me" FontSize="20" FontAttributes="Bold" />
+    <Label Text="DC Forma" TextColor="{AppThemeBinding Light={StaticResource ForegroundMuted}, Dark={StaticResource ForegroundMutedDark}}" />
+    <Label Text="{Binding VersionDisplay}" TextColor="{AppThemeBinding Light={StaticResource ForegroundMuted}, Dark={StaticResource ForegroundMutedDark}}" />
+   </VerticalStackLayout>
+  </VerticalStackLayout>
+ </ScrollView>
+</ContentPage>

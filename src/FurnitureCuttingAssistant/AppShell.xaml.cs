@@ -2,11 +2,12 @@
 
 public partial class AppShell : Shell
 {
-    public AppShell(Features.Projects.ProjectsPage projectsPage, Features.Materials.MaterialCatalogPage materialsPage)
+    public AppShell(Features.Projects.ProjectsPage projectsPage, Features.Materials.MaterialCatalogPage materialsPage, Features.Settings.SettingsPage settingsPage)
     {
         InitializeComponent();
         ProjectsContent.Content = projectsPage;
         MaterialsContent.Content = materialsPage;
+        SettingsContent.Content = settingsPage;
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.NewProject, typeof(Features.Projects.NewProjectPage));
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.ProjectDetails, typeof(Features.Projects.ProjectDetailsPage));
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.ProjectMaterials, typeof(Features.Materials.ProjectMaterialsPage));

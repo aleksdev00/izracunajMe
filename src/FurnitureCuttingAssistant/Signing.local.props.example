@@ -1,0 +1,10 @@
+<Project>
+  <!-- Copy to Signing.local.props (gitignored) and replace every placeholder locally. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>PATH_TO_PERMANENT_KEYSTORE</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>KEY_ALIAS</AndroidSigningKeyAlias>
+    <AndroidSigningKeyPass>KEY_PASSWORD</AndroidSigningKeyPass>
+    <AndroidSigningStorePass>STORE_PASSWORD</AndroidSigningStorePass>
+  </PropertyGroup>
+</Project>

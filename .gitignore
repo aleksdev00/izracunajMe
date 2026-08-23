@@ -6,6 +6,17 @@ obj/
 *.suo
 .dotnet-home/
 .nuget-packages/
+
+# Production signing secrets and local configuration
+*.keystore
+*.jks
+Signing.local.props
+*.signing.props
+signing-passwords.*
+
+# Generated/manual backup artifacts
+IzracunajMe_Backup_*.zip
+*.backup-test.zip
 TestResults/
 artifacts/
 

@@ -31,7 +31,7 @@
 		<ApplicationTitle>Izračunaj me</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.companyname.furniturecuttingassistant</ApplicationId>
+		<ApplicationId>rs.izracunajme.app</ApplicationId>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
@@ -44,6 +44,9 @@
 	<PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
 		<AndroidStoreUncompressedFileExtensions>.so;.dll</AndroidStoreUncompressedFileExtensions>
 	</PropertyGroup>
+
+	<!-- Production signing values are supplied externally (CLI, environment, or an ignored Signing.local.props). -->
+	<Import Project="Signing.local.props" Condition="Exists('Signing.local.props')" />
 
 	<ItemGroup>
 		<!-- App Icon -->

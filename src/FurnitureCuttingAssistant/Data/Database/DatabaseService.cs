@@ -29,19 +29,8 @@ public sealed class DatabaseService : IDatabaseService
         try
         {
             if (initialized) return;
-            connection ??= new SQLiteAsyncConnection(DatabasePath, SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.FullMutex);
-            await connection.ExecuteAsync("PRAGMA foreign_keys = ON").ConfigureAwait(false);
-            await connection.ExecuteScalarAsync<int>($"PRAGMA busy_timeout = {DatabaseConstants.BusyTimeoutMilliseconds}").ConfigureAwait(false);
-            try
-            {
-                await connection.ExecuteScalarAsync<string>("PRAGMA journal_mode = WAL").ConfigureAwait(false);
-            }
-            catch (SQLiteException exception)
-            {
-                logger.LogWarning(exception, "WAL mode could not be enabled; SQLite will use its available journal mode.");
-            }
-
-            await migrationRunner.RunAsync(connection, cancellationToken).ConfigureAwait(false);
+            connection ??= CreateConnection();
+            await ConfigureAndMigrateAsync(connection, cancellationToken).ConfigureAwait(false);
             initialized = true;
             logger.LogInformation("Database initialized at {DatabasePath}.", DatabasePath);
         }
@@ -65,5 +54,76 @@ public sealed class DatabaseService : IDatabaseService
         var database = await GetConnectionAsync(cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         await database.RunInTransactionAsync(operation).ConfigureAwait(false);
+    }
+
+    public async Task CreateConsistentSnapshotAsync(string destinationPath, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
+        var database = await GetConnectionAsync(cancellationToken).ConfigureAwait(false);
+        var fullPath = Path.GetFullPath(destinationPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+        if (File.Exists(fullPath)) File.Delete(fullPath);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        // VACUUM INTO creates a transactionally consistent, compact database and includes committed WAL data.
+        var escapedPath = fullPath.Replace("'", "''", StringComparison.Ordinal);
+        await database.ExecuteAsync($"VACUUM INTO '{escapedPath}'").ConfigureAwait(false);
+    }
+
+    public async Task ReplaceDatabaseAsync(string validatedDatabasePath, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(validatedDatabasePath);
+        if (!File.Exists(validatedDatabasePath)) throw new FileNotFoundException("Validated replacement database was not found.", validatedDatabasePath);
+
+        await initializationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        var previousPath = DatabasePath + ".restore-previous";
+        try
+        {
+            if (connection is not null) await connection.CloseAsync().ConfigureAwait(false);
+            connection = null;
+            initialized = false;
+            DeleteSidecars(DatabasePath);
+            if (File.Exists(previousPath)) File.Delete(previousPath);
+            if (File.Exists(DatabasePath)) File.Move(DatabasePath, previousPath);
+
+            try
+            {
+                File.Copy(validatedDatabasePath, DatabasePath, overwrite: false);
+                connection = CreateConnection();
+                await ConfigureAndMigrateAsync(connection, cancellationToken).ConfigureAwait(false);
+                initialized = true;
+                if (File.Exists(previousPath)) File.Delete(previousPath);
+            }
+            catch
+            {
+                if (connection is not null) await connection.CloseAsync().ConfigureAwait(false);
+                connection = null;
+                DeleteSidecars(DatabasePath);
+                if (File.Exists(DatabasePath)) File.Delete(DatabasePath);
+                if (File.Exists(previousPath)) File.Move(previousPath, DatabasePath);
+                connection = CreateConnection();
+                await ConfigureAndMigrateAsync(connection, CancellationToken.None).ConfigureAwait(false);
+                initialized = true;
+                throw;
+            }
+        }
+        finally { initializationLock.Release(); }
+    }
+
+    private SQLiteAsyncConnection CreateConnection() => new(DatabasePath, SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.FullMutex);
+
+    private async Task ConfigureAndMigrateAsync(SQLiteAsyncConnection database, CancellationToken cancellationToken)
+    {
+        await database.ExecuteAsync("PRAGMA foreign_keys = ON").ConfigureAwait(false);
+        await database.ExecuteScalarAsync<int>($"PRAGMA busy_timeout = {DatabaseConstants.BusyTimeoutMilliseconds}").ConfigureAwait(false);
+        try { await database.ExecuteScalarAsync<string>("PRAGMA journal_mode = WAL").ConfigureAwait(false); }
+        catch (SQLiteException exception) { logger.LogWarning(exception, "WAL mode could not be enabled; SQLite will use its available journal mode."); }
+        await migrationRunner.RunAsync(database, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static void DeleteSidecars(string path)
+    {
+        foreach (var suffix in new[] { "-wal", "-shm" })
+            if (File.Exists(path + suffix)) File.Delete(path + suffix);
     }
 }
