@@ -7,5 +7,5 @@ public sealed record ElementCardModel(Guid Id, string Name, string DimensionsTex
     public static ElementCardModel From(FurnitureElement element) => new(
         element.Id,
         element.Name,
-        ElementPresentation.Dimensions(element.Width!.Value, element.Height!.Value, element.Depth!.Value));
+        ElementPresentation.Dimensions(element.Width!.Value, element.Height!.Value, element.Depth));
 }

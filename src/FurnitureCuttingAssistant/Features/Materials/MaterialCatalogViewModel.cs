@@ -82,7 +82,11 @@ public partial class MaterialCatalogViewModel : ObservableObject
         try
         {
             var result = await materials.AddMaterialToProjectAsync(projectId.Value, item.Id);
-            if (result.IsSuccess || result.ErrorCode == ApplicationErrorCode.Conflict) item.IsAssigned = true;
+            if (result.IsSuccess || result.ErrorCode == ApplicationErrorCode.Conflict)
+            {
+                item.IsAssigned = true;
+                await navigation.GoBackAsync();
+            }
             else if (result.ErrorCode == ApplicationErrorCode.NotFound) await navigation.ShowMessageAsync("Dodavanje materijala", "Projekat ili materijal više ne postoji.");
             else await navigation.ShowMessageAsync("Dodavanje materijala", "Materijal nije dodat u projekat.\nPokušaj ponovo.");
         }

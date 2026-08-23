@@ -8,3 +8,15 @@ obj/
 .nuget-packages/
 TestResults/
 artifacts/
+
+# Local Android/JDK tooling
+.android-sdk/
+.jdk-portable/
+.jdk21.zip
+
+# Local diagnostics
+izracunajme-crash.txt
+
+# Local .NET/NuGet caches
+.dotnet-home/
+.nuget-packages/

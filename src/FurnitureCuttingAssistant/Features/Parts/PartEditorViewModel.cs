@@ -182,7 +182,7 @@ public partial class PartEditorViewModel(
         {
             var edit=new Part{FurnitureElementId=elementId,Name=trimmedName,Quantity=quantity,Length=length,Width=width,MaterialId=selectedMaterialId,Note=trimmedNote.Length==0?null:trimmedNote,ValueOrigin=PartValueOrigin.Manual,IsManuallyModified=false};
             var result=IsEdit?await parts.UpdatePartAsync(partId,edit):await parts.CreatePartAsync(edit);
-            if(result.IsSuccess){await navigation.GoToElementAfterPartAsync(elementId);return;}
+            if(result.IsSuccess){await navigation.ReturnFromPartAsync();return;}
             ApplyValidation(result.Errors);
             if(result.ErrorCode==ApplicationErrorCode.NotFound){await PartNotFoundAsync();return;}
             if(string.IsNullOrEmpty(NameError)&&string.IsNullOrEmpty(QuantityError)&&string.IsNullOrEmpty(LengthError)&&string.IsNullOrEmpty(WidthError)&&string.IsNullOrEmpty(MaterialError))ErrorMessage="Deo nije sačuvan.\nPokušaj ponovo.";
@@ -195,7 +195,7 @@ public partial class PartEditorViewModel(
     private async Task DuplicateAsync()
     {
         if(!IsEdit||IsBusy)return;IsBusy=true;
-        try{var result=await parts.DuplicatePartAsync(partId);if(result.IsSuccess)await navigation.GoToElementAfterPartAsync(elementId);else if(result.ErrorCode==ApplicationErrorCode.NotFound)await PartNotFoundAsync();else ErrorMessage="Deo nije dupliran.\nPokušaj ponovo.";}
+        try{var result=await parts.DuplicatePartAsync(partId);if(result.IsSuccess)await navigation.ReturnFromPartAsync();else if(result.ErrorCode==ApplicationErrorCode.NotFound)await PartNotFoundAsync();else ErrorMessage="Deo nije dupliran.\nPokušaj ponovo.";}
         catch{ErrorMessage="Deo nije dupliran.\nPokušaj ponovo.";}finally{IsBusy=false;}
     }
 
@@ -203,7 +203,7 @@ public partial class PartEditorViewModel(
     private async Task DeleteAsync()
     {
         if(!IsEdit||IsBusy||!await navigation.ConfirmDeletePartAsync(Name))return;IsBusy=true;
-        try{var result=await parts.DeletePartAsync(partId);if(result.IsSuccess)await navigation.GoToElementAfterPartAsync(elementId);else if(result.ErrorCode==ApplicationErrorCode.NotFound)await PartNotFoundAsync();else ErrorMessage="Deo nije obrisan.\nPokušaj ponovo.";}
+        try{var result=await parts.DeletePartAsync(partId);if(result.IsSuccess)await navigation.ReturnFromPartAsync();else if(result.ErrorCode==ApplicationErrorCode.NotFound)await PartNotFoundAsync();else ErrorMessage="Deo nije obrisan.\nPokušaj ponovo.";}
         catch{ErrorMessage="Deo nije obrisan.\nPokušaj ponovo.";}finally{IsBusy=false;}
     }
 

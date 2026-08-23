@@ -6,23 +6,25 @@ public sealed class ShellNavigationService : IAppNavigationService
 
     public Task GoToProjectDetailsAsync(Guid projectId, bool replaceCurrent = false)
     {
-        var prefix = replaceCurrent ? "../" : string.Empty;
-        return Shell.Current.GoToAsync($"{prefix}{NavigationRoutes.ProjectDetails}?projectId={projectId:D}");
+        var route = replaceCurrent
+            ? NavigationRoutes.ReplaceWithProject(NavigationRoutes.ProjectDetails, projectId)
+            : NavigationRoutes.WithProject(NavigationRoutes.ProjectDetails, projectId);
+        return Shell.Current.GoToAsync(route);
     }
 
     public Task GoToProjectsAsync() => Shell.Current.GoToAsync($"//{NavigationRoutes.Projects}");
-    public Task GoToProjectMaterialsAsync(Guid projectId) => Shell.Current.GoToAsync($"{NavigationRoutes.ProjectMaterials}?projectId={projectId:D}");
-    public Task GoToMaterialCatalogAsync(Guid projectId) => Shell.Current.GoToAsync($"{NavigationRoutes.MaterialCatalog}?projectId={projectId:D}");
-    public Task GoToNewMaterialAsync(Guid? projectId = null) => Shell.Current.GoToAsync(projectId.HasValue ? $"{NavigationRoutes.NewMaterial}?projectId={projectId.Value:D}" : NavigationRoutes.NewMaterial);
-    public Task GoToNewElementAsync(Guid projectId) => Shell.Current.GoToAsync($"{NavigationRoutes.NewElement}?projectId={projectId:D}");
-    public Task GoToElementDetailsAsync(Guid elementId, bool replaceCurrent = false) => Shell.Current.GoToAsync($"{(replaceCurrent ? "../" : string.Empty)}{NavigationRoutes.ElementDetails}?elementId={elementId:D}");
-    public Task GoToEditElementAsync(Guid elementId) => Shell.Current.GoToAsync($"{NavigationRoutes.EditElement}?elementId={elementId:D}");
-    public Task GoToNewPartAsync(Guid elementId) => Shell.Current.GoToAsync($"{NavigationRoutes.NewPart}?elementId={elementId:D}");
-    public Task GoToEditPartAsync(Guid partId) => Shell.Current.GoToAsync($"{NavigationRoutes.EditPart}?partId={partId:D}");
-    public Task GoToEdgeBandingAsync(Guid partId) => Shell.Current.GoToAsync($"{NavigationRoutes.EdgeBanding}?partId={partId:D}");
+    public Task GoToProjectMaterialsAsync(Guid projectId) => Shell.Current.GoToAsync(NavigationRoutes.WithProject(NavigationRoutes.ProjectMaterials, projectId));
+    public Task GoToMaterialCatalogAsync(Guid projectId) => Shell.Current.GoToAsync(NavigationRoutes.WithProject(NavigationRoutes.MaterialCatalog, projectId));
+    public Task GoToNewMaterialAsync(Guid? projectId = null) => Shell.Current.GoToAsync(projectId.HasValue ? NavigationRoutes.WithProject(NavigationRoutes.NewMaterial, projectId.Value) : NavigationRoutes.NewMaterial);
+    public Task GoToNewElementAsync(Guid projectId) => Shell.Current.GoToAsync(NavigationRoutes.WithProject(NavigationRoutes.NewElement, projectId));
+    public Task GoToElementDetailsAsync(Guid elementId, bool replaceCurrent = false) => Shell.Current.GoToAsync(replaceCurrent ? NavigationRoutes.ReplaceWithElement(NavigationRoutes.ElementDetails, elementId) : NavigationRoutes.WithElement(NavigationRoutes.ElementDetails, elementId));
+    public Task GoToEditElementAsync(Guid elementId) => Shell.Current.GoToAsync(NavigationRoutes.WithElement(NavigationRoutes.EditElement, elementId));
+    public Task GoToNewPartAsync(Guid elementId) => Shell.Current.GoToAsync(NavigationRoutes.WithElement(NavigationRoutes.NewPart, elementId));
+    public Task GoToEditPartAsync(Guid partId) => Shell.Current.GoToAsync(NavigationRoutes.WithPart(NavigationRoutes.EditPart, partId));
+    public Task GoToEdgeBandingAsync(Guid partId) => Shell.Current.GoToAsync(NavigationRoutes.WithPart(NavigationRoutes.EdgeBanding, partId));
     public Task GoToNewEdgeBandAsync() => Shell.Current.GoToAsync(NavigationRoutes.NewEdgeBand);
-    public Task GoToElementAfterPartAsync(Guid elementId) => Shell.Current.GoToAsync($"../{NavigationRoutes.ElementDetails}?elementId={elementId:D}");
-    public Task GoToFinalPartsListAsync(Guid projectId) => Shell.Current.GoToAsync($"{NavigationRoutes.FinalPartsList}?projectId={projectId:D}");
+    public Task ReturnFromPartAsync() => GoBackAsync();
+    public Task GoToFinalPartsListAsync(Guid projectId) => Shell.Current.GoToAsync(NavigationRoutes.WithProject(NavigationRoutes.FinalPartsList, projectId));
     public Task GoBackAsync() => Shell.Current.GoToAsync("..");
 
     public Task<string?> ShowProjectActionsAsync(string projectName) =>

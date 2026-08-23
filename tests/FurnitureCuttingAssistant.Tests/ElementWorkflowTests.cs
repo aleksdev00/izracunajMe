@@ -24,6 +24,7 @@ public sealed class ElementWorkflowTests
     public void Dimension_format_uses_Serbian_display_and_preserves_precision()
     {
         Assert.Equal("600 × 700 × 300 mm", ElementPresentation.Dimensions(600, 700, 300));
+        Assert.Equal("600 × 700 mm", ElementPresentation.Dimensions(600, 700));
         Assert.Equal("600,5 × 700 × 300 mm", ElementPresentation.Dimensions(600.5m, 700, 300));
     }
 

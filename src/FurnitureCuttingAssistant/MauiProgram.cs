@@ -43,6 +43,7 @@ public static class MauiProgram
 		builder.Services.AddTransient<Features.FinalPartsList.FinalPartsListPage>();
 		builder.Services.AddTransient<Features.FinalPartsList.FinalPartsListViewModel>();
 		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration001InitialSchema>();
+		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration002OptionalElementDepth>();
 		builder.Services.AddSingleton<Data.Migrations.MigrationRunner>();
 		builder.Services.AddSingleton<Data.Database.IDatabaseService>(services => new Data.Database.DatabaseService(
 			Path.Combine(FileSystem.AppDataDirectory, Data.Database.DatabaseConstants.FileName),
@@ -61,6 +62,14 @@ public static class MauiProgram
 		builder.Services.AddSingleton<Core.Application.Services.IMaterialService, Core.Application.Services.MaterialService>();
 		builder.Services.AddSingleton<Core.Application.Services.IEdgeBandService, Core.Application.Services.EdgeBandService>();
 		builder.Services.AddSingleton<Core.Application.Services.IFinalPartsListService, Core.Application.Services.FinalPartsListService>();
+		builder.Services.AddSingleton<Core.Application.Services.IPdfExportService>(_ => new Services.PdfExportService(async cancellationToken =>
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			await using var stream = await FileSystem.OpenAppPackageFileAsync("OpenSans-Regular.ttf");
+			using var memory = new MemoryStream();
+			await stream.CopyToAsync(memory, cancellationToken);
+			return memory.ToArray();
+		}));
 
 #if DEBUG
 		builder.Logging.AddDebug();

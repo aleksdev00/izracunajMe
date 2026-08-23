@@ -49,7 +49,7 @@ public partial class ElementDetailsViewModel(
             element = await elements.GetElementAsync(elementId);
             if (element is null) { await ShowNotFoundAsync(); return; }
             Title = element.Name;
-            DimensionsText = ElementPresentation.Dimensions(element.Width!.Value, element.Height!.Value, element.Depth!.Value);
+            DimensionsText = ElementPresentation.Dimensions(element.Width!.Value, element.Height!.Value, element.Depth);
             Note = element.Note; HasNote = !string.IsNullOrWhiteSpace(Note); IsNotFound = false;
             var loadedParts=await parts.GetPartsAsync(element.Id);
             var materialMap=(await materials.GetProjectMaterialsAsync(element.ProjectId)).ToDictionary(x=>x.Id);

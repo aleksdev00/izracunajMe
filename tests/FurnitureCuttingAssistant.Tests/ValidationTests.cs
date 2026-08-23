@@ -71,6 +71,25 @@ public class FurnitureElementValidatorTests
         AssertError(element, ValidationErrorCode.ElementDepthInvalid);
     }
 
+    [Fact]
+    public void NullDepthIsValid()
+    {
+        var element = ValidElement();
+        element.Depth = null;
+        Assert.True(FurnitureElementValidator.Validate(element).IsValid);
+    }
+
+    [Fact]
+    public void PositiveDepthIsValid() => Assert.True(FurnitureElementValidator.Validate(ValidElement()).IsValid);
+
+    [Fact]
+    public void NegativeDepthFails()
+    {
+        var element = ValidElement();
+        element.Depth = -1;
+        AssertError(element, ValidationErrorCode.ElementDepthInvalid);
+    }
+
     private static FurnitureElement ValidElement() => new() { Name = "Element", Width = 1, Height = 1, Depth = 1 };
 
     private static void AssertError(FurnitureElement element, ValidationErrorCode code) =>

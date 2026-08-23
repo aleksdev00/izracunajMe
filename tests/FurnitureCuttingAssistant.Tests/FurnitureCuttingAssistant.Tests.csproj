@@ -11,6 +11,7 @@
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+	<PackageReference Include="PDFsharp" Version="6.2.4" />
     <PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
@@ -28,15 +29,21 @@
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Parts\PartPresentation.cs" Link="Presentation\PartPresentation.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Parts\PartDimensionCalculationSession.cs" Link="Presentation\PartDimensionCalculationSession.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\EdgeBanding\EdgeBandPresentation.cs" Link="Presentation\EdgeBandPresentation.cs" />
+    <Compile Include="..\..\src\FurnitureCuttingAssistant\Navigation\NavigationRoutes.cs" Link="Navigation\NavigationRoutes.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Database\*.cs" Link="Data\Database\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Migrations\*.cs" Link="Data\Migrations\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Entities\*.cs" Link="Data\Entities\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Repositories\*.cs" Link="Data\Repositories\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Data\Seed\*.cs" Link="Data\Seed\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\FurnitureCuttingAssistant\Services\PdfExportService.cs" Link="Services\PdfExportService.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\FurnitureCuttingAssistant.Core\FurnitureCuttingAssistant.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\src\FurnitureCuttingAssistant\Resources\Fonts\OpenSans-Regular.ttf" Link="OpenSans-Regular.ttf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

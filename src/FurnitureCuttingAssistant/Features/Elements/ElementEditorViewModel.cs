@@ -58,7 +58,7 @@ public partial class ElementEditorViewModel(
                 projectId = element.ProjectId; Name = element.Name; Note = element.Note ?? string.Empty;
                 WidthText = NumericPresentation.Decimal(element.Width!.Value);
                 HeightText = NumericPresentation.Decimal(element.Height!.Value);
-                DepthText = NumericPresentation.Decimal(element.Depth!.Value);
+                DepthText = element.Depth.HasValue ? NumericPresentation.Decimal(element.Depth.Value) : string.Empty;
             }
             else if (Guid.TryParse(projectIdText, out projectId))
             {
@@ -88,7 +88,9 @@ public partial class ElementEditorViewModel(
         if (trimmedName.Length == 0) NameError = "Unesi naziv elementa.";
         var widthValid = ElementPresentation.TryParseDimension(WidthText, out var width) && width > 0;
         var heightValid = ElementPresentation.TryParseDimension(HeightText, out var height) && height > 0;
-        var depthValid = ElementPresentation.TryParseDimension(DepthText, out var depth) && depth > 0;
+        var hasDepth = !string.IsNullOrWhiteSpace(DepthText);
+        decimal depth = default;
+        var depthValid = !hasDepth || ElementPresentation.TryParseDimension(DepthText, out depth) && depth > 0;
         if (!widthValid) WidthError = "Širina mora biti veća od 0.";
         if (!heightValid) HeightError = "Visina mora biti veća od 0.";
         if (!depthValid) DepthError = "Dubina mora biti veća od 0.";
@@ -96,7 +98,7 @@ public partial class ElementEditorViewModel(
         IsBusy = true;
         try
         {
-            var edit = new FurnitureElement { ProjectId = projectId, Name = trimmedName, Width = width, Height = height, Depth = depth, Note = trimmedNote.Length == 0 ? null : trimmedNote };
+            var edit = new FurnitureElement { ProjectId = projectId, Name = trimmedName, Width = width, Height = height, Depth = hasDepth ? depth : null, Note = trimmedNote.Length == 0 ? null : trimmedNote };
             var result = IsEdit ? await elements.UpdateElementAsync(elementId, edit) : await elements.CreateElementAsync(edit);
             if (result.IsSuccess)
             {
@@ -118,10 +120,17 @@ public partial class ElementEditorViewModel(
 
     private void UpdatePreview()
     {
-        DimensionsPreview = ElementPresentation.TryParseDimension(WidthText, out var w) && w > 0 &&
-            ElementPresentation.TryParseDimension(HeightText, out var h) && h > 0 &&
-            ElementPresentation.TryParseDimension(DepthText, out var d) && d > 0
-            ? ElementPresentation.Dimensions(w, h, d) : null;
+        if (!ElementPresentation.TryParseDimension(WidthText, out var w) || w <= 0 ||
+            !ElementPresentation.TryParseDimension(HeightText, out var h) || h <= 0)
+        {
+            DimensionsPreview = null;
+            return;
+        }
+        DimensionsPreview = string.IsNullOrWhiteSpace(DepthText)
+            ? ElementPresentation.Dimensions(w, h)
+            : ElementPresentation.TryParseDimension(DepthText, out var d) && d > 0
+                ? ElementPresentation.Dimensions(w, h, d)
+                : null;
     }
 
     private void ClearErrors() => NameError = WidthError = HeightError = DepthError = ErrorMessage = null;

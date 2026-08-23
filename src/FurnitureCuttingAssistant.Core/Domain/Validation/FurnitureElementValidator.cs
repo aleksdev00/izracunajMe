@@ -17,7 +17,7 @@ public static class FurnitureElementValidator
             errors.Add(new(ValidationErrorCode.ElementWidthInvalid, nameof(FurnitureElement.Width)));
         if (element.Height is null or <= 0)
             errors.Add(new(ValidationErrorCode.ElementHeightInvalid, nameof(FurnitureElement.Height)));
-        if (element.Depth is null or <= 0)
+        if (element.Depth is <= 0)
             errors.Add(new(ValidationErrorCode.ElementDepthInvalid, nameof(FurnitureElement.Depth)));
 
         return ValidationResult.FromErrors(errors);
