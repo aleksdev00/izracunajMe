@@ -6,6 +6,7 @@ namespace FurnitureCuttingAssistant.Features.EdgeBanding;
 
 public partial class EdgeBandPickerItem(EdgeBand? band,bool selected=false):ObservableObject
 {
+    public EdgeBand? Band=>band;
     public Guid? Id=>band?.Id;
     public string Name=>band?.Name??"Bez kanta";
     public string Metadata=>band is null?string.Empty:string.Join(" · ",new[]{EdgeBandPresentation.TypeName(band.Type),EdgeBandPresentation.Thickness(band.Thickness)});

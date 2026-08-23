@@ -6,7 +6,9 @@ using FurnitureCuttingAssistant.Core.Calculations;
 using FurnitureCuttingAssistant.Core.Domain.Entities;
 using FurnitureCuttingAssistant.Core.Domain.Enums;
 using FurnitureCuttingAssistant.Features.Shared.Presentation;
+using FurnitureCuttingAssistant.Features.EdgeBanding;
 using FurnitureCuttingAssistant.Navigation;
+using System.Collections.ObjectModel;
 
 namespace FurnitureCuttingAssistant.Features.Parts;
 
@@ -14,6 +16,7 @@ public partial class PartEditorViewModel(
     IPartService parts,
     IFurnitureElementService elements,
     IMaterialService materials,
+    IEdgeBandService edgeBands,
     IInternalDimensionCalculator internalDimensionCalculator,
     IAppNavigationService navigation) : ObservableObject
 {
@@ -24,6 +27,8 @@ public partial class PartEditorViewModel(
     private Guid selectedMaterialId;
     private bool initialized;
     private List<Material> projectMaterials=[];
+    private readonly Dictionary<EdgeSide,EdgeBand> edgeSelections=[];
+    private CancellationTokenSource? searchDelay;
     [ObservableProperty] private string pageTitle="Novi deo";
     [ObservableProperty] private string saveText="Sačuvaj deo";
     [ObservableProperty] private string name=string.Empty;
@@ -45,6 +50,13 @@ public partial class PartEditorViewModel(
     [ObservableProperty] private bool isLoading=true;
     [ObservableProperty] private bool isNotFound;
     [ObservableProperty] private string edgeBandSummary="Bez kanta";
+    [ObservableProperty] private bool isEdgePickerOpen;
+    [ObservableProperty] private string edgePickerTitle="Ivica";
+    [ObservableProperty] private string edgeSearchText=string.Empty;
+    [ObservableProperty] private EdgeBandPickerItem? selectedEdgeItem;
+    private EdgeSide? activeEdge;
+    public ObservableCollection<PartEdgeSelection> EdgeSelections{get;}=new(Enum.GetValues<EdgeSide>().Select(x=>new PartEdgeSelection(x)));
+    public ObservableCollection<EdgeBandPickerItem> EdgePickerItems{get;}=[];
     [ObservableProperty] private bool isCalculationHelperVisible;
     [ObservableProperty] private bool applyToLength=true;
     [ObservableProperty] private string calculationExternalText=string.Empty;
@@ -78,7 +90,8 @@ public partial class PartEditorViewModel(
                 await LoadMaterialsAsync();
                 var selected=projectMaterials.FirstOrDefault(x=>x.Id==selectedMaterialId)??await materials.GetMaterialAsync(selectedMaterialId);
                 if(selected is not null)SetSelectedMaterial(selected);
-                EdgeBandSummary=PartPresentation.EdgeSummary(part.EdgeBandAssignments);
+                foreach(var assignment in part.EdgeBandAssignments){var band=await edgeBands.GetEdgeBandAsync(assignment.EdgeBandId);if(band is not null)edgeSelections[assignment.Side]=band;}
+                UpdateEdgeSelections();
             }
             else if(Guid.TryParse(elementIdText,out elementId))
             {
@@ -94,14 +107,35 @@ public partial class PartEditorViewModel(
     public async Task RefreshAsync()
     {
         if(projectId!=Guid.Empty&&!IsBusy)await LoadMaterialsAsync();
-        if(partId!=Guid.Empty&&!IsBusy)
-        {
-            var part=await parts.GetPartAsync(partId);
-            if(part is not null)EdgeBandSummary=PartPresentation.EdgeSummary(part.EdgeBandAssignments);
-        }
+        if(IsEdgePickerOpen&&!IsBusy)await LoadEdgePickerAsync();
     }
 
-    [RelayCommand] private Task ConfigureEdgeBandingAsync()=>partId==Guid.Empty?Task.CompletedTask:navigation.GoToEdgeBandingAsync(partId);
+    [RelayCommand] private async Task ConfigureEdgeBandingAsync(EdgeSide side)
+    {if(IsBusy)return;activeEdge=side;EdgePickerTitle=EdgeBandPresentation.EdgeTitle(side);EdgeSearchText=string.Empty;IsEdgePickerOpen=true;await LoadEdgePickerAsync();}
+    [RelayCommand] private void SelectEdgeBand(EdgeBandPickerItem item){foreach(var option in EdgePickerItems)option.IsSelected=ReferenceEquals(option,item);SelectedEdgeItem=item;}
+    [RelayCommand] private void ConfirmEdgeBand()
+    {
+        if(activeEdge is null||SelectedEdgeItem is null)return;
+        var band=SelectedEdgeItem.Id.HasValue?EdgePickerItems.First(x=>x.Id==SelectedEdgeItem.Id).Band:null;
+        if(band is null)edgeSelections.Remove(activeEdge.Value);else edgeSelections[activeEdge.Value]=band;
+        UpdateEdgeSelections();CloseEdgePicker();
+    }
+    [RelayCommand] private void CloseEdgePicker(){IsEdgePickerOpen=false;activeEdge=null;}
+    [RelayCommand] private Task CreateEdgeBandAsync()=>navigation.GoToNewEdgeBandAsync();
+    [RelayCommand] private Task SearchEdgeBandsAsync()=>LoadEdgePickerAsync();
+    partial void OnEdgeSearchTextChanged(string value){if(!IsEdgePickerOpen)return;searchDelay?.Cancel();searchDelay?.Dispose();searchDelay=new();_=DebouncedEdgeSearchAsync(searchDelay.Token);}
+    private async Task DebouncedEdgeSearchAsync(CancellationToken ct){try{await Task.Delay(200,ct);await LoadEdgePickerAsync();}catch(OperationCanceledException){}}
+    private async Task LoadEdgePickerAsync()
+    {
+        if(activeEdge is null)return;var current=edgeSelections.GetValueOrDefault(activeEdge.Value)?.Id;var list=await edgeBands.SearchEdgeBandsAsync(EdgeSearchText);
+        if(current.HasValue&&list.All(x=>x.Id!=current)){var historical=await edgeBands.GetEdgeBandAsync(current.Value);if(historical is not null)list=list.Prepend(historical).ToArray();}
+        EdgePickerItems.Clear();EdgePickerItems.Add(new(null,current is null));foreach(var band in list)EdgePickerItems.Add(new(band,current==band.Id));SelectedEdgeItem=EdgePickerItems.FirstOrDefault(x=>x.IsSelected)??EdgePickerItems[0];
+    }
+    private void UpdateEdgeSelections()
+    {
+        foreach(var row in EdgeSelections)row.Band=edgeSelections.GetValueOrDefault(row.Side);
+        EdgeBandSummary=PartPresentation.EdgeSummary(edgeSelections.Keys.Select(x=>new EdgeBandAssignment{Side=x}));
+    }
 
     [RelayCommand]
     private async Task SelectMaterialAsync()
@@ -181,7 +215,8 @@ public partial class PartEditorViewModel(
         try
         {
             var edit=new Part{FurnitureElementId=elementId,Name=trimmedName,Quantity=quantity,Length=length,Width=width,MaterialId=selectedMaterialId,Note=trimmedNote.Length==0?null:trimmedNote,ValueOrigin=PartValueOrigin.Manual,IsManuallyModified=false};
-            var result=IsEdit?await parts.UpdatePartAsync(partId,edit):await parts.CreatePartAsync(edit);
+            var snapshot=edgeSelections.ToDictionary(x=>x.Key,x=>x.Value.Id);
+            var result=IsEdit?await parts.UpdatePartWithEdgeBandsAsync(partId,edit,snapshot):await parts.CreatePartWithEdgeBandsAsync(edit,snapshot);
             if(result.IsSuccess){await navigation.ReturnFromPartAsync();return;}
             ApplyValidation(result.Errors);
             if(result.ErrorCode==ApplicationErrorCode.NotFound){await PartNotFoundAsync();return;}

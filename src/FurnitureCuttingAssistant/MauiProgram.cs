@@ -71,7 +71,9 @@ public static class MauiProgram
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IFinalPartsListRepository, Data.Repositories.FinalPartsListRepository>();
 		builder.Services.AddSingleton<Core.Application.Services.IProjectService, Core.Application.Services.ProjectService>();
 		builder.Services.AddSingleton<Core.Application.Services.IFurnitureElementService, Core.Application.Services.FurnitureElementService>();
-		builder.Services.AddSingleton<Core.Application.Services.IPartService, Core.Application.Services.PartService>();
+		builder.Services.AddSingleton<Core.Application.Services.IPartService>(services => new Core.Application.Services.PartService(
+			services.GetRequiredService<Core.Application.Interfaces.Persistence.IPartRepository>(),
+			services.GetRequiredService<Core.Application.Interfaces.Persistence.IEdgeBandRepository>()));
 		builder.Services.AddSingleton<Core.Application.Services.IMaterialService, Core.Application.Services.MaterialService>();
 		builder.Services.AddSingleton<Core.Application.Services.IEdgeBandService, Core.Application.Services.EdgeBandService>();
 		builder.Services.AddSingleton<Core.Application.Services.IFinalPartsListService, Core.Application.Services.FinalPartsListService>();

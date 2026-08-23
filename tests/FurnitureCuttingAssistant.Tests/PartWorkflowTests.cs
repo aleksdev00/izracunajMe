@@ -45,6 +45,49 @@ public sealed class PartWorkflowTests
     }
 
     [Fact]
+    public async Task Aggregate_create_and_edit_persist_the_exact_edge_snapshot_atomically()
+    {
+        var path=Path.Combine(Path.GetTempPath(),$"fca-part-edges-{Guid.NewGuid():N}.db3");DatabaseService? database=null;
+        try
+        {
+            database=CreateDatabase(path);await database.InitializeAsync();
+            var project=new Project{Name="Kuhinja"};await new ProjectRepository(database).AddAsync(project);
+            var element=new FurnitureElement{ProjectId=project.Id,Name="E",Width=600,Height=700};await new FurnitureElementRepository(database).AddAsync(element);
+            var material=new Material{Name="Bela",Thickness=18};await new MaterialRepository(database).AddAsync(material);
+            var thin=new EdgeBand{Name="ABS 0,8",Thickness=.8m};var thick=new EdgeBand{Name="ABS 2",Thickness=2};var bandRepo=new EdgeBandRepository(database);await bandRepo.AddAsync(thin);await bandRepo.AddAsync(thick);
+            var service=new PartService(new PartRepository(database),bandRepo);
+            var noEdges=(await service.CreatePartWithEdgeBandsAsync(new Part{FurnitureElementId=element.Id,Name="Bez kanta",Quantity=1,Length=100,Width=100,MaterialId=material.Id},new Dictionary<EdgeSide,Guid>())).Value!;
+            Assert.Empty(noEdges.EdgeBandAssignments);
+            var oneEdge=(await service.CreatePartWithEdgeBandsAsync(new Part{FurnitureElementId=element.Id,Name="Jedan kant",Quantity=1,Length=100,Width=100,MaterialId=material.Id},new Dictionary<EdgeSide,Guid>{{EdgeSide.Top,thin.Id}})).Value!;
+            Assert.Single(oneEdge.EdgeBandAssignments);
+            var part=new Part{FurnitureElementId=element.Id,Name="Polica",Quantity=1,Length=564,Width=300,MaterialId=material.Id};
+            var created=(await service.CreatePartWithEdgeBandsAsync(part,new Dictionary<EdgeSide,Guid>{{EdgeSide.Top,thin.Id},{EdgeSide.Right,thick.Id},{EdgeSide.Bottom,thin.Id},{EdgeSide.Left,thick.Id}})).Value!;
+            Assert.Equal(4,created.EdgeBandAssignments.Count);
+            await CloseAsync(database);database=CreateDatabase(path);await database.InitializeAsync();bandRepo=new EdgeBandRepository(database);service=new PartService(new PartRepository(database),bandRepo);
+            var loaded=(await service.GetPartAsync(created.Id))!;Assert.Equal(4,loaded.EdgeBandAssignments.Count);
+            var update=new Part{Name=loaded.Name,Quantity=loaded.Quantity,Length=loaded.Length,Width=loaded.Width,MaterialId=loaded.MaterialId};
+            Assert.True((await service.UpdatePartWithEdgeBandsAsync(loaded.Id,update,new Dictionary<EdgeSide,Guid>{{EdgeSide.Right,thin.Id},{EdgeSide.Bottom,thick.Id},{EdgeSide.Left,thick.Id}})).IsSuccess);
+            await CloseAsync(database);database=CreateDatabase(path);await database.InitializeAsync();var final=(await new PartService(new PartRepository(database),new EdgeBandRepository(database)).GetPartAsync(created.Id))!;
+            Assert.DoesNotContain(final.EdgeBandAssignments,x=>x.Side==EdgeSide.Top);Assert.Equal(thin.Id,final.EdgeBandAssignments.Single(x=>x.Side==EdgeSide.Right).EdgeBandId);Assert.Equal(3,final.EdgeBandAssignments.Count);
+        }
+        finally{if(database is not null)await CloseAsync(database);foreach(var file in new[]{path,path+"-wal",path+"-shm"})if(File.Exists(file))File.Delete(file);}
+    }
+
+    [Fact]
+    public async Task Aggregate_create_rejects_missing_band_without_creating_part_or_assignments()
+    {
+        var path=Path.Combine(Path.GetTempPath(),$"fca-part-fail-{Guid.NewGuid():N}.db3");DatabaseService? database=null;
+        try
+        {
+            database=CreateDatabase(path);await database.InitializeAsync();var repo=new PartRepository(database);var service=new PartService(repo,new EdgeBandRepository(database));var elementId=Guid.NewGuid();
+            var result=await service.CreatePartWithEdgeBandsAsync(new Part{FurnitureElementId=elementId,Name="P",Quantity=1,Length=1,Width=1,MaterialId=Guid.NewGuid()},new Dictionary<EdgeSide,Guid>{{EdgeSide.Top,Guid.NewGuid()}});
+            Assert.Equal(ApplicationErrorCode.NotFound,result.ErrorCode);Assert.Empty(await repo.GetByElementIdAsync(elementId));
+            var connection=await database.GetConnectionAsync();Assert.Equal(0,await connection.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM edge_band_assignments"));
+        }
+        finally{if(database is not null)await CloseAsync(database);foreach(var file in new[]{path,path+"-wal",path+"-shm"})if(File.Exists(file))File.Delete(file);}
+    }
+
+    [Fact]
     public async Task Real_sqlite_full_part_workflow_survives_reopens_and_preserves_aggregate_rules()
     {
         var path=Path.Combine(Path.GetTempPath(),$"fca-phase11-{Guid.NewGuid():N}.db3");DatabaseService? database=null;
