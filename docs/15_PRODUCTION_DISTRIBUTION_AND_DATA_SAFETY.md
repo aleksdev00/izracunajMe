@@ -1,72 +1,52 @@
 # Production distribution and data safety
 
-## Android identity and upgrade compatibility
+## Identity, signing, and data
 
-The permanent Android package ID is `rs.izracunajme.app`; the visible name is **Izračunaj me**. Android treats the former development ID, `com.companyname.furniturecuttingassistant`, as a different app. Before installing this build, uninstall old development/test installations that use the former ID. This change is intentionally before production data exists, so no cross-package data migration is provided.
+The permanent package ID is `rs.izracunajme.app`; the visible name is **Izračunaj me**. Android accepts an in-place update only when the package ID is identical, the production signing identity is compatible, and the version code is newer. The updater cannot bypass these checks.
 
-Android accepts an update over an installed app only when the package ID is identical, the signing identity is compatible, and the version code is newer where Android requires it. The app does not and cannot bypass Android signature validation.
+`ApplicationDisplayVersion` is user-facing; `ApplicationVersion` is the authoritative Android version code. The current app stays at 1.0.1/versionCode 2. Versions are incremented manually. Signing values come from external CLI/environment values or ignored `Signing.local.props`; never commit a keystore, passwords, tokens, or credentials.
 
-## Release versioning
+A normal package replacement preserves the private SQLite database. The updater never uninstalls the app, clears app data, changes the database path, deletes the database, or resets migrations. Backup/restore remains independent.
 
-- Patch (`1.0.1`): bug fixes and small improvements.
-- Minor (`1.1.0`): new backwards-compatible functionality.
-- Major (`2.0.0`): breaking or product-level changes.
+## Production beta updater
 
-`ApplicationDisplayVersion` is the semantic version shown to users. `ApplicationVersion` is the Android version code. Every distributed Android release must manually increment the version code monotonically; ordinary builds never increment either value automatically. The current release remains semantic version `1.0.0`, version code `1`.
+The stable public manifest URL is:
 
-Database migrations remain forward-only. Neither a normal build nor an application update changes the database location or clears app data.
+`https://raw.githubusercontent.com/aleksdev00/dcformacalc/main/update-manifest.json`
 
-## Permanent production signing
+It is configured once in `MauiProgram`; ViewModels do not consume GitHub API JSON. The app performs one non-blocking check per process session after resources and Shell initialization. Offline or invalid automatic checks are ignored. Selecting **Kasnije** therefore suppresses further automatic prompts that session. Settings keeps an independent **Proveri ažuriranja** action and reports manual network failures.
 
-Create the permanent key manually and keep it outside this repository. Example only (replace every placeholder and do not paste real values into Git):
+Only `latest.versionCode > installed.versionCode` means an update exists. `version` is display text, and `releaseNotes` is rendered as plain text.
 
-```text
-keytool -genkeypair -v -keystore <secure-path>/<production-name>.jks -alias <permanent-alias> -keyalg RSA -keysize 2048 -validity 10000
-```
+The public HTTPS APK is streamed to private `FileSystem.CacheDirectory/updates`, limited to 250 MB, and written as `.partial`. Failed/cancelled partials are deleted. Basic APK/ZIP validity is checked. If `sha256` exists, it must be 64 hexadecimal characters and match before installation; mismatch deletes the download and never invokes the installer.
 
-Back up the keystore and its recovery information securely in more than one controlled location. Losing the signing identity can prevent normal future updates outside managed Play signing. Passwords and aliases must not enter Git, and every future APK for this package must use the same compatible signing identity.
+Android installation uses a non-exported AndroidX `FileProvider` with a temporary read-only `content://` grant. Only `cache/updates/` is exposed. Direct APK installation requires `android.permission.REQUEST_INSTALL_PACKAGES`; `android.permission.INTERNET` is also present. On Android 8+, the app checks app-specific unknown-source access, explains it in Serbian, and offers **Otvori podešavanja**. It does not loop, force navigation, or install silently. No storage, camera, location, contacts, or microphone permission is requested.
 
-Copy `src/FurnitureCuttingAssistant/Signing.local.props.example` to `Signing.local.props`, replace placeholders locally, and build Release. The local file, `*.jks`, and `*.keystore` are ignored. Alternatively pass the standard properties externally:
+## Manual GitHub release
 
-```powershell
-dotnet publish src/FurnitureCuttingAssistant/FurnitureCuttingAssistant.csproj -c Release -f net10.0-android `
-  -p:AndroidKeyStore=true `
-  -p:AndroidSigningKeyStore=<path> `
-  -p:AndroidSigningKeyAlias=<alias> `
-  -p:AndroidSigningKeyPass=<key-password> `
-  -p:AndroidSigningStorePass=<store-password>
-```
+1. Increment `ApplicationDisplayVersion` and `ApplicationVersion` manually.
+2. Build a production Release `android-arm64` APK with the existing external signing configuration.
+3. Verify it with `apksigner verify --verbose --print-certs <apk>` and confirm package/version/signing identity.
+4. Run `scripts/prepare-release.ps1 -ApkPath <signed-apk> -ReleaseNotes '<plain Serbian text>'` to calculate SHA-256 and print a manifest template.
+5. Create a public GitHub Release tagged, for example, `v1.0.2`.
+6. Upload the asset as `rs.izracunajme.app-Signed.apk`.
+7. Update `update-manifest.json`: `version`, `versionCode`, `apkUrl`, plain-text `releaseNotes`, `sha256`, and optional metadata.
+8. Commit/push the manifest after the release asset is publicly downloadable.
 
-Debug builds retain normal Android debug signing because signing properties are only supplied for Release.
+The helper reads versions, validates the file, runs `apksigner` when available, computes SHA-256, and prints JSON. It never increments versions, publishes a release, stores credentials, or edits signing configuration.
 
-## Local backup format and restore safety
+## Honor 90 / Android 15 checklist
 
-Backup format version `1` is a ZIP named `IzracunajMe_Backup_YYYY-MM-DD_HH-mm_<suffix>.zip` containing:
-
-```text
-metadata.json
-database/furniture_cutting.db3
-```
-
-Metadata stores the backup format version, app semantic version, UTC creation time, and database migration version as separate concepts. SQLite `VACUUM INTO` creates a transactionally consistent database snapshot that includes committed WAL data. Cache files, PDFs, WAL/SHM sidecars, and secrets are excluded. The ZIP is created in app cache and handed to the native Share Sheet; no broad storage permission is needed.
-
-Restore first extracts to cache and verifies the ZIP, metadata, format, required database entry, SQLite integrity, required tables, migration compatibility, and metadata/schema agreement. Only after validation and explicit destructive confirmation is the live connection closed. The current database is moved aside, stale WAL/SHM files are removed, the validated database is installed, migrations are run, and the app data state is reinitialized. If replacement or reinitialization fails, the previous database is restored.
-
-## Beta update checks
-
-Update checks are manual-only and use the public stable manifest at `update-manifest.json`, currently fetched from the repository's public raw URL. Before each beta release, publish the APK as a public GitHub Release asset and update `version`, `versionCode`, `apkUrl`, and concise `releaseNotes` in the manifest. If the repository becomes private, host this non-secret manifest at another public static HTTPS endpoint and change only the update-source registration. Never embed a GitHub token in the APK.
-
-When a newer semantic version **and** version code are present, Settings offers a non-forced update. Choosing **Ažuriraj** opens the public APK URL in the system browser; Android/download tooling handles download and installation confirmation. The only added permission is `android.permission.INTERNET`. There is no `ACCESS_NETWORK_STATE` or `REQUEST_INSTALL_PACKAGES`, and all core workflows remain offline.
-
-## Honor 90 manual checklist
-
-- Uninstall the old `com.companyname.furniturecuttingassistant` development app, then install `rs.izracunajme.app`.
-- Open **Podešavanja** and verify the displayed version.
-- Create a project, project material, element, parts, and edge-band assignments.
-- Make a backup and save/share the ZIP to a location that can be selected again.
-- Modify or delete the current data.
-- Restore the backup, accept the replacement warning, and verify all original data.
-- Close/reopen the app and verify persistence.
-- Check updates with internet disabled and verify the controlled failure message.
-- Check updates with internet enabled; verify current/latest behavior and that an available update opens through Android-native browser/download handling.
-- With internet disabled, verify Projects, Materials, Elements, Parts, Edge Banding, final list, PDF export, and the calculation helper still work.
+1. Keep production-signed 1.0.1/versionCode 2 installed with representative SQLite data.
+2. Publish production-signed 1.0.2/versionCode 3 and update the manifest/hash.
+3. Open 1.0.1 and confirm the automatic update prompt.
+4. Tap **Kasnije** and confirm it does not repeat in the same session.
+5. Open **Podešavanja → Proveri ažuriranja**.
+6. Tap **Ažuriraj**.
+7. Grant app-specific unknown-source access if Android requests it, return, and retry the update action.
+8. Confirm the APK downloads and the Android installer opens.
+9. Explicitly confirm Install.
+10. Open the app and verify version 1.0.2.
+11. Verify all prior projects, materials, elements, parts, and edge assignments remain.
+12. Verify backup still works.
+13. Disable networking and verify all application workflows still work.

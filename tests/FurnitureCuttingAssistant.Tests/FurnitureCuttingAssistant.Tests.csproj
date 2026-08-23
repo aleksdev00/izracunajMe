@@ -40,6 +40,7 @@
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Services\Backup\*.cs" Link="Services\Backup\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Services\Updates\UpdateModels.cs" Link="Services\Updates\UpdateModels.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Services\Updates\UpdateService.cs" Link="Services\Updates\UpdateService.cs" />
+    <Compile Include="..\..\src\FurnitureCuttingAssistant\Services\Updates\AutomaticUpdateCoordinator.cs" Link="Services\Updates\AutomaticUpdateCoordinator.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Services\IAppVersionProvider.cs" Link="Services\IAppVersionProvider.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Services\ISettingsPlatformService.cs" Link="Services\ISettingsPlatformService.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Settings\SettingsViewModel.cs" Link="Presentation\SettingsViewModel.cs" />

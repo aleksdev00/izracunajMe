@@ -5,11 +5,13 @@ namespace FurnitureCuttingAssistant;
 public partial class App : Application
 {
 	private readonly AppShell appShell;
+	private readonly Services.Updates.IAutomaticUpdateCoordinator automaticUpdates;
 
-	public App(IServiceProvider serviceProvider, Data.Database.IDatabaseService databaseService, Data.Seed.ICatalogSeedService catalogSeedService, Microsoft.Extensions.Logging.ILogger<App> logger)
+	public App(IServiceProvider serviceProvider, Data.Database.IDatabaseService databaseService, Data.Seed.ICatalogSeedService catalogSeedService, Services.Updates.IAutomaticUpdateCoordinator automaticUpdates, Microsoft.Extensions.Logging.ILogger<App> logger)
 	{
 		InitializeComponent();
 		appShell = serviceProvider.GetRequiredService<AppShell>();
+		this.automaticUpdates = automaticUpdates;
 		try
 		{
 			databaseService.InitializeAsync().GetAwaiter().GetResult();
@@ -32,6 +34,12 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(appShell);
+		var window = new Window(appShell);
+		MainThread.BeginInvokeOnMainThread(async () =>
+		{
+			await Task.Yield();
+			await automaticUpdates.CheckOnceAsync();
+		});
+		return window;
 	}
 }

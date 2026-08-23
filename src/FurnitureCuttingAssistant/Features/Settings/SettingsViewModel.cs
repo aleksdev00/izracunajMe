@@ -64,8 +64,8 @@ public partial class SettingsViewModel(
             var result = await updates.CheckAsync();
             if (!result.IsUpdateAvailable)
                 await platform.ShowMessageAsync("Ažuriranja", "Koristiš najnoviju verziju.");
-            else if (await platform.ShowUpdateAsync(result.LatestVersion, result.ReleaseNotes) && result.DownloadUri is not null)
-                await platform.OpenUriAsync(result.DownloadUri);
+            else if (await platform.ShowUpdateAsync(result.LatestVersion, result.ReleaseNotes))
+                await platform.DownloadAndInstallUpdateAsync(result);
         }
         catch { await platform.ShowMessageAsync("Ažuriranja", "Ažuriranja trenutno nije moguće proveriti."); }
         finally { IsBusy = false; }

@@ -44,7 +44,7 @@ public sealed class SettingsViewModelTests
         fixture.Platform.AcceptUpdate = true;
         await fixture.ViewModel.CheckForUpdatesAsync();
         Assert.Equal(message, fixture.Platform.LastMessage);
-        Assert.Equal(opens, fixture.Platform.OpenedUri is not null);
+        Assert.Equal(opens, fixture.Platform.DownloadCalled);
     }
 
     [Fact]
@@ -73,16 +73,17 @@ public sealed class SettingsViewModelTests
     {
         public bool Throw; public UpdateCheckResult Result = new("7.8.9","7.8.9",false,null,new Uri("https://example.test/app.apk"));
         public Task<UpdateCheckResult> CheckAsync(CancellationToken cancellationToken = default) => Throw ? Task.FromException<UpdateCheckResult>(new HttpRequestException()) : Task.FromResult(Result);
+        public Task<UpdateInstallStatus> DownloadAndInstallAsync(UpdateCheckResult update, IProgress<double>? progress = null, CancellationToken cancellationToken = default) => Task.FromResult(UpdateInstallStatus.InstallerOpened);
     }
     private sealed class FakePlatform : ISettingsPlatformService
     {
-        public string? SharedPath, PickedPath, LastMessage; public bool ConfirmRestore, AcceptUpdate, ResetCalled; public Uri? OpenedUri;
+        public string? SharedPath, PickedPath, LastMessage; public bool ConfirmRestore, AcceptUpdate, ResetCalled, DownloadCalled;
         public Task ShareFileAsync(string path, CancellationToken cancellationToken = default) { SharedPath=path; return Task.CompletedTask; }
         public Task<string?> PickBackupAsync(CancellationToken cancellationToken = default) => Task.FromResult(PickedPath);
         public Task<bool> ConfirmRestoreAsync() => Task.FromResult(ConfirmRestore);
         public Task ShowMessageAsync(string title, string message, string cancel = "U redu") { LastMessage=message; return Task.CompletedTask; }
         public Task<bool> ShowUpdateAsync(string version, string? releaseNotes) => Task.FromResult(AcceptUpdate);
-        public Task OpenUriAsync(Uri uri) { OpenedUri=uri; return Task.CompletedTask; }
+        public Task DownloadAndInstallUpdateAsync(UpdateCheckResult update, CancellationToken cancellationToken = default) { DownloadCalled=true; return Task.CompletedTask; }
         public Task ResetAfterRestoreAsync() { ResetCalled=true; return Task.CompletedTask; }
     }
 }
