@@ -6,10 +6,10 @@ public partial class App : Application
 {
 	private readonly AppShell appShell;
 
-	public App(AppShell appShell, Data.Database.IDatabaseService databaseService, Data.Seed.ICatalogSeedService catalogSeedService, Microsoft.Extensions.Logging.ILogger<App> logger)
+	public App(IServiceProvider serviceProvider, Data.Database.IDatabaseService databaseService, Data.Seed.ICatalogSeedService catalogSeedService, Microsoft.Extensions.Logging.ILogger<App> logger)
 	{
 		InitializeComponent();
-		this.appShell = appShell;
+		appShell = serviceProvider.GetRequiredService<AppShell>();
 		try
 		{
 			databaseService.InitializeAsync().GetAwaiter().GetResult();
