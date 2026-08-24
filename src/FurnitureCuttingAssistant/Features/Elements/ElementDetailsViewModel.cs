@@ -72,6 +72,16 @@ public partial class ElementDetailsViewModel(
     [RelayCommand] private Task EditPartAsync(PartCardModel item)=>navigation.GoToEditPartAsync(item.Id);
 
     [RelayCommand]
+    private async Task DuplicateAsync()
+    {
+        if (element is null || IsBusy) return;
+        IsBusy = true; ErrorMessage = null;
+        try { var result = await elements.DuplicateElementAsync(element.Id); if (result.IsSuccess) await navigation.GoBackAsync(); else ErrorMessage = "Element nije dupliran.\nPokušaj ponovo."; }
+        catch { ErrorMessage = "Element nije dupliran.\nPokušaj ponovo."; }
+        finally { IsBusy = false; }
+    }
+
+    [RelayCommand]
     private async Task DeleteAsync()
     {
         if (element is null || IsBusy) return;

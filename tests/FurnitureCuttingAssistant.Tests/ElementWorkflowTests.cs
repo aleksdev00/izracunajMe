@@ -98,6 +98,7 @@ public sealed class ElementWorkflowTests
         public Task<FurnitureElement?> GetByIdAsync(Guid id, CancellationToken ct = default) => Task.FromResult(items.GetValueOrDefault(id));
         public Task AddAsync(FurnitureElement value, CancellationToken ct = default) { items[value.Id] = value; return Task.CompletedTask; }
         public Task UpdateAsync(FurnitureElement value, CancellationToken ct = default) { items[value.Id] = value; return Task.CompletedTask; }
+        public Task<FurnitureElement> DuplicateAsync(Guid id, Guid newId, string name, int sort, CancellationToken ct = default) { var source=items[id]; var copy=new FurnitureElement{Id=newId,ProjectId=source.ProjectId,Name=name,Width=source.Width,Height=source.Height,Depth=source.Depth,Note=source.Note,SortOrder=sort};items[newId]=copy;return Task.FromResult(copy); }
         public Task DeleteAsync(Guid id, CancellationToken ct = default) { items.Remove(id); return Task.CompletedTask; }
     }
 }

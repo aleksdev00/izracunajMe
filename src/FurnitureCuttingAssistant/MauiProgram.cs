@@ -84,6 +84,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton<Core.Application.Services.IMaterialService, Core.Application.Services.MaterialService>();
 		builder.Services.AddSingleton<Core.Application.Services.IEdgeBandService, Core.Application.Services.EdgeBandService>();
 		builder.Services.AddSingleton<Core.Application.Services.IFinalPartsListService, Core.Application.Services.FinalPartsListService>();
+		builder.Services.AddSingleton<Core.Application.Services.IProjectProductionSummaryService, Core.Application.Services.ProjectProductionSummaryService>();
 		builder.Services.AddSingleton<Core.Application.Services.IPdfExportService>(_ => new Services.PdfExportService(async cancellationToken =>
 		{
 			cancellationToken.ThrowIfCancellationRequested();

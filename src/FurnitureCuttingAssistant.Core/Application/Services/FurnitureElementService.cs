@@ -28,6 +28,18 @@ public sealed class FurnitureElementService(IFurnitureElementRepository reposito
         element.Id=id; element.ProjectId=existing.ProjectId; element.CreatedAt=existing.CreatedAt; element.UpdatedAt=DateTimeOffset.UtcNow;
         await repository.UpdateAsync(element,ct); return ApplicationResult<FurnitureElement>.Success(element);
     }
+    public async Task<ApplicationResult<FurnitureElement>> DuplicateElementAsync(Guid id, CancellationToken ct = default)
+    {
+        var source = await repository.GetByIdAsync(id, ct);
+        if (source is null) return ApplicationResult<FurnitureElement>.NotFound();
+        var siblings = await repository.GetByProjectIdAsync(source.ProjectId, ct);
+        var baseName = $"{source.Name} - kopija";
+        var name = baseName;
+        for (var number = 2; siblings.Any(x => string.Equals(x.Name, name, StringComparison.CurrentCultureIgnoreCase)); number++)
+            name = $"{baseName} {number}";
+        var sortOrder = siblings.Count == 0 ? 0 : siblings.Max(x => x.SortOrder) + 1;
+        return ApplicationResult<FurnitureElement>.Success(await repository.DuplicateAsync(id, Guid.NewGuid(), name, sortOrder, ct));
+    }
     public async Task<ApplicationResult<bool>> DeleteElementAsync(Guid id,CancellationToken ct=default)
     { if(await repository.GetByIdAsync(id,ct) is null)return ApplicationResult<bool>.NotFound(); await repository.DeleteAsync(id,ct);return ApplicationResult<bool>.Success(true); }
 }

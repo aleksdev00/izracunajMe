@@ -8,5 +8,6 @@ public interface IFurnitureElementService
     Task<FurnitureElement?> GetElementAsync(Guid id, CancellationToken cancellationToken = default);
     Task<ApplicationResult<FurnitureElement>> CreateElementAsync(FurnitureElement element, CancellationToken cancellationToken = default);
     Task<ApplicationResult<FurnitureElement>> UpdateElementAsync(Guid id, FurnitureElement element, CancellationToken cancellationToken = default);
+    Task<ApplicationResult<FurnitureElement>> DuplicateElementAsync(Guid id, CancellationToken cancellationToken = default);
     Task<ApplicationResult<bool>> DeleteElementAsync(Guid id, CancellationToken cancellationToken = default);
 }

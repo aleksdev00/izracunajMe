@@ -9,7 +9,7 @@ using System.Collections.ObjectModel;
 
 namespace FurnitureCuttingAssistant.Features.Projects;
 
-public partial class ProjectDetailsViewModel(IProjectService projects, IMaterialService materials, IFurnitureElementService elements, IAppNavigationService navigation) : ObservableObject
+public partial class ProjectDetailsViewModel(IProjectService projects, IMaterialService materials, IFurnitureElementService elements, IProjectProductionSummaryService productionSummary, IAppNavigationService navigation) : ObservableObject
 {
     private Guid projectId;
     private Project? project;
@@ -19,8 +19,12 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IMaterial
     [ObservableProperty] private string materialCountText = "0 materijala u projektu";
     public ObservableCollection<MaterialCardModel> MaterialItems { get; } = [];
     public ObservableCollection<ElementCardModel> ElementItems { get; } = [];
+    public ObservableCollection<MaterialUsageCardModel> MaterialUsageItems { get; } = [];
+    public ObservableCollection<EdgeBandUsageCardModel> EdgeBandUsageItems { get; } = [];
     public bool HasMaterials => MaterialItems.Count > 0;
     public bool HasElements => ElementItems.Count > 0;
+    public bool HasMaterialUsage => MaterialUsageItems.Count > 0;
+    public bool HasEdgeBandUsage => EdgeBandUsageItems.Count > 0;
     [ObservableProperty] private bool hasNote;
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private bool isNotFound;
@@ -53,6 +57,10 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IMaterial
             MaterialItems.Clear(); foreach (var material in assigned.Take(3)) MaterialItems.Add(new(material, true));
             MaterialCountText = assigned.Count == 1 ? "1 materijal u projektu" : $"{assigned.Count} materijala u projektu";
             OnPropertyChanged(nameof(HasMaterials));
+            var usage = await productionSummary.GetAsync(projectId);
+            MaterialUsageItems.Clear(); EdgeBandUsageItems.Clear();
+            if (usage is not null) { foreach (var item in usage.Materials) MaterialUsageItems.Add(MaterialUsageCardModel.From(item)); foreach (var item in usage.EdgeBands) EdgeBandUsageItems.Add(EdgeBandUsageCardModel.From(item)); }
+            OnPropertyChanged(nameof(HasMaterialUsage)); OnPropertyChanged(nameof(HasEdgeBandUsage));
         }
         catch { ErrorMessage = "Projekat nije učitan. Pokušaj ponovo."; }
         finally { IsBusy = false; }
