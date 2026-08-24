@@ -43,6 +43,7 @@
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Services\Updates\AutomaticUpdateCoordinator.cs" Link="Services\Updates\AutomaticUpdateCoordinator.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Services\IAppVersionProvider.cs" Link="Services\IAppVersionProvider.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Services\ISettingsPlatformService.cs" Link="Services\ISettingsPlatformService.cs" />
+    <Compile Include="..\..\src\FurnitureCuttingAssistant\Services\DocumentProfileService.cs" Link="Services\DocumentProfileService.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Settings\SettingsViewModel.cs" Link="Presentation\SettingsViewModel.cs" />
   </ItemGroup>
 

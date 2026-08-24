@@ -13,7 +13,7 @@ public sealed class FinalPartsListRepository(IDatabaseService database) : IFinal
         cancellationToken.ThrowIfCancellationRequested();
         var connection = await database.GetConnectionAsync(cancellationToken).ConfigureAwait(false);
         var rows = await connection.QueryAsync<FinalListRow>("""
-            SELECT p.id AS project_id, p.name AS project_name,
+            SELECT p.id AS project_id, p.name AS project_name, p.note AS project_note,
                    e.id AS element_id, e.name AS element_name, e.sort_order AS element_sort_order,
                    e.created_at AS element_created_at,
                    pt.id AS part_id, pt.name AS part_name, pt.quantity AS part_quantity,
@@ -99,12 +99,13 @@ public sealed class FinalPartsListRepository(IDatabaseService database) : IFinal
         }
 
         var elementCount = rows.Where(x => x.ElementId is not null).Select(x => x.ElementId).Distinct().Count();
-        return new FinalPartsListSource(projectId, rows[0].ProjectName, elementCount, sources);
+        return new FinalPartsListSource(projectId, rows[0].ProjectName, elementCount, sources, rows[0].ProjectNote);
     }
 
     private sealed class FinalListRow
     {
         [Column("project_name")] public string ProjectName { get; set; } = string.Empty;
+        [Column("project_note")] public string? ProjectNote { get; set; }
         [Column("element_id")] public string? ElementId { get; set; }
         [Column("element_name")] public string? ElementName { get; set; }
         [Column("element_sort_order")] public int ElementSortOrder { get; set; }

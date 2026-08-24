@@ -6,7 +6,8 @@ public sealed record FinalPartsListSource(
     Guid ProjectId,
     string ProjectName,
     int ElementCount,
-    IReadOnlyList<FinalPartSource> Parts);
+    IReadOnlyList<FinalPartSource> Parts,
+    string? ProjectNote = null);
 
 public sealed record FinalPartSource(
     FurnitureElement Element,

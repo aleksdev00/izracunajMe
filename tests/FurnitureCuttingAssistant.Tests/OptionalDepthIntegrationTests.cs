@@ -7,6 +7,7 @@ using FurnitureCuttingAssistant.Data.Repositories;
 using Microsoft.Extensions.Logging.Abstractions;
 using SQLite;
 using FurnitureCuttingAssistant.Services;
+using FurnitureCuttingAssistant.Core.Application.Models;
 
 namespace FurnitureCuttingAssistant.Tests;
 
@@ -37,7 +38,9 @@ public sealed class OptionalDepthIntegrationTests
             var finalList = await new FinalPartsListService(new FinalPartsListRepository(database)).ComposeAsync(project.Id);
             Assert.NotNull(finalList);
             var pdfDirectory = Path.Combine(Path.GetTempPath(), $"depth-pdf-{Guid.NewGuid():N}");
-            var pdf = await new PdfExportService(_ => File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "OpenSans-Regular.ttf"))).ExportAsync(finalList!, pdfDirectory);
+            var summary = await new ProjectProductionSummaryService(new FinalPartsListRepository(database)).GetAsync(project.Id);
+            var pdf = await new PdfExportService(_ => File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "OpenSans-Regular.ttf"))).ExportAsync(
+                finalList!, summary!, new DocumentProfile("Radionica", PdfMeasurementUnit.Centimetres), pdfDirectory);
             Assert.True(new FileInfo(pdf).Length > 500);
             withoutDepth.Depth = null;
             await elements.UpdateAsync(withoutDepth);

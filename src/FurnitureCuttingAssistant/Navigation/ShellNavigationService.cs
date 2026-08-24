@@ -33,6 +33,9 @@ public sealed class ShellNavigationService : IAppNavigationService
     public Task<string?> PromptForProjectNameAsync(string currentName) =>
         Shell.Current.DisplayPromptAsync("Preimenuj projekat", "Naziv", "Sačuvaj", "Otkaži", initialValue: currentName, maxLength: 120);
 
+    public Task<string?> PromptForDocumentDisplayNameAsync() =>
+        Shell.Current.DisplayPromptAsync("Podaci za dokumente", "Unesi naziv firme ili ime i prezime za zaglavlje PDF-a.", "Sačuvaj i izvezi", "Otkaži", maxLength: 120, placeholder: "Naziv firme / ime i prezime");
+
     public Task<bool> ConfirmDeleteProjectAsync(string projectName) =>
         Shell.Current.DisplayAlertAsync("Obriši projekat?", $"Projekat „{projectName}“, svi elementi i delovi biće trajno obrisani.", "Obriši projekat", "Odustani");
 

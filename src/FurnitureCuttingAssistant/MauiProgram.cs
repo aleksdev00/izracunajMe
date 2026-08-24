@@ -69,6 +69,8 @@ public static class MauiProgram
 			services.GetRequiredService<Services.Updates.IAppUpdateInstaller>(),
 			Path.Combine(FileSystem.CacheDirectory, "updates")));
 		builder.Services.AddSingleton<Services.ISettingsPlatformService, Services.MauiSettingsPlatformService>();
+		builder.Services.AddSingleton<Services.IPreferenceStore, Services.MauiPreferenceStore>();
+		builder.Services.AddSingleton<Core.Application.Services.IDocumentProfileService, Services.DocumentProfileService>();
 		builder.Services.AddSingleton<Services.Updates.IAutomaticUpdateCoordinator, Services.Updates.AutomaticUpdateCoordinator>();
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IProjectRepository, Data.Repositories.ProjectRepository>();
 		builder.Services.AddSingleton<Core.Application.Interfaces.Persistence.IFurnitureElementRepository, Data.Repositories.FurnitureElementRepository>();

@@ -68,7 +68,8 @@ public sealed class FinalPartsListService(IFinalPartsListRepository repository) 
             source.ElementCount,
             orderedParts.Length,
             orderedParts.Sum(x => x.Part.Quantity),
-            groups);
+            groups,
+            source.ProjectNote);
     }
 
     private static int SideOrder(EdgeSide side) => side switch

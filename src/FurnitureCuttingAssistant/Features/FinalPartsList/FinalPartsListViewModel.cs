@@ -9,7 +9,9 @@ namespace FurnitureCuttingAssistant.Features.FinalPartsList;
 
 public partial class FinalPartsListViewModel(
     IFinalPartsListService finalParts,
+    IProjectProductionSummaryService productionSummary,
     IPdfExportService pdfExport,
+    IDocumentProfileService documentProfile,
     IAppNavigationService navigation,
     ILogger<FinalPartsListViewModel> logger) : ObservableObject
 {
@@ -74,7 +76,17 @@ public partial class FinalPartsListViewModel(
         IsBusy = true;
         try
         {
-            var path = await pdfExport.ExportAsync(composedList, FileSystem.CacheDirectory);
+            var profile = documentProfile.Get();
+            if (string.IsNullOrWhiteSpace(profile.DocumentDisplayName))
+            {
+                var enteredName = await navigation.PromptForDocumentDisplayNameAsync();
+                if (string.IsNullOrWhiteSpace(enteredName)) return;
+                profile = profile with { DocumentDisplayName = enteredName.Trim() };
+                documentProfile.Save(profile);
+            }
+            var summary = await productionSummary.GetAsync(composedList.ProjectId);
+            if (summary is null) throw new InvalidOperationException("Production summary is unavailable.");
+            var path = await pdfExport.ExportAsync(composedList, summary, profile, FileSystem.CacheDirectory);
             await Share.Default.RequestAsync(new ShareFileRequest
             {
                 Title = $"Lista delova — {composedList.ProjectName}",

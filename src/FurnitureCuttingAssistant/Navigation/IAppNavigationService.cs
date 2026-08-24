@@ -20,6 +20,7 @@ public interface IAppNavigationService
     Task GoBackAsync();
     Task<string?> ShowProjectActionsAsync(string projectName);
     Task<string?> PromptForProjectNameAsync(string currentName);
+    Task<string?> PromptForDocumentDisplayNameAsync();
     Task<bool> ConfirmDeleteProjectAsync(string projectName);
     Task ShowMessageAsync(string title, string message);
     Task<bool> ConfirmRemoveMaterialAsync(string materialName);

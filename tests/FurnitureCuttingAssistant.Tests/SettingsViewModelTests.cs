@@ -2,6 +2,8 @@ using FurnitureCuttingAssistant.Features.Settings;
 using FurnitureCuttingAssistant.Services;
 using FurnitureCuttingAssistant.Services.Backup;
 using FurnitureCuttingAssistant.Services.Updates;
+using FurnitureCuttingAssistant.Core.Application.Models;
+using FurnitureCuttingAssistant.Core.Application.Services;
 
 namespace FurnitureCuttingAssistant.Tests;
 
@@ -12,6 +14,19 @@ public sealed class SettingsViewModelTests
     {
         var fixture = new Fixture();
         Assert.Equal("Verzija 7.8.9", fixture.ViewModel.VersionDisplay);
+    }
+
+    [Fact]
+    public async Task Document_profile_can_be_saved_and_edited_from_settings()
+    {
+        var fixture = new Fixture();
+        fixture.ViewModel.DocumentDisplayName = "DC Forma";
+        fixture.ViewModel.PdfMeasurementUnitIndex = 1;
+        await fixture.ViewModel.SaveDocumentProfileAsync();
+        Assert.Equal(new DocumentProfile("DC Forma", PdfMeasurementUnit.Millimetres), fixture.Profile.Value);
+        fixture.ViewModel.DocumentDisplayName = "Petar Petrović";
+        await fixture.ViewModel.SaveDocumentProfileAsync();
+        Assert.Equal("Petar Petrović", fixture.Profile.Value.DocumentDisplayName);
     }
 
     [Fact]
@@ -59,7 +74,8 @@ public sealed class SettingsViewModelTests
     {
         public FakeBackup Backups { get; } = new(); public FakeUpdates Updates { get; } = new(); public FakePlatform Platform { get; } = new();
         public SettingsViewModel ViewModel { get; }
-        public Fixture() => ViewModel = new(Backups, Updates, new VersionProvider(), Platform);
+        public FakeDocumentProfile Profile { get; } = new();
+        public Fixture() => ViewModel = new(Backups, Updates, new VersionProvider(), Platform, Profile);
     }
     private sealed class VersionProvider : IAppVersionProvider { public string Version => "7.8.9"; public int VersionCode => 42; }
     private sealed class FakeBackup : IBackupService
@@ -85,5 +101,11 @@ public sealed class SettingsViewModelTests
         public Task<bool> ShowUpdateAsync(string version, string? releaseNotes) => Task.FromResult(AcceptUpdate);
         public Task DownloadAndInstallUpdateAsync(UpdateCheckResult update, CancellationToken cancellationToken = default) { DownloadCalled=true; return Task.CompletedTask; }
         public Task ResetAfterRestoreAsync() { ResetCalled=true; return Task.CompletedTask; }
+    }
+    private sealed class FakeDocumentProfile : IDocumentProfileService
+    {
+        public DocumentProfile Value { get; private set; } = new(string.Empty, PdfMeasurementUnit.Centimetres);
+        public DocumentProfile Get() => Value;
+        public void Save(DocumentProfile profile) => Value = profile;
     }
 }

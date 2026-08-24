@@ -8,7 +8,8 @@ public sealed record FinalPartsList(
     int ElementCount,
     int DistinctPartCount,
     int TotalPieceCount,
-    IReadOnlyList<FinalMaterialGroup> MaterialGroups);
+    IReadOnlyList<FinalMaterialGroup> MaterialGroups,
+    string? ProjectNote = null);
 
 public sealed record FinalMaterialGroup(
     Guid MaterialId,

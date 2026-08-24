@@ -2,6 +2,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FurnitureCuttingAssistant.Services.Backup;
 using FurnitureCuttingAssistant.Services.Updates;
+using FurnitureCuttingAssistant.Core.Application.Models;
+using FurnitureCuttingAssistant.Core.Application.Services;
 
 namespace FurnitureCuttingAssistant.Features.Settings;
 
@@ -9,12 +11,22 @@ public partial class SettingsViewModel(
     IBackupService backups,
     IUpdateService updates,
     Services.IAppVersionProvider appVersion,
-    Services.ISettingsPlatformService platform) : ObservableObject
+    Services.ISettingsPlatformService platform,
+    IDocumentProfileService documentProfile) : ObservableObject
 {
+    [ObservableProperty] private string documentDisplayName = documentProfile.Get().DocumentDisplayName;
+    [ObservableProperty] private int pdfMeasurementUnitIndex = documentProfile.Get().PdfMeasurementUnit == PdfMeasurementUnit.Centimetres ? 0 : 1;
     public string VersionDisplay => $"Verzija {appVersion.Version}";
     [ObservableProperty] private bool isBusy;
     public bool IsNotBusy => !IsBusy;
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(IsNotBusy));
+
+    [RelayCommand]
+    public async Task SaveDocumentProfileAsync()
+    {
+        documentProfile.Save(new DocumentProfile(DocumentDisplayName, PdfMeasurementUnitIndex == 1 ? PdfMeasurementUnit.Millimetres : PdfMeasurementUnit.Centimetres));
+        await platform.ShowMessageAsync("Podaci za dokumente", "Podešavanja su sačuvana.");
+    }
 
     [RelayCommand]
     public async Task CreateBackupAsync()

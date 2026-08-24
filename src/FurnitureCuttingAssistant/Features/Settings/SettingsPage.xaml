@@ -10,6 +10,20 @@
    </Grid>
 
    <VerticalStackLayout Spacing="10">
+    <Label Text="PODACI ZA DOKUMENTE" Style="{StaticResource Caption}" />
+    <Label Text="Naziv firme / ime i prezime" />
+    <Entry Text="{Binding DocumentDisplayName}" Placeholder="npr. DC Forma - Petar Petrović" MaxLength="120" />
+    <Label Text="PDF prikaz mera" />
+    <Picker SelectedIndex="{Binding PdfMeasurementUnitIndex}">
+     <Picker.Items>
+      <x:String>cm</x:String>
+      <x:String>mm</x:String>
+     </Picker.Items>
+    </Picker>
+    <Button Text="Sačuvaj podatke za dokumente" Command="{Binding SaveDocumentProfileCommand}" IsEnabled="{Binding IsNotBusy}" />
+   </VerticalStackLayout>
+
+   <VerticalStackLayout Spacing="10">
     <Label Text="PODACI" Style="{StaticResource Caption}" />
     <Button Text="Napravi rezervnu kopiju" Command="{Binding CreateBackupCommand}" IsEnabled="{Binding IsNotBusy}" HorizontalOptions="Fill" />
     <Button Text="Vrati rezervnu kopiju" Command="{Binding RestoreBackupCommand}" IsEnabled="{Binding IsNotBusy}" HorizontalOptions="Fill" />
