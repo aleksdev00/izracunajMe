@@ -68,7 +68,7 @@ public sealed class EdgeBandWorkflowTests
     }
 
     static EdgeBandService Service(DatabaseService db)=>new(new EdgeBandRepository(db),new PartRepository(db));
-    static DatabaseService CreateDb(string path)=>new(path,new MigrationRunner([new Migration001InitialSchema()]),NullLogger<DatabaseService>.Instance);
+    static DatabaseService CreateDb(string path)=>new(path,new MigrationRunner([new Migration001InitialSchema(), new Migration003ProjectArchive()]),NullLogger<DatabaseService>.Instance);
     static async Task CloseAsync(DatabaseService db)=>await(await db.GetConnectionAsync()).CloseAsync();
     static async Task<(Part Part,EdgeBand Thin,EdgeBand Thick)> CreateGraphAsync(DatabaseService db)
     {

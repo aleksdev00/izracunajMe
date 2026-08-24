@@ -72,5 +72,5 @@ public sealed class MaterialWorkflowTests
         }
     }
 
-    private static DatabaseService CreateDatabase(string path) => new(path, new MigrationRunner([new Migration001InitialSchema()]), NullLogger<DatabaseService>.Instance);
+    private static DatabaseService CreateDatabase(string path) => new(path, new MigrationRunner([new Migration001InitialSchema(), new Migration003ProjectArchive()]), NullLogger<DatabaseService>.Instance);
 }

@@ -15,6 +15,8 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IMaterial
     private Project? project;
     [ObservableProperty] private string title = "Projekat";
     [ObservableProperty] private string? note;
+    [ObservableProperty] private bool isArchived;
+    public string ArchiveActionText => IsArchived ? "Vrati u aktivne" : "Arhiviraj projekat";
     [ObservableProperty] private string elementCountText = "0 elemenata";
     [ObservableProperty] private string materialCountText = "0 materijala u projektu";
     public ObservableCollection<MaterialCardModel> MaterialItems { get; } = [];
@@ -26,12 +28,16 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IMaterial
     public bool HasMaterialUsage => MaterialUsageItems.Count > 0;
     public bool HasEdgeBandUsage => EdgeBandUsageItems.Count > 0;
     [ObservableProperty] private bool hasNote;
+    [ObservableProperty] private bool isEditingNote;
+    public string NoteActionText => HasNote ? "Izmeni napomenu" : "Dodaj napomenu";
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private bool isNotFound;
     [ObservableProperty] private string? errorMessage;
     public bool HasProject => project is not null && !IsNotFound;
 
     partial void OnIsNotFoundChanged(bool value) => OnPropertyChanged(nameof(HasProject));
+    partial void OnIsArchivedChanged(bool value) => OnPropertyChanged(nameof(ArchiveActionText));
+    partial void OnHasNoteChanged(bool value) => OnPropertyChanged(nameof(NoteActionText));
 
     public async Task InitializeAsync(string? id)
     {
@@ -48,7 +54,7 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IMaterial
         {
             var summary = await projects.GetProjectSummaryAsync(projectId);
             if (summary is null) { await ShowNotFoundAsync(); return; }
-            project = summary.Project; Title = project.Name; Note = project.Note; HasNote = !string.IsNullOrWhiteSpace(Note);
+            project = summary.Project; Title = project.Name; Note = project.Note; HasNote = !string.IsNullOrWhiteSpace(Note); IsArchived = project.IsArchived;
             ElementCountText = ProjectPresentation.ElementCount(summary.ElementCount); IsNotFound = false; OnPropertyChanged(nameof(HasProject));
             var projectElements = await elements.GetElementsAsync(projectId);
             ElementItems.Clear(); foreach (var element in projectElements) ElementItems.Add(ElementCardModel.From(element));
@@ -63,6 +69,40 @@ public partial class ProjectDetailsViewModel(IProjectService projects, IMaterial
             OnPropertyChanged(nameof(HasMaterialUsage)); OnPropertyChanged(nameof(HasEdgeBandUsage));
         }
         catch { ErrorMessage = "Projekat nije učitan. Pokušaj ponovo."; }
+        finally { IsBusy = false; }
+    }
+
+    [RelayCommand]
+    private void EditNote() => IsEditingNote = true;
+
+    [RelayCommand]
+    private async Task SaveNoteAsync()
+    {
+        if (project is null || IsBusy) return;
+        IsBusy = true;
+        try
+        {
+            var result = await projects.UpdateProjectAsync(projectId, new Project { Name = project.Name, Note = Note });
+            if (result.IsSuccess) { project = result.Value; Note = project!.Note; HasNote = !string.IsNullOrWhiteSpace(Note); IsEditingNote = false; }
+            else await navigation.ShowMessageAsync("Napomena", "Napomena nije sačuvana. Pokušaj ponovo.");
+        }
+        catch { await navigation.ShowMessageAsync("Napomena", "Napomena nije sačuvana. Pokušaj ponovo."); }
+        finally { IsBusy = false; }
+    }
+
+    [RelayCommand]
+    private async Task ToggleArchiveAsync()
+    {
+        if (project is null || IsBusy) return;
+        if (!IsArchived && !await navigation.ConfirmArchiveProjectAsync()) return;
+        IsBusy = true;
+        try
+        {
+            var result = await projects.SetArchivedAsync(projectId, !IsArchived);
+            if (result.IsSuccess) { project = result.Value; IsArchived = project!.IsArchived; }
+            else await navigation.ShowMessageAsync("Projekat", "Promena arhive nije sačuvana. Pokušaj ponovo.");
+        }
+        catch { await navigation.ShowMessageAsync("Projekat", "Promena arhive nije sačuvana. Pokušaj ponovo."); }
         finally { IsBusy = false; }
     }
 

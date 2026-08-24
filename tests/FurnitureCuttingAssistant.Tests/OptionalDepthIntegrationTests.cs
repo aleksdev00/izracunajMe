@@ -85,7 +85,7 @@ public sealed class OptionalDepthIntegrationTests
         finally { Delete(path); }
     }
 
-    private static DatabaseService Db(string path) => new(path, new MigrationRunner([new Migration001InitialSchema(), new Migration002OptionalElementDepth()]), NullLogger<DatabaseService>.Instance);
+    private static DatabaseService Db(string path) => new(path, new MigrationRunner([new Migration001InitialSchema(), new Migration002OptionalElementDepth(), new Migration003ProjectArchive()]), NullLogger<DatabaseService>.Instance);
     private static string TempPath() => Path.Combine(Path.GetTempPath(), $"depth-{Guid.NewGuid():N}.db3");
     private static void Delete(string path) { foreach (var suffix in new[] { "", "-wal", "-shm" }) if (File.Exists(path + suffix)) File.Delete(path + suffix); }
     private sealed class ColumnInfo { [Column("name")] public string Name { get; set; } = ""; [Column("notnull")] public int NotNull { get; set; } }

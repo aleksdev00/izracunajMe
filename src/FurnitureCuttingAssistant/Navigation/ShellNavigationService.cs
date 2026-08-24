@@ -39,6 +39,9 @@ public sealed class ShellNavigationService : IAppNavigationService
     public Task<bool> ConfirmDeleteProjectAsync(string projectName) =>
         Shell.Current.DisplayAlertAsync("Obriši projekat?", $"Projekat „{projectName}“, svi elementi i delovi biće trajno obrisani.", "Obriši projekat", "Odustani");
 
+    public Task<bool> ConfirmArchiveProjectAsync() =>
+        Shell.Current.DisplayAlertAsync("Arhivirati projekat?", "Projekat možeš kasnije vratiti u aktivne.", "Arhiviraj", "Odustani");
+
     public Task ShowMessageAsync(string title, string message) => Shell.Current.DisplayAlertAsync(title, message, "U redu");
     public Task<bool> ConfirmRemoveMaterialAsync(string materialName) =>
         Shell.Current.DisplayAlertAsync("Ukloni iz projekta?", $"„{materialName}“ će ostati u katalogu materijala.", "Ukloni", "Odustani");

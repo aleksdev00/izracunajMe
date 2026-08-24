@@ -46,6 +46,7 @@ public static class MauiProgram
 		builder.Services.AddTransient<Features.Settings.SettingsViewModel>();
 		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration001InitialSchema>();
 		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration002OptionalElementDepth>();
+		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration003ProjectArchive>();
 		builder.Services.AddSingleton<Data.Migrations.MigrationRunner>();
 		builder.Services.AddSingleton<Data.Database.IDatabaseService>(services => new Data.Database.DatabaseService(
 			Path.Combine(FileSystem.AppDataDirectory, Data.Database.DatabaseConstants.FileName),

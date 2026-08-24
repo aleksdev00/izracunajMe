@@ -109,7 +109,7 @@ public sealed class ProjectProductionPhaseTests
         part.EdgeBandAssignments = edges.Select(x => new EdgeBandAssignment { PartId = part.Id, Side = x.Side, EdgeBandId = x.BandId }).ToList(); return part;
     }
     private static ProjectProductionSummaryService Summary(DatabaseService database) => new(new FinalPartsListRepository(database));
-    private static DatabaseService CreateDatabase(string path) => new(path, new MigrationRunner([new Migration001InitialSchema(), new Migration002OptionalElementDepth()]), NullLogger<DatabaseService>.Instance);
+    private static DatabaseService CreateDatabase(string path) => new(path, new MigrationRunner([new Migration001InitialSchema(), new Migration002OptionalElementDepth(), new Migration003ProjectArchive()]), NullLogger<DatabaseService>.Instance);
     private sealed class SourceRepository(FinalPartsListSource source):IFinalPartsListRepository { public Task<FinalPartsListSource?> GetSourceAsync(Guid projectId,CancellationToken cancellationToken=default)=>Task.FromResult<FinalPartsListSource?>(projectId==source.ProjectId?source:null); }
     private sealed class DbFixture(string path, DatabaseService database) : IAsyncDisposable
     {

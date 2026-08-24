@@ -130,7 +130,7 @@ public sealed class PartWorkflowTests
 
     private static Part Valid()=>new(){FurnitureElementId=Guid.NewGuid(),Name="Custom",Quantity=1,Length=1,Width=1,MaterialId=Guid.NewGuid()};
     private static Part WithValues(Part value,string? name=null,int? quantity=null,decimal? length=null,decimal? width=null){if(name is not null)value.Name=name;value.Quantity=quantity??value.Quantity;value.Length=length??value.Length;value.Width=width??value.Width;return value;}
-    private static DatabaseService CreateDatabase(string path)=>new(path,new MigrationRunner([new Migration001InitialSchema()]),NullLogger<DatabaseService>.Instance);
+    private static DatabaseService CreateDatabase(string path)=>new(path,new MigrationRunner([new Migration001InitialSchema(), new Migration003ProjectArchive()]),NullLogger<DatabaseService>.Instance);
     private static async Task CloseAsync(DatabaseService database)=>await(await database.GetConnectionAsync()).CloseAsync();
 
     private sealed class InMemoryPartRepository:FurnitureCuttingAssistant.Core.Application.Interfaces.Persistence.IPartRepository

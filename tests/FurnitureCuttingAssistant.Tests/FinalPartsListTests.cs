@@ -170,7 +170,7 @@ public sealed class FinalPartsListTests
     private static FinalPartSource Source(FurnitureElement element, Part part, Material? material, IReadOnlyList<FinalEdgeBandSource> edges) => new(element, part, material, edges);
     private static FinalEdgeBandSource Edge(Part part, EdgeSide side, EdgeBand band) => new(new() { PartId = part.Id, Side = side, EdgeBandId = band.Id }, band);
     private static string Signature(FinalPartsList list) => string.Join("|", list.MaterialGroups.SelectMany(g => g.Parts.Select(p => $"{g.MaterialName}:{p.ElementName}:{p.PartName}:{p.Quantity}:{p.Length}:{p.Width}:{string.Join(',', p.EdgeBands.Select(e => $"{e.Side}-{e.EdgeBandName}-{e.EdgeBandThickness}"))}")));
-    private static DatabaseService CreateDatabase(string path) => new(path, new MigrationRunner([new Migration001InitialSchema()]), NullLogger<DatabaseService>.Instance);
+    private static DatabaseService CreateDatabase(string path) => new(path, new MigrationRunner([new Migration001InitialSchema(), new Migration003ProjectArchive()]), NullLogger<DatabaseService>.Instance);
     private static async Task CloseAsync(DatabaseService database) => await (await database.GetConnectionAsync()).CloseAsync();
 
     private sealed class StubRepository(FinalPartsListSource? source) : IFinalPartsListRepository

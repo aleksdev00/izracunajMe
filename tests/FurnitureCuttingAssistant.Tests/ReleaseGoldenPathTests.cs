@@ -80,7 +80,7 @@ public sealed class ReleaseGoldenPathTests
         }
     }
 
-    private static DatabaseService CreateDatabase(string path) => new(path, new MigrationRunner([new Migration001InitialSchema()]), NullLogger<DatabaseService>.Instance);
+    private static DatabaseService CreateDatabase(string path) => new(path, new MigrationRunner([new Migration001InitialSchema(), new Migration003ProjectArchive()]), NullLogger<DatabaseService>.Instance);
 
     private static Services CreateServices(DatabaseService database)
     {

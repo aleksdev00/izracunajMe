@@ -89,7 +89,7 @@ public sealed class ElementWorkflowTests
     }
 
     private static FurnitureElement Valid(Guid projectId, string name, decimal width = 600, decimal height = 700, decimal depth = 300) => new() { ProjectId = projectId, Name = name, Width = width, Height = height, Depth = depth };
-    private static DatabaseService CreateDatabase(string path) => new(path, new MigrationRunner([new Migration001InitialSchema()]), NullLogger<DatabaseService>.Instance);
+    private static DatabaseService CreateDatabase(string path) => new(path, new MigrationRunner([new Migration001InitialSchema(), new Migration003ProjectArchive()]), NullLogger<DatabaseService>.Instance);
 
     private sealed class ElementFake : FurnitureCuttingAssistant.Core.Application.Interfaces.Persistence.IFurnitureElementRepository
     {

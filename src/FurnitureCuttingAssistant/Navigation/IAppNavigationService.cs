@@ -22,6 +22,7 @@ public interface IAppNavigationService
     Task<string?> PromptForProjectNameAsync(string currentName);
     Task<string?> PromptForDocumentDisplayNameAsync();
     Task<bool> ConfirmDeleteProjectAsync(string projectName);
+    Task<bool> ConfirmArchiveProjectAsync();
     Task ShowMessageAsync(string title, string message);
     Task<bool> ConfirmRemoveMaterialAsync(string materialName);
     Task<bool> ConfirmDeleteElementAsync(int partCount);

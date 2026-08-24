@@ -13,7 +13,7 @@ public sealed class ApplicationServiceIntegrationTests
     public async Task Project_created_through_service_round_trips_through_real_sqlite()
     {
         var path=Path.Combine(Path.GetTempPath(),$"fca-service-{Guid.NewGuid():N}.db3");
-        var database=new DatabaseService(path,new MigrationRunner([new Migration001InitialSchema()]),NullLogger<DatabaseService>.Instance);
+        var database=new DatabaseService(path,new MigrationRunner([new Migration001InitialSchema(), new Migration003ProjectArchive()]),NullLogger<DatabaseService>.Instance);
         try
         {
             await database.InitializeAsync();
@@ -57,6 +57,6 @@ public sealed class ApplicationServiceIntegrationTests
         }
     }
 
-    private static DatabaseService CreateDatabase(string path)=>new(path,new MigrationRunner([new Migration001InitialSchema()]),NullLogger<DatabaseService>.Instance);
+    private static DatabaseService CreateDatabase(string path)=>new(path,new MigrationRunner([new Migration001InitialSchema(), new Migration003ProjectArchive()]),NullLogger<DatabaseService>.Instance);
     private static ProjectService CreateService(DatabaseService database)=>new(new ProjectRepository(database),new FurnitureElementRepository(database));
 }

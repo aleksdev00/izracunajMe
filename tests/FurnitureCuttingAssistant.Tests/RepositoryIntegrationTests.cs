@@ -73,6 +73,6 @@ public sealed class RepositoryIntegrationTests
     private static void DeleteFiles(string p){foreach(var x in new[]{p,p+"-wal",p+"-shm"})if(File.Exists(x))File.Delete(x);}
     private sealed class Db(string path,DatabaseService service):IAsyncDisposable
     {
-        public DatabaseService Service{get;}=service;public static async Task<Db>CreateAsync(string? path=null){path??=Path.Combine(Path.GetTempPath(),$"fca-repo-{Guid.NewGuid():N}.db3");var s=new DatabaseService(path,new MigrationRunner([new Migration001InitialSchema()]),NullLogger<DatabaseService>.Instance);await s.InitializeAsync();return new(path,s);}public async Task CloseAsync(){await (await Service.GetConnectionAsync()).CloseAsync();}public async ValueTask DisposeAsync(){await (await Service.GetConnectionAsync()).CloseAsync();DeleteFiles(path);}
+        public DatabaseService Service{get;}=service;public static async Task<Db>CreateAsync(string? path=null){path??=Path.Combine(Path.GetTempPath(),$"fca-repo-{Guid.NewGuid():N}.db3");var s=new DatabaseService(path,new MigrationRunner([new Migration001InitialSchema(), new Migration003ProjectArchive()]),NullLogger<DatabaseService>.Instance);await s.InitializeAsync();return new(path,s);}public async Task CloseAsync(){await (await Service.GetConnectionAsync()).CloseAsync();}public async ValueTask DisposeAsync(){await (await Service.GetConnectionAsync()).CloseAsync();DeleteFiles(path);}
     }
 }

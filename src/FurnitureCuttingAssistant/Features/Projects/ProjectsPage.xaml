@@ -3,15 +3,20 @@
  xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
  xmlns:components="clr-namespace:FurnitureCuttingAssistant.Features.Shared.Components"
  Title="Projekti" Shell.NavBarIsVisible="False">
- <Grid RowDefinitions="Auto,*" Padding="16,20,16,16" RowSpacing="16" MaximumWidthRequest="600" HorizontalOptions="Fill">
+ <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16,20,16,16" RowSpacing="12" MaximumWidthRequest="600" HorizontalOptions="Fill">
   <Grid ColumnDefinitions="*,Auto"><Label Text="Projekti" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1"/><Button Grid.Column="1" Text="+ Novi projekat" Style="{StaticResource PrimaryButton}" Command="{Binding CreateNewCommand}"/></Grid>
-  <Grid Grid.Row="1">
+  <SearchBar Grid.Row="1" Placeholder="Pretraži projekte..." Text="{Binding SearchText}" MaxLength="120"/>
+  <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="8">
+   <Button Text="Aktivni" Command="{Binding SelectActiveCommand}"><Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding ShowActive}" Value="True"><Setter Property="Style" Value="{StaticResource PrimaryButton}"/></DataTrigger></Button.Triggers></Button>
+   <Button Grid.Column="1" Text="Arhivirani" Command="{Binding SelectArchivedCommand}"><Button.Triggers><DataTrigger TargetType="Button" Binding="{Binding ShowArchived}" Value="True"><Setter Property="Style" Value="{StaticResource PrimaryButton}"/></DataTrigger></Button.Triggers></Button>
+  </Grid>
+  <Grid Grid.Row="3">
    <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy}" IsVisible="{Binding HasProjects}">
     <CollectionView ItemsSource="{Binding Items}" SelectionMode="None"><CollectionView.ItemTemplate><DataTemplate>
      <components:ProjectCardView Margin="0,0,0,12" ProjectName="{Binding Name}" ElementCountText="{Binding ElementCountText}" LastModifiedText="{Binding LastModifiedText}" TapCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenCommand}" OverflowCommand="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.ShowActionsCommand}" CommandParameter="{Binding .}"/>
     </DataTemplate></CollectionView.ItemTemplate></CollectionView>
    </RefreshView>
-   <components:EmptyStateView IsVisible="{Binding IsEmpty}" IconText="＋" Title="Još nema projekata" Description="Napravi prvi projekat i počni da dodaješ elemente i delove." ActionText="+ Novi projekat" ActionCommand="{Binding CreateNewCommand}"/>
+   <components:EmptyStateView IsVisible="{Binding IsEmpty}" IconText="&#128193;" Title="{Binding EmptyTitle}"/>
    <VerticalStackLayout IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyConverter}}" VerticalOptions="Center" Spacing="12"><Label Text="{Binding ErrorMessage}" Style="{StaticResource SecondaryBody}" HorizontalTextAlignment="Center"/><Button Text="Pokušaj ponovo" Command="{Binding LoadCommand}" HorizontalOptions="Center"/></VerticalStackLayout>
   </Grid>
  </Grid>

@@ -26,7 +26,7 @@ public sealed class BackupRestoreTests
         var metadata = await JsonSerializer.DeserializeAsync<BackupMetadata>(stream, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         Assert.Equal(BackupService.CurrentFormatVersion, metadata!.BackupFormatVersion);
         Assert.Equal("1.0.0", metadata.AppVersion);
-        Assert.Equal(1, metadata.DatabaseMigrationVersion);
+        Assert.Equal(3, metadata.DatabaseMigrationVersion);
         Assert.Equal(created, metadata.CreatedAtUtc);
         Assert.Equal(before, await fixture.CountsAsync());
         var validated = await fixture.Backups.ValidateAsync(backup);
@@ -144,7 +144,7 @@ public sealed class BackupRestoreTests
         {
             var directory = Path.Combine(Path.GetTempPath(), $"fca-backup-{Guid.NewGuid():N}");
             System.IO.Directory.CreateDirectory(directory);
-            var database = new DatabaseService(Path.Combine(directory, DatabaseConstants.FileName), new MigrationRunner([new Migration001InitialSchema()]), NullLogger<DatabaseService>.Instance);
+            var database = new DatabaseService(Path.Combine(directory, DatabaseConstants.FileName), new MigrationRunner([new Migration001InitialSchema(), new Migration003ProjectArchive()]), NullLogger<DatabaseService>.Instance);
             await database.InitializeAsync();
             return new(directory, database, new BackupService(database, directory, NullLogger<BackupService>.Instance));
         }

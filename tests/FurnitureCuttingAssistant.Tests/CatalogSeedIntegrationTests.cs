@@ -115,7 +115,7 @@ public sealed class CatalogSeedIntegrationTests
         public static async Task<SeedDatabase> CreateAsync()
         {
             var path = Path.Combine(Path.GetTempPath(), $"fca-seed-{Guid.NewGuid():N}.db3");
-            var service = new DatabaseService(path, new MigrationRunner([new Migration001InitialSchema()]), NullLogger<DatabaseService>.Instance);
+            var service = new DatabaseService(path, new MigrationRunner([new Migration001InitialSchema(), new Migration003ProjectArchive()]), NullLogger<DatabaseService>.Instance);
             await service.InitializeAsync();
             return new SeedDatabase(path, service);
         }
