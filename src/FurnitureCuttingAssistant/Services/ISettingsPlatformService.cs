@@ -25,8 +25,9 @@ public sealed class MauiSettingsPlatformService(IUpdateService updates, IAppUpda
     }
     public Task<bool> ConfirmRestoreAsync() => Shell.Current.DisplayAlertAsync("Vrati rezervnu kopiju?", "Trenutni podaci na ovom uređaju biće zamenjeni podacima iz rezervne kopije.", "Vrati podatke", "Otkaži");
     public Task ShowMessageAsync(string title, string message, string cancel = "U redu") => Shell.Current.DisplayAlertAsync(title, message, cancel);
-    public Task<bool> ShowUpdateAsync(string version, string? releaseNotes) => Shell.Current.DisplayAlertAsync(
-        "Dostupna je nova verzija", string.IsNullOrWhiteSpace(releaseNotes) ? $"Verzija {version}" : $"Verzija {version}\n\n{releaseNotes}", "Ažuriraj", "Kasnije");
+    public Task<bool> ShowUpdateAsync(string version, string? releaseNotes) => MainThread.InvokeOnMainThreadAsync(() =>
+        Shell.Current.DisplayAlertAsync(
+            "Dostupna je nova verzija", string.IsNullOrWhiteSpace(releaseNotes) ? $"Verzija {version}" : $"Verzija {version}\n\n{releaseNotes}", "Ažuriraj", "Kasnije"));
     public async Task DownloadAndInstallUpdateAsync(UpdateCheckResult update, CancellationToken cancellationToken = default)
     {
         try

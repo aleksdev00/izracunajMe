@@ -1,5 +1,6 @@
 using FurnitureCuttingAssistant.Services;
 using FurnitureCuttingAssistant.Services.Updates;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace FurnitureCuttingAssistant.Tests;
 
@@ -8,7 +9,7 @@ public sealed class AutomaticUpdateCoordinatorTests
     [Fact]
     public async Task Automatic_check_runs_once_and_later_suppresses_repeat()
     {
-        var updates = new FakeUpdates(true); var platform = new FakePlatform { Accept = false }; var coordinator = new AutomaticUpdateCoordinator(updates, platform);
+        var updates = new FakeUpdates(true); var platform = new FakePlatform { Accept = false }; var coordinator = Coordinator(updates, platform);
         await coordinator.CheckOnceAsync(); await coordinator.CheckOnceAsync();
         Assert.Equal(1, updates.CheckCalls); Assert.Equal(1, platform.PromptCalls); Assert.Equal(0, platform.DownloadCalls);
     }
@@ -16,25 +17,28 @@ public sealed class AutomaticUpdateCoordinatorTests
     [Fact]
     public async Task No_prompt_for_same_version_or_network_failure()
     {
-        var platform = new FakePlatform(); await new AutomaticUpdateCoordinator(new FakeUpdates(false), platform).CheckOnceAsync();
-        await new AutomaticUpdateCoordinator(new FakeUpdates(false) { Throw = true }, platform).CheckOnceAsync();
+        var platform = new FakePlatform(); await Coordinator(new FakeUpdates(false), platform).CheckOnceAsync();
+        await Coordinator(new FakeUpdates(false) { Throw = true }, platform).CheckOnceAsync();
         Assert.Equal(0, platform.PromptCalls);
     }
 
     [Fact]
     public async Task Newer_version_prompts_and_acceptance_starts_update()
     {
-        var platform = new FakePlatform { Accept = true }; await new AutomaticUpdateCoordinator(new FakeUpdates(true), platform).CheckOnceAsync();
+        var platform = new FakePlatform { Accept = true }; await Coordinator(new FakeUpdates(true), platform).CheckOnceAsync();
         Assert.Equal(1, platform.PromptCalls); Assert.Equal(1, platform.DownloadCalls);
     }
 
     [Fact]
     public async Task Manual_check_remains_independent_after_later()
     {
-        var updates = new FakeUpdates(true); var platform = new FakePlatform(); var coordinator = new AutomaticUpdateCoordinator(updates, platform);
+        var updates = new FakeUpdates(true); var platform = new FakePlatform(); var coordinator = Coordinator(updates, platform);
         await coordinator.CheckOnceAsync(); await updates.CheckAsync();
         Assert.Equal(2, updates.CheckCalls);
     }
+
+    private static AutomaticUpdateCoordinator Coordinator(FakeUpdates updates, FakePlatform platform) =>
+        new(updates, platform, NullLogger<AutomaticUpdateCoordinator>.Instance);
 
     private sealed class FakeUpdates(bool available) : IUpdateService
     {

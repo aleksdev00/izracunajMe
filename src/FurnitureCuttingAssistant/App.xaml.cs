@@ -6,12 +6,14 @@ public partial class App : Application
 {
 	private readonly AppShell appShell;
 	private readonly Services.Updates.IAutomaticUpdateCoordinator automaticUpdates;
+	private readonly Microsoft.Extensions.Logging.ILogger<App> logger;
 
 	public App(IServiceProvider serviceProvider, Data.Database.IDatabaseService databaseService, Data.Seed.ICatalogSeedService catalogSeedService, Services.Updates.IAutomaticUpdateCoordinator automaticUpdates, Microsoft.Extensions.Logging.ILogger<App> logger)
 	{
 		InitializeComponent();
 		appShell = serviceProvider.GetRequiredService<AppShell>();
 		this.automaticUpdates = automaticUpdates;
+		this.logger = logger;
 		try
 		{
 			databaseService.InitializeAsync().GetAwaiter().GetResult();
@@ -35,11 +37,23 @@ public partial class App : Application
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
 		var window = new Window(appShell);
-		MainThread.BeginInvokeOnMainThread(async () =>
-		{
-			await Task.Yield();
-			await automaticUpdates.CheckOnceAsync();
-		});
+		appShell.Loaded += OnShellLoaded;
 		return window;
+
+		async void OnShellLoaded(object? sender, EventArgs args)
+		{
+			appShell.Loaded -= OnShellLoaded;
+			try
+			{
+				Microsoft.Extensions.Logging.LoggerExtensions.LogInformation(
+					logger, "Automatic update check scheduled after the application shell loaded.");
+				await automaticUpdates.CheckOnceAsync();
+			}
+			catch (Exception exception)
+			{
+				Microsoft.Extensions.Logging.LoggerExtensions.LogWarning(
+					logger, exception, "Automatic update check failed after scheduling.");
+			}
+		}
 	}
 }
