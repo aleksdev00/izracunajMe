@@ -201,7 +201,25 @@ public partial class PartEditorViewModel(
     }
 
     [RelayCommand]
-    private async Task SaveAsync()
+    private Task SaveAsync()=>SaveCoreAsync(false);
+
+    [RelayCommand]
+    private Task SaveAndAddNextAsync()=>SaveCoreAsync(true);
+
+    [RelayCommand]
+    private void IncrementQuantity()
+    {
+        QuantityText=PartQuantityAdjustment.Increment(QuantityText);
+        QuantityError=null;
+    }
+
+    [RelayCommand]
+    private void DecrementQuantity()
+    {
+        QuantityText=PartQuantityAdjustment.Decrement(QuantityText);QuantityError=null;
+    }
+
+    private async Task SaveCoreAsync(bool addNext)
     {
         if(IsBusy||IsLoading||IsNotFound)return;ClearErrors();
         var trimmedName=Name.Trim();var trimmedNote=Note.Trim();
@@ -217,13 +235,27 @@ public partial class PartEditorViewModel(
             var edit=new Part{FurnitureElementId=elementId,Name=trimmedName,Quantity=quantity,Length=length,Width=width,MaterialId=selectedMaterialId,Note=trimmedNote.Length==0?null:trimmedNote,ValueOrigin=PartValueOrigin.Manual,IsManuallyModified=false};
             var snapshot=edgeSelections.ToDictionary(x=>x.Key,x=>x.Value.Id);
             var result=IsEdit?await parts.UpdatePartWithEdgeBandsAsync(partId,edit,snapshot):await parts.CreatePartWithEdgeBandsAsync(edit,snapshot);
-            if(result.IsSuccess){await navigation.ReturnFromPartAsync();return;}
+            if(result.IsSuccess)
+            {
+                if(addNext&&!IsEdit){PrepareNextPart();return;}
+                await navigation.ReturnFromPartAsync();return;
+            }
             ApplyValidation(result.Errors);
             if(result.ErrorCode==ApplicationErrorCode.NotFound){await PartNotFoundAsync();return;}
             if(string.IsNullOrEmpty(NameError)&&string.IsNullOrEmpty(QuantityError)&&string.IsNullOrEmpty(LengthError)&&string.IsNullOrEmpty(WidthError)&&string.IsNullOrEmpty(MaterialError))ErrorMessage="Deo nije sačuvan.\nPokušaj ponovo.";
         }
         catch{ErrorMessage="Deo nije sačuvan.\nPokušaj ponovo.";}
         finally{IsBusy=false;}
+    }
+
+    private void PrepareNextPart()
+    {
+        var next=FastPartEntryState.Next(selectedMaterialId);
+        selectedMaterialId=next.MaterialId;Name=next.Name;QuantityText=next.QuantityText;LengthText=next.LengthText;WidthText=next.WidthText;Note=next.Note;
+        edgeSelections.Clear();UpdateEdgeSelections();
+        IsEdgePickerOpen=false;activeEdge=null;SelectedEdgeItem=null;EdgeSearchText=string.Empty;EdgePickerItems.Clear();
+        IsCalculationHelperVisible=false;ApplyToLength=true;CalculationExternalText=string.Empty;CalculationFirstThicknessText=string.Empty;CalculationSecondThicknessText=string.Empty;CalculationResultText="—";CalculationError=null;calculatedDimension=null;
+        ClearErrors();
     }
 
     [RelayCommand]

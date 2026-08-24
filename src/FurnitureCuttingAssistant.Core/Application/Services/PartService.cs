@@ -2,11 +2,13 @@ using FurnitureCuttingAssistant.Core.Application.Interfaces.Persistence;
 using FurnitureCuttingAssistant.Core.Domain.Entities;
 using FurnitureCuttingAssistant.Core.Domain.Enums;
 using FurnitureCuttingAssistant.Core.Domain.Validation;
+using System.Text.RegularExpressions;
 
 namespace FurnitureCuttingAssistant.Core.Application.Services;
 
 public sealed class PartService(IPartRepository repository,IEdgeBandRepository? edgeBands=null):IPartService
 {
+    private static readonly Regex CopySuffix = new(@"\s+-\s+kopija(?:\s+\d+)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
     public Task<IReadOnlyList<Part>> GetPartsAsync(Guid elementId,CancellationToken ct=default)=>repository.GetByElementIdAsync(elementId,ct);
     public Task<Part?> GetPartAsync(Guid id,CancellationToken ct=default)=>repository.GetByIdAsync(id,ct);
     public async Task<ApplicationResult<Part>> CreatePartAsync(Part part,CancellationToken ct=default)
@@ -56,6 +58,17 @@ public sealed class PartService(IPartRepository repository,IEdgeBandRepository? 
         var source=await repository.GetByIdAsync(id,ct);if(source is null)return ApplicationResult<Part>.NotFound();
         var siblings=await repository.GetByElementIdAsync(source.FurnitureElementId,ct);
         var sortOrder=siblings.Count==0?0:siblings.Max(x=>x.SortOrder)+1;
-        return ApplicationResult<Part>.Success(await repository.DuplicateAsync(id,Guid.NewGuid(),sortOrder,ct));
+        var name=NextCopyName(source.Name,siblings.Select(x=>x.Name));
+        return ApplicationResult<Part>.Success(await repository.DuplicateAsync(id,Guid.NewGuid(),name,sortOrder,ct));
+    }
+
+    internal static string NextCopyName(string sourceName,IEnumerable<string> siblingNames)
+    {
+        var baseName=CopySuffix.Replace(sourceName.Trim(),string.Empty).Trim();
+        if(baseName.Length==0)baseName=sourceName.Trim();
+        var used=new HashSet<string>(siblingNames,StringComparer.OrdinalIgnoreCase);
+        var candidate=$"{baseName} - kopija";
+        if(!used.Contains(candidate))return candidate;
+        for(var number=2;;number++){candidate=$"{baseName} - kopija {number}";if(!used.Contains(candidate))return candidate;}
     }
 }

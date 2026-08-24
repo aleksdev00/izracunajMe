@@ -40,7 +40,7 @@ public sealed class PartRepository(IDatabaseService database) : IPartRepository
         },ct);
     }
     public async Task DeleteAsync(Guid id,CancellationToken ct=default){var db=await database.GetConnectionAsync(ct);await db.ExecuteAsync("DELETE FROM parts WHERE id=?",PersistenceMapper.Guid(id));}
-    public async Task<Part> DuplicateAsync(Guid id,Guid newId,int sortOrder=0,CancellationToken ct=default)
+    public async Task<Part> DuplicateAsync(Guid id,Guid newId,string name,int sortOrder=0,CancellationToken ct=default)
     {
         Part? duplicate=null;
         await database.RunInTransactionAsync(tx=>{
@@ -48,7 +48,7 @@ public sealed class PartRepository(IDatabaseService database) : IPartRepository
             var sourceAssignments=tx.Query<EdgeAssignmentRow>($"SELECT {AssignmentColumns} FROM edge_band_assignments WHERE part_id=? ORDER BY side,id",PersistenceMapper.Guid(id));
             var now=DateTimeOffset.UtcNow;
             duplicate=PersistenceMapper.Part(row,sourceAssignments.Select(PersistenceMapper.Assignment).ToList());
-            duplicate.Id=newId; duplicate.SortOrder=sortOrder; duplicate.CreatedAt=now; duplicate.UpdatedAt=now;
+            duplicate.Id=newId; duplicate.Name=name; duplicate.SortOrder=sortOrder; duplicate.CreatedAt=now; duplicate.UpdatedAt=now;
             duplicate.EdgeBandAssignments=duplicate.EdgeBandAssignments.Select(a=>new EdgeBandAssignment{Id=Guid.NewGuid(),PartId=newId,Side=a.Side,EdgeBandId=a.EdgeBandId,CreatedAt=now,UpdatedAt=now}).ToList();
             InsertPart(tx,duplicate);
             foreach(var a in duplicate.EdgeBandAssignments)InsertAssignment(tx,a);
