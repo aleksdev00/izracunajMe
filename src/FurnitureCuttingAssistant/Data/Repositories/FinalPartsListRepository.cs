@@ -13,7 +13,7 @@ public sealed class FinalPartsListRepository(IDatabaseService database) : IFinal
         cancellationToken.ThrowIfCancellationRequested();
         var connection = await database.GetConnectionAsync(cancellationToken).ConfigureAwait(false);
         var rows = await connection.QueryAsync<FinalListRow>("""
-            SELECT p.id AS project_id, p.name AS project_name, p.note AS project_note,
+            SELECT p.id AS project_id, p.name AS project_name, p.note AS project_note, p.is_archived AS project_is_archived,
                    e.id AS element_id, e.name AS element_name, e.sort_order AS element_sort_order,
                    e.created_at AS element_created_at,
                    pt.id AS part_id, pt.name AS part_name, pt.quantity AS part_quantity,
@@ -98,14 +98,29 @@ public sealed class FinalPartsListRepository(IDatabaseService database) : IFinal
             sources.Add(new FinalPartSource(element, part, material, edges));
         }
 
-        var elementCount = rows.Where(x => x.ElementId is not null).Select(x => x.ElementId).Distinct().Count();
-        return new FinalPartsListSource(projectId, rows[0].ProjectName, elementCount, sources, rows[0].ProjectNote);
+        var projectElements = rows.Where(x => x.ElementId is not null)
+            .GroupBy(x => x.ElementId!)
+            .Select(group =>
+            {
+                var row = group.First();
+                return new FurnitureElement
+                {
+                    Id = PersistenceMapper.Guid(row.ElementId!, "furniture_elements.id"),
+                    ProjectId = projectId,
+                    Name = row.ElementName!,
+                    SortOrder = row.ElementSortOrder,
+                    CreatedAt = PersistenceMapper.Time(row.ElementCreatedAt!, "furniture_elements.created_at")
+                };
+            }).ToArray();
+        return new FinalPartsListSource(projectId, rows[0].ProjectName, projectElements.Length, sources,
+            rows[0].ProjectNote, PersistenceMapper.Bool(rows[0].ProjectIsArchived, "projects.is_archived"), projectElements);
     }
 
     private sealed class FinalListRow
     {
         [Column("project_name")] public string ProjectName { get; set; } = string.Empty;
         [Column("project_note")] public string? ProjectNote { get; set; }
+        [Column("project_is_archived")] public int ProjectIsArchived { get; set; }
         [Column("element_id")] public string? ElementId { get; set; }
         [Column("element_name")] public string? ElementName { get; set; }
         [Column("element_sort_order")] public int ElementSortOrder { get; set; }

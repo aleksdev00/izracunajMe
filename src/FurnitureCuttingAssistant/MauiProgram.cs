@@ -42,6 +42,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<Features.EdgeBanding.EdgeBandEditorViewModel>();
 		builder.Services.AddTransient<Features.FinalPartsList.FinalPartsListPage>();
 		builder.Services.AddTransient<Features.FinalPartsList.FinalPartsListViewModel>();
+		builder.Services.AddTransient<Features.ProductionOverview.ProductionOverviewPage>();
+		builder.Services.AddTransient<Features.ProductionOverview.ProductionOverviewViewModel>();
 		builder.Services.AddTransient<Features.Settings.SettingsPage>();
 		builder.Services.AddTransient<Features.Settings.SettingsViewModel>();
 		builder.Services.AddSingleton<Data.Migrations.IDatabaseMigration, Data.Migrations.Migration001InitialSchema>();
@@ -88,6 +90,8 @@ public static class MauiProgram
 		builder.Services.AddSingleton<Core.Application.Services.IEdgeBandService, Core.Application.Services.EdgeBandService>();
 		builder.Services.AddSingleton<Core.Application.Services.IFinalPartsListService, Core.Application.Services.FinalPartsListService>();
 		builder.Services.AddSingleton<Core.Application.Services.IProjectProductionSummaryService, Core.Application.Services.ProjectProductionSummaryService>();
+		builder.Services.AddSingleton<Core.Application.Services.IProjectProductionOverviewService, Core.Application.Services.ProjectProductionOverviewService>();
+		builder.Services.AddSingleton<Services.IProjectPdfExportWorkflow, Services.ProjectPdfExportWorkflow>();
 		builder.Services.AddSingleton<Core.Application.Services.IPdfExportService>(_ => new Services.PdfExportService(async cancellationToken =>
 		{
 			cancellationToken.ThrowIfCancellationRequested();

@@ -17,6 +17,7 @@ public static class NavigationRoutes
     public const string EdgeBanding = "edge-banding";
     public const string NewEdgeBand = "new-edge-band";
     public const string FinalPartsList = "final-parts-list";
+    public const string ProductionOverview = "production-overview";
 
     public const string ProjectId = "projectId";
     public const string ElementId = "elementId";
@@ -26,7 +27,7 @@ public static class NavigationRoutes
     [
         NewProject, ProjectDetails, ProjectMaterials, MaterialCatalog, NewMaterial,
         NewElement, EditElement, ElementDetails, NewPart, EditPart, EdgeBanding,
-        NewEdgeBand, FinalPartsList
+        NewEdgeBand, FinalPartsList, ProductionOverview
     ];
 
     public static string WithProject(string route, Guid projectId) => WithId(route, ProjectId, projectId);

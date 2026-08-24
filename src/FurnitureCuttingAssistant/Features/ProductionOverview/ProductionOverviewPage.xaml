@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="FurnitureCuttingAssistant.Features.ProductionOverview.ProductionOverviewPage"
+ xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+ xmlns:overview="clr-namespace:FurnitureCuttingAssistant.Features.ProductionOverview"
+ xmlns:shared="clr-namespace:FurnitureCuttingAssistant.Features.Shared.Components"
+ x:DataType="overview:ProductionOverviewViewModel" Title="Radni pregled">
+ <ScrollView><VerticalStackLayout Padding="16,20,16,40" Spacing="22" MaximumWidthRequest="600" HorizontalOptions="Fill">
+  <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"/>
+  <VerticalStackLayout IsVisible="{Binding HasContent}" Spacing="22">
+   <VerticalStackLayout Spacing="5">
+    <Label Text="RADNI PREGLED" Style="{StaticResource PageTitle}" SemanticProperties.HeadingLevel="Level1"/>
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"><Label Text="{Binding ProjectName}" Style="{StaticResource CardTitle}"/><Border Grid.Column="1" Style="{StaticResource CardBorder}" Padding="10,5"><Label Text="{Binding StatusText}" Style="{StaticResource Caption}"/></Border></Grid>
+    <VerticalStackLayout IsVisible="{Binding HasNote}" Spacing="3"><Label Text="NAPOMENA" Style="{StaticResource Caption}"/><Label Text="{Binding ProjectNote}" Style="{StaticResource SecondaryBody}"/></VerticalStackLayout>
+   </VerticalStackLayout>
+   <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+    <Border Style="{StaticResource CardBorder}"><VerticalStackLayout Spacing="3"><Label Text="Elementi" Style="{StaticResource Caption}"/><Label Text="{Binding ElementCount}" FontSize="24" FontAttributes="Bold"/></VerticalStackLayout></Border>
+    <Border Grid.Column="1" Style="{StaticResource CardBorder}"><VerticalStackLayout Spacing="3"><Label Text="Delovi" Style="{StaticResource Caption}"/><Label Text="{Binding PartCount}" FontSize="24" FontAttributes="Bold"/></VerticalStackLayout></Border>
+    <Border Grid.Column="2" Style="{StaticResource CardBorder}"><VerticalStackLayout Spacing="3"><Label Text="Komada" Style="{StaticResource Caption}"/><Label Text="{Binding PieceCount}" FontSize="24" FontAttributes="Bold"/></VerticalStackLayout></Border>
+   </Grid>
+   <shared:EmptyStateView IsVisible="{Binding IsEmpty}" IconText="+" Title="Još nema podataka za proizvodnju." Description="Dodajte elemente i delove da biste dobili radni pregled." ActionText="Dodaj element" ActionCommand="{Binding AddElementCommand}"/>
+   <Border Style="{StaticResource CardBorder}" IsVisible="{Binding IsReady}"><Label Text="Projekat je spreman za pregled proizvodnje."/></Border>
+   <VerticalStackLayout IsVisible="{Binding HasWarnings}" Spacing="10">
+    <Label Text="PROVERITI" Style="{StaticResource SectionTitle}"/>
+    <Label Text="{Binding WarningHeading}" Style="{StaticResource SecondaryBody}"/>
+    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Warnings}" Spacing="8"><BindableLayout.ItemTemplate><DataTemplate x:DataType="overview:OverviewWarningModel"><Border Style="{StaticResource SelectableCard}"><Border.GestureRecognizers><TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.OpenWarningCommand}" CommandParameter="{Binding .}"/></Border.GestureRecognizers><Label Text="{Binding Message}"/></Border></DataTemplate></BindableLayout.ItemTemplate></VerticalStackLayout>
+    <Label Text="{Binding WarningLimitText}" Style="{StaticResource SecondaryBody}" IsVisible="{Binding WarningLimitText, Converter={StaticResource StringNotEmptyConverter}}"/>
+   </VerticalStackLayout>
+   <VerticalStackLayout Spacing="10">
+    <Label Text="MATERIJALI" Style="{StaticResource SectionTitle}"/><Label Text="Sirova pravougaona površina, bez optimizacije i otpada." Style="{StaticResource SecondaryBody}"/>
+    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Materials}" Spacing="8"><BindableLayout.ItemTemplate><DataTemplate x:DataType="overview:OverviewMaterialModel"><Border Style="{StaticResource CardBorder}"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="10"><VerticalStackLayout Spacing="3"><Label Text="{Binding Name}" FontAttributes="Bold"/><Label Text="{Binding Metadata}" Style="{StaticResource SecondaryBody}"/></VerticalStackLayout><Label Grid.Column="1" Text="{Binding AreaText}" Style="{StaticResource DimensionText}" VerticalTextAlignment="Center"/></Grid></Border></DataTemplate></BindableLayout.ItemTemplate></VerticalStackLayout>
+    <Label Text="Nema materijala u proizvodnji." Style="{StaticResource SecondaryBody}" IsVisible="{Binding HasMaterials, Converter={StaticResource InverseBoolConverter}}"/>
+   </VerticalStackLayout>
+   <VerticalStackLayout Spacing="10">
+    <Label Text="KANTOVI" Style="{StaticResource SectionTitle}"/>
+    <VerticalStackLayout BindableLayout.ItemsSource="{Binding EdgeBands}" Spacing="8"><BindableLayout.ItemTemplate><DataTemplate x:DataType="overview:OverviewEdgeBandModel"><Border Style="{StaticResource CardBorder}"><Grid ColumnDefinitions="*,Auto"><VerticalStackLayout><Label Text="{Binding Name}" FontAttributes="Bold"/><Label Text="{Binding ThicknessText}" Style="{StaticResource SecondaryBody}"/></VerticalStackLayout><Label Grid.Column="1" Text="{Binding LengthText}" Style="{StaticResource DimensionText}" VerticalTextAlignment="Center"/></Grid></Border></DataTemplate></BindableLayout.ItemTemplate></VerticalStackLayout>
+    <Label Text="Nema kantova u proizvodnji." Style="{StaticResource SecondaryBody}" IsVisible="{Binding HasEdgeBands, Converter={StaticResource InverseBoolConverter}}"/>
+   </VerticalStackLayout>
+   <Button Text="Otvori finalnu listu" Style="{StaticResource PrimaryButton}" Command="{Binding OpenFinalPartsListCommand}" IsEnabled="{Binding IsActionBusy, Converter={StaticResource InverseBoolConverter}}"/>
+   <Button Text="Izvezi PDF" Command="{Binding ExportPdfCommand}" IsEnabled="{Binding IsActionBusy, Converter={StaticResource InverseBoolConverter}}"/>
+  </VerticalStackLayout>
+  <VerticalStackLayout IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmptyConverter}}" Spacing="10"><Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center"/><Button Text="Pokušaj ponovo" Command="{Binding RetryCommand}" HorizontalOptions="Center"/></VerticalStackLayout>
+ </VerticalStackLayout></ScrollView>
+</ContentPage>

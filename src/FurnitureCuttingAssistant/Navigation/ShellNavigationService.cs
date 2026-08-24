@@ -25,6 +25,7 @@ public sealed class ShellNavigationService : IAppNavigationService
     public Task GoToNewEdgeBandAsync() => Shell.Current.GoToAsync(NavigationRoutes.NewEdgeBand);
     public Task ReturnFromPartAsync() => GoBackAsync();
     public Task GoToFinalPartsListAsync(Guid projectId) => Shell.Current.GoToAsync(NavigationRoutes.WithProject(NavigationRoutes.FinalPartsList, projectId));
+    public Task GoToProductionOverviewAsync(Guid projectId) => Shell.Current.GoToAsync(NavigationRoutes.WithProject(NavigationRoutes.ProductionOverview, projectId));
     public Task GoBackAsync() => Shell.Current.GoToAsync("..");
 
     public Task<string?> ShowProjectActionsAsync(string projectName) =>

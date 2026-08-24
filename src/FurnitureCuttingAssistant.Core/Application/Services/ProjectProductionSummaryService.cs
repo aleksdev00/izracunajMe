@@ -24,7 +24,9 @@ public sealed class ProjectProductionSummaryService(IFinalPartsListRepository re
                     material.Thickness,
                     group.Select(x => x.Part.Id).Distinct().Count(),
                     group.Sum(x => x.Part.Quantity),
-                    group.Sum(x => x.Part.Length * x.Part.Width * x.Part.Quantity) / 1_000_000m);
+                    group.Sum(x => x.Part.Length * x.Part.Width * x.Part.Quantity) / 1_000_000m,
+                    material.Code,
+                    material.Type);
             })
             .OrderBy(x => x.MaterialName, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(x => x.MaterialThicknessMm)

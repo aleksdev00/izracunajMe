@@ -22,6 +22,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.EdgeBanding, typeof(Features.EdgeBanding.EdgeBandingPage));
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.NewEdgeBand, typeof(Features.EdgeBanding.EdgeBandEditorPage));
         Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.FinalPartsList, typeof(Features.FinalPartsList.FinalPartsListPage));
+        Routing.RegisterRoute(global::FurnitureCuttingAssistant.Navigation.NavigationRoutes.ProductionOverview, typeof(Features.ProductionOverview.ProductionOverviewPage));
         Navigating += OnNavigating;
     }
 

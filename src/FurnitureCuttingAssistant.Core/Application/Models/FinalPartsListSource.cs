@@ -7,7 +7,9 @@ public sealed record FinalPartsListSource(
     string ProjectName,
     int ElementCount,
     IReadOnlyList<FinalPartSource> Parts,
-    string? ProjectNote = null);
+    string? ProjectNote = null,
+    bool IsArchived = false,
+    IReadOnlyList<FurnitureElement>? Elements = null);
 
 public sealed record FinalPartSource(
     FurnitureElement Element,

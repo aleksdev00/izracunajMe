@@ -3,20 +3,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FurnitureCuttingAssistant.Core.Application.Services;
 using FurnitureCuttingAssistant.Navigation;
-using Microsoft.Extensions.Logging;
 
 namespace FurnitureCuttingAssistant.Features.FinalPartsList;
 
 public partial class FinalPartsListViewModel(
     IFinalPartsListService finalParts,
-    IProjectProductionSummaryService productionSummary,
-    IPdfExportService pdfExport,
-    IDocumentProfileService documentProfile,
-    IAppNavigationService navigation,
-    ILogger<FinalPartsListViewModel> logger) : ObservableObject
+    FurnitureCuttingAssistant.Services.IProjectPdfExportWorkflow pdfWorkflow,
+    IAppNavigationService navigation) : ObservableObject
 {
     private Guid projectId;
-    private FurnitureCuttingAssistant.Core.Application.Models.FinalPartsList? composedList;
     [ObservableProperty] private string projectName = string.Empty;
     [ObservableProperty] private string elementCountText = "0 elemenata";
     [ObservableProperty] private string distinctPartCountText = "0 različitih delova";
@@ -49,7 +44,6 @@ public partial class FinalPartsListViewModel(
         {
             var list = await finalParts.ComposeAsync(projectId);
             if (list is null) { await ShowNotFoundAsync(); return; }
-            composedList = list;
             ProjectName = list.ProjectName;
             ElementCountText = list.ElementCount == 1 ? "1 element" : $"{list.ElementCount} elemenata";
             DistinctPartCountText = list.DistinctPartCount == 1 ? "1 različit deo" : $"{list.DistinctPartCount} različitih delova";
@@ -67,37 +61,8 @@ public partial class FinalPartsListViewModel(
     private async Task ExportPdfAsync()
     {
         if (IsBusy) return;
-        if (composedList is null || composedList.DistinctPartCount == 0)
-        {
-            await navigation.ShowMessageAsync("Izvoz PDF-a", "Nema delova za izvoz.");
-            return;
-        }
-
         IsBusy = true;
-        try
-        {
-            var profile = documentProfile.Get();
-            if (string.IsNullOrWhiteSpace(profile.DocumentDisplayName))
-            {
-                var enteredName = await navigation.PromptForDocumentDisplayNameAsync();
-                if (string.IsNullOrWhiteSpace(enteredName)) return;
-                profile = profile with { DocumentDisplayName = enteredName.Trim() };
-                documentProfile.Save(profile);
-            }
-            var summary = await productionSummary.GetAsync(composedList.ProjectId);
-            if (summary is null) throw new InvalidOperationException("Production summary is unavailable.");
-            var path = await pdfExport.ExportAsync(composedList, summary, profile, FileSystem.CacheDirectory);
-            await Share.Default.RequestAsync(new ShareFileRequest
-            {
-                Title = $"Lista delova — {composedList.ProjectName}",
-                File = new ShareFile(path, "application/pdf")
-            });
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "PDF export/share failed for project {ProjectId}", projectId);
-            await navigation.ShowMessageAsync("Izvoz PDF-a", "PDF nije moguće napraviti.\nPokušaj ponovo.");
-        }
+        try { await pdfWorkflow.ExportAsync(projectId); }
         finally { IsBusy = false; }
     }
     [RelayCommand] private Task BackAsync() => navigation.GoBackAsync();

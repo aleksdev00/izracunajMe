@@ -17,6 +17,7 @@ public interface IAppNavigationService
     Task GoToNewEdgeBandAsync();
     Task ReturnFromPartAsync();
     Task GoToFinalPartsListAsync(Guid projectId);
+    Task GoToProductionOverviewAsync(Guid projectId);
     Task GoBackAsync();
     Task<string?> ShowProjectActionsAsync(string projectName);
     Task<string?> PromptForProjectNameAsync(string currentName);

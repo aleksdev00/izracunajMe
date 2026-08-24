@@ -11,7 +11,9 @@ public sealed record MaterialUsageSummary(
     decimal MaterialThicknessMm,
     int DistinctPartCount,
     int PhysicalPieceCount,
-    decimal TotalRawAreaSquareMetres);
+    decimal TotalRawAreaSquareMetres,
+    string? MaterialCode = null,
+    FurnitureCuttingAssistant.Core.Domain.Enums.MaterialType? MaterialType = null);
 
 public sealed record EdgeBandUsageSummary(
     Guid EdgeBandId,
