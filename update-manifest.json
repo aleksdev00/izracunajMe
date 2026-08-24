@@ -1,7 +1,7 @@
 {
-  "version": "1.0.3",
-  "versionCode": 4,
-  "apkUrl": "https://github.com/aleksdev00/dcformacalc/releases/download/v1.0.3/rs.izracunajme.app-Signed.apk",
-  "releaseNotes": "- Ispravljen automatski prikaz dostupnog ažuriranja.\n- Poboljšana pouzdanost sistema ažuriranja.",
-  "sha256": "2874A5995FB654DD4643D9E17B59DFAF314A88FC098A5EA14ECF8095214D99BC"
+  "version": "1.0.4",
+  "versionCode": 5,
+  "apkUrl": "https://github.com/aleksdev00/dcformacalc/releases/download/v1.0.4/rs.izracunajme.app-Signed.apk",
+  "releaseNotes": "- Testirano automatsko ažuriranje aplikacije.",
+  "sha256": "47452790CC509BC66B8044F81892B679AD5726BFE553F84AABCE4CB369EC8086"
 }
