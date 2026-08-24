@@ -1,8 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FurnitureCuttingAssistant.Core.Application.Services;
+using FurnitureCuttingAssistant.Core.Application.Calculations;
 using FurnitureCuttingAssistant.Core.Application.Validation;
-using FurnitureCuttingAssistant.Core.Calculations;
 using FurnitureCuttingAssistant.Core.Domain.Entities;
 using FurnitureCuttingAssistant.Core.Domain.Enums;
 using FurnitureCuttingAssistant.Features.Shared.Presentation;
@@ -17,10 +17,10 @@ public partial class PartEditorViewModel(
     IFurnitureElementService elements,
     IMaterialService materials,
     IEdgeBandService edgeBands,
-    IInternalDimensionCalculator internalDimensionCalculator,
+    IPartDimensionCalculationService dimensionCalculations,
     IAppNavigationService navigation) : ObservableObject
 {
-    private readonly PartDimensionCalculationSession calculationSession = new(internalDimensionCalculator);
+    private readonly PartEditorCalculationSession calculationSession = new(dimensionCalculations);
     private Guid partId;
     private Guid elementId;
     private Guid projectId;
@@ -58,19 +58,15 @@ public partial class PartEditorViewModel(
     public ObservableCollection<PartEdgeSelection> EdgeSelections{get;}=new(Enum.GetValues<EdgeSide>().Select(x=>new PartEdgeSelection(x)));
     public ObservableCollection<EdgeBandPickerItem> EdgePickerItems{get;}=[];
     [ObservableProperty] private bool isCalculationHelperVisible;
-    [ObservableProperty] private bool applyToLength=true;
-    [ObservableProperty] private string calculationExternalText=string.Empty;
-    [ObservableProperty] private string calculationFirstThicknessText=string.Empty;
-    [ObservableProperty] private string calculationSecondThicknessText=string.Empty;
     [ObservableProperty] private string calculationResultText="—";
     [ObservableProperty] private string? calculationError;
-    private decimal? calculatedDimension;
-    public string SelectedCalculationTargetText=>ApplyToLength?"Izabrano: Dužina":"Izabrano: Širina";
-    partial void OnApplyToLengthChanged(bool value)=>OnPropertyChanged(nameof(SelectedCalculationTargetText));
+    public PartDimensionCalculationResult? CalculationPreview { get; private set; }
     public bool IsEdit=>partId!=Guid.Empty;
     public bool HasContent=>!IsLoading&&!IsNotFound;
     partial void OnIsLoadingChanged(bool value)=>OnPropertyChanged(nameof(HasContent));
     partial void OnIsNotFoundChanged(bool value)=>OnPropertyChanged(nameof(HasContent));
+    partial void OnLengthTextChanged(string value)=>RefreshCalculationPreview();
+    partial void OnWidthTextChanged(string value)=>RefreshCalculationPreview();
 
     public async Task InitializeAsync(string? elementIdText,string? partIdText)
     {
@@ -135,6 +131,7 @@ public partial class PartEditorViewModel(
     {
         foreach(var row in EdgeSelections)row.Band=edgeSelections.GetValueOrDefault(row.Side);
         EdgeBandSummary=PartPresentation.EdgeSummary(edgeSelections.Keys.Select(x=>new EdgeBandAssignment{Side=x}));
+        RefreshCalculationPreview();
     }
 
     [RelayCommand]
@@ -162,43 +159,28 @@ public partial class PartEditorViewModel(
         CalculationError=null;
     }
 
-    [RelayCommand]
-    private void SelectCalculationTarget(string target)
-    {
-        ApplyToLength=!string.Equals(target,"Width",StringComparison.Ordinal);
-    }
-
-    [RelayCommand]
-    private void ApplyCalculation()
-    {
-        Recalculate();
-        if(!calculatedDimension.HasValue)return;
-        var length=LengthText;
-        var width=WidthText;
-        PartDimensionCalculationSession.Apply(ApplyToLength?PartDimensionTarget.Length:PartDimensionTarget.Width,calculatedDimension.Value,ref length,ref width);
-        LengthText=length;
-        WidthText=width;
-        if(ApplyToLength)LengthError=null;else WidthError=null;
-        IsCalculationHelperVisible=false;
-    }
-
-    partial void OnCalculationExternalTextChanged(string value)=>Recalculate();
-    partial void OnCalculationFirstThicknessTextChanged(string value)=>Recalculate();
-    partial void OnCalculationSecondThicknessTextChanged(string value)=>Recalculate();
-
     private void Recalculate()
     {
-        var result=calculationSession.Calculate(CalculationExternalText,CalculationFirstThicknessText,CalculationSecondThicknessText);
-        calculatedDimension=result.IsSuccess?result.Value:null;
-        CalculationResultText=result.IsSuccess?$"{NumericPresentation.Decimal(result.Value!.Value)} mm":"—";
-        CalculationError=result.ErrorCode switch
+        if(!NumericPresentation.TryParseDecimal(LengthText,out var length)||length<=0||
+           !NumericPresentation.TryParseDecimal(WidthText,out var width)||width<=0)
         {
-            CalculationErrorCode.MissingInput=>"Nedostaju podaci za izračunavanje.",
-            CalculationErrorCode.NonPositiveInput=>"Sve mere moraju biti veće od 0.",
-            CalculationErrorCode.NonPositiveResult=>"Nije moguće izračunati unutrašnju meru. Debljine su veće od dostupne mere.",
-            _=>null
-        };
+            CalculationPreview=null;CalculationResultText="—";CalculationError="Unesite ispravnu dužinu i širinu.";return;
+        }
+
+        var selectedMaterial=projectMaterials.FirstOrDefault(x=>x.Id==selectedMaterialId);
+        var edges=edgeSelections.ToDictionary(x=>x.Key,x=>new EdgeDimensionInput(x.Value.Id,x.Value.Thickness));
+        CalculationPreview=calculationSession.Calculate(new(
+            new EnteredDimension(length,width),
+            PartDimensionCalculationMode.Direct,
+            int.TryParse(QuantityText,out var quantity)?quantity:null,
+            selectedMaterialId==Guid.Empty?null:selectedMaterialId,
+            selectedMaterial?.Thickness,
+            edges));
+        CalculationResultText=$"{NumericPresentation.Decimal(CalculationPreview.CalculatedLength)} × {NumericPresentation.Decimal(CalculationPreview.CalculatedWidth)} mm";
+        CalculationError=null;
     }
+
+    private void RefreshCalculationPreview(){if(IsCalculationHelperVisible)Recalculate();}
 
     [RelayCommand]
     private Task SaveAsync()=>SaveCoreAsync(false);
@@ -254,7 +236,7 @@ public partial class PartEditorViewModel(
         selectedMaterialId=next.MaterialId;Name=next.Name;QuantityText=next.QuantityText;LengthText=next.LengthText;WidthText=next.WidthText;Note=next.Note;
         edgeSelections.Clear();UpdateEdgeSelections();
         IsEdgePickerOpen=false;activeEdge=null;SelectedEdgeItem=null;EdgeSearchText=string.Empty;EdgePickerItems.Clear();
-        IsCalculationHelperVisible=false;ApplyToLength=true;CalculationExternalText=string.Empty;CalculationFirstThicknessText=string.Empty;CalculationSecondThicknessText=string.Empty;CalculationResultText="—";CalculationError=null;calculatedDimension=null;
+        IsCalculationHelperVisible=false;CalculationResultText="—";CalculationError=null;calculationSession.Reset();CalculationPreview=null;
         ClearErrors();
     }
 
@@ -275,7 +257,7 @@ public partial class PartEditorViewModel(
     }
 
     private async Task LoadMaterialsAsync(){projectMaterials=(await materials.GetProjectMaterialsAsync(projectId)).ToList();HasProjectMaterials=projectMaterials.Count>0;}
-    private void SetSelectedMaterial(Material material){selectedMaterialId=material.Id;SelectedMaterialName=material.Name;SelectedMaterialMetadata=PartPresentation.MaterialMetadata(material);HasMaterial=true;MaterialError=null;}
+    private void SetSelectedMaterial(Material material){selectedMaterialId=material.Id;SelectedMaterialName=material.Name;SelectedMaterialMetadata=PartPresentation.MaterialMetadata(material);HasMaterial=true;MaterialError=null;RefreshCalculationPreview();}
     private void ApplyValidation(IEnumerable<ValidationError> errors){NameError=PartPresentation.ValidationMessage(errors,ValidationErrorCode.PartNameRequired);QuantityError=PartPresentation.ValidationMessage(errors,ValidationErrorCode.PartQuantityInvalid);LengthError=PartPresentation.ValidationMessage(errors,ValidationErrorCode.PartLengthInvalid);WidthError=PartPresentation.ValidationMessage(errors,ValidationErrorCode.PartWidthInvalid);MaterialError=PartPresentation.ValidationMessage(errors,ValidationErrorCode.PartMaterialRequired);}
     private void ClearErrors()=>NameError=QuantityError=LengthError=WidthError=MaterialError=ErrorMessage=null;
     private async Task PartNotFoundAsync(){IsNotFound=true;ErrorMessage="Deo više ne postoji.";await navigation.ShowMessageAsync("Deo","Deo više ne postoji.");if(elementId!=Guid.Empty)await navigation.GoToElementDetailsAsync(elementId,true);else await navigation.GoToProjectsAsync();}

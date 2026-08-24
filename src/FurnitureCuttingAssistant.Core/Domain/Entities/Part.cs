@@ -8,6 +8,8 @@ public class Part
     public Guid FurnitureElementId { get; set; }
     public string Name { get; set; } = string.Empty;
     public int Quantity { get; set; } = 1;
+    // Current persisted Part dimensions are legacy/current workshop dimensions. Their semantic
+    // classification as finished or cut dimensions has not yet been migrated.
     public decimal Length { get; set; }
     public decimal Width { get; set; }
     public Guid MaterialId { get; set; }

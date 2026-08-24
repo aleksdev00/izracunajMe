@@ -1,6 +1,7 @@
 using FurnitureCuttingAssistant.Core.Application.Interfaces.Persistence;
 using FurnitureCuttingAssistant.Core.Application.Models;
 using FurnitureCuttingAssistant.Core.Domain.Enums;
+using FurnitureCuttingAssistant.Core.Domain.Geometry;
 
 namespace FurnitureCuttingAssistant.Core.Application.Services;
 
@@ -35,7 +36,7 @@ public sealed class ProjectProductionSummaryService(IFinalPartsListRepository re
                 .Select(edge => new
                 {
                     Band = edge.EdgeBand!,
-                    LengthMm = SideLength(part.Part.Length, part.Part.Width, edge.Assignment.Side) * part.Part.Quantity
+                    LengthMm = PartEdgeGeometry.SideLength(part.Part.Length, part.Part.Width, edge.Assignment.Side) * part.Part.Quantity
                 }))
             .GroupBy(x => x.Band.Id)
             .Select(group =>
@@ -54,10 +55,4 @@ public sealed class ProjectProductionSummaryService(IFinalPartsListRepository re
         return new ProjectProductionSummary(projectId, materials, edgeBands);
     }
 
-    private static decimal SideLength(decimal length, decimal width, EdgeSide side) => side switch
-    {
-        EdgeSide.Top or EdgeSide.Bottom => length,
-        EdgeSide.Left or EdgeSide.Right => width,
-        _ => throw new ArgumentOutOfRangeException(nameof(side), side, null)
-    };
 }

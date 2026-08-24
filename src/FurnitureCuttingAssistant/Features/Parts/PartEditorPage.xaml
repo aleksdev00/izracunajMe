@@ -11,21 +11,10 @@
   <Button Text="Izračunaj meru" Style="{StaticResource SecondaryButton}" Command="{Binding OpenCalculationHelperCommand}"/>
   <Border Style="{StaticResource CardBorder}" IsVisible="{Binding IsCalculationHelperVisible}">
    <VerticalStackLayout Spacing="12">
-    <Label Text="Izračunaj unutrašnju meru" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="Level2"/>
-    <Label Text="Primeni na" Style="{StaticResource SecondaryBody}"/>
-    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-     <Button Text="Dužina" Style="{StaticResource SecondaryButton}" Command="{Binding SelectCalculationTargetCommand}" CommandParameter="Length"/>
-     <Button Grid.Column="1" Text="Širina" Style="{StaticResource SecondaryButton}" Command="{Binding SelectCalculationTargetCommand}" CommandParameter="Width"/>
-    </Grid>
-    <Label Text="{Binding SelectedCalculationTargetText}" Style="{StaticResource Caption}"/>
-    <VerticalStackLayout Spacing="5"><Label Text="Spoljašnja mera" Style="{StaticResource SecondaryBody}"/><Border Style="{StaticResource InputBorderStyle}"><Entry Text="{Binding CalculationExternalText}" Keyboard="Numeric" Style="{StaticResource NumericEntry}" Placeholder="600"/></Border></VerticalStackLayout>
-    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-     <VerticalStackLayout Spacing="5"><Label Text="Prva debljina" Style="{StaticResource SecondaryBody}"/><Border Style="{StaticResource InputBorderStyle}"><Entry Text="{Binding CalculationFirstThicknessText}" Keyboard="Numeric" Style="{StaticResource NumericEntry}" Placeholder="18"/></Border></VerticalStackLayout>
-     <VerticalStackLayout Grid.Column="1" Spacing="5"><Label Text="Druga debljina" Style="{StaticResource SecondaryBody}"/><Border Style="{StaticResource InputBorderStyle}"><Entry Text="{Binding CalculationSecondThicknessText}" Keyboard="Numeric" Style="{StaticResource NumericEntry}" Placeholder="18"/></Border></VerticalStackLayout>
-    </Grid>
-    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"><Label Text="Rezultat:" Style="{StaticResource SecondaryBody}"/><Label Grid.Column="1" Text="{Binding CalculationResultText}" Style="{StaticResource SectionTitle}"/></Grid>
+    <Label Text="Pregled mere" Style="{StaticResource SectionTitle}" SemanticProperties.HeadingLevel="Level2"/>
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"><Label Text="Mera:" Style="{StaticResource SecondaryBody}"/><Label Grid.Column="1" Text="{Binding CalculationResultText}" Style="{StaticResource SectionTitle}"/></Grid>
     <Label Text="{Binding CalculationError}" Style="{StaticResource ErrorText}" IsVisible="{Binding CalculationError, Converter={StaticResource StringNotEmptyConverter}}"/>
-    <Grid ColumnDefinitions="*,*" ColumnSpacing="10"><Button Text="Otkaži" Command="{Binding CancelCalculationCommand}"/><Button Grid.Column="1" Text="Primeni" Style="{StaticResource PrimaryButton}" Command="{Binding ApplyCalculationCommand}"/></Grid>
+    <Button Text="Zatvori" Command="{Binding CancelCalculationCommand}"/>
    </VerticalStackLayout>
   </Border>
   <VerticalStackLayout Spacing="6"><Label Text="Materijal" Style="{StaticResource SecondaryBody}"/><shared:MaterialSelectorView Name="{Binding SelectedMaterialName}" Metadata="{Binding SelectedMaterialMetadata}" HasSelection="{Binding HasMaterial}" SelectCommand="{Binding SelectMaterialCommand}" ErrorText="{Binding MaterialError}" HasError="{Binding MaterialError, Converter={StaticResource StringNotEmptyConverter}}"/><VerticalStackLayout IsVisible="{Binding HasProjectMaterials, Converter={StaticResource InverseBoolConverter}}" Spacing="6"><Label Text="Nema materijala u projektu." Style="{StaticResource SecondaryBody}"/><Button Text="Otvori materijale projekta" Style="{StaticResource GhostButton}" Command="{Binding ManageMaterialsCommand}" HorizontalOptions="Start"/></VerticalStackLayout></VerticalStackLayout>
