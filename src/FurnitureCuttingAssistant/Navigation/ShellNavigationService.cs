@@ -37,7 +37,7 @@ public sealed class ShellNavigationService : IAppNavigationService
         Shell.Current.DisplayPromptAsync("Podaci za dokumente", "Unesi naziv firme ili ime i prezime za zaglavlje PDF-a.", "Sačuvaj i izvezi", "Otkaži", maxLength: 120, placeholder: "Naziv firme / ime i prezime");
 
     public Task<bool> ConfirmDeleteProjectAsync(string projectName) =>
-        Shell.Current.DisplayAlertAsync("Obriši projekat?", $"Projekat „{projectName}“, svi elementi i delovi biće trajno obrisani.", "Obriši projekat", "Odustani");
+        Shell.Current.DisplayAlertAsync("Trajno obrisati projekat?", $"Projekat „{projectName}“, svi elementi i delovi biće trajno obrisani. Ova radnja se ne može poništiti.", "Trajno obriši", "Odustani");
 
     public Task<bool> ConfirmArchiveProjectAsync() =>
         Shell.Current.DisplayAlertAsync("Arhivirati projekat?", "Projekat možeš kasnije vratiti u aktivne.", "Arhiviraj", "Odustani");
@@ -48,10 +48,10 @@ public sealed class ShellNavigationService : IAppNavigationService
     public Task<bool> ConfirmDeleteElementAsync(int partCount)
     {
         var message = partCount > 0 ? $"Biće obrisano {partCount} delova iz ovog elementa." : string.Empty;
-        return Shell.Current.DisplayAlertAsync("Obriši element?", message, "Obriši element", "Odustani");
+        return Shell.Current.DisplayAlertAsync("Trajno obrisati element?", $"{message} Ova radnja se ne može poništiti.", "Trajno obriši", "Odustani");
     }
     public Task<bool> ConfirmDeletePartAsync(string partName) =>
-        Shell.Current.DisplayAlertAsync("Obriši deo?", $"Deo „{partName}“ biće trajno obrisan.", "Obriši deo", "Odustani");
+        Shell.Current.DisplayAlertAsync("Trajno obrisati deo?", $"Deo „{partName}“ biće trajno obrisan. Ova radnja se ne može poništiti.", "Trajno obriši", "Odustani");
     public async Task<int?> SelectMaterialAsync(IReadOnlyList<string> materialNames)
     {
         var cancel="Odustani";

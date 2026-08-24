@@ -18,7 +18,7 @@ public partial class PartEditorViewModel(
     IMaterialService materials,
     IEdgeBandService edgeBands,
     IPartDimensionCalculationService dimensionCalculations,
-    IAppNavigationService navigation) : ObservableObject
+    IAppNavigationService navigation) : ObservableObject, IUnsavedChanges
 {
     private readonly PartEditorCalculationSession calculationSession = new(dimensionCalculations);
     private Guid partId;
@@ -28,6 +28,10 @@ public partial class PartEditorViewModel(
     private bool initialized;
     private List<Material> projectMaterials=[];
     private readonly Dictionary<EdgeSide,EdgeBand> edgeSelections=[];
+    private readonly DirtyStateTracker dirty = new();
+    private bool dirtyInitialized;
+    public bool HasUnsavedChanges=>dirtyInitialized&&dirty.IsDirty(Fingerprint());
+    public bool IsCriticalOperationInProgress=>IsBusy;
     private CancellationTokenSource? searchDelay;
     [ObservableProperty] private string pageTitle="Novi deo";
     [ObservableProperty] private string saveText="Sačuvaj deo";
@@ -97,7 +101,7 @@ public partial class PartEditorViewModel(
             else await PartNotFoundAsync();
         }
         catch{ErrorMessage="Deo nije moguće učitati.\nPokušaj ponovo.";}
-        finally{IsLoading=false;}
+        finally{IsLoading=false;dirty.Accept(Fingerprint());dirtyInitialized=true;}
     }
 
     public async Task RefreshAsync()
@@ -219,7 +223,8 @@ public partial class PartEditorViewModel(
             var result=IsEdit?await parts.UpdatePartWithEdgeBandsAsync(partId,edit,snapshot):await parts.CreatePartWithEdgeBandsAsync(edit,snapshot);
             if(result.IsSuccess)
             {
-                if(addNext&&!IsEdit){PrepareNextPart();return;}
+                if(addNext&&!IsEdit){PrepareNextPart();dirty.Accept(Fingerprint());return;}
+                dirty.Accept(Fingerprint());
                 await navigation.ReturnFromPartAsync();return;
             }
             ApplyValidation(result.Errors);
@@ -260,5 +265,7 @@ public partial class PartEditorViewModel(
     private void SetSelectedMaterial(Material material){selectedMaterialId=material.Id;SelectedMaterialName=material.Name;SelectedMaterialMetadata=PartPresentation.MaterialMetadata(material);HasMaterial=true;MaterialError=null;RefreshCalculationPreview();}
     private void ApplyValidation(IEnumerable<ValidationError> errors){NameError=PartPresentation.ValidationMessage(errors,ValidationErrorCode.PartNameRequired);QuantityError=PartPresentation.ValidationMessage(errors,ValidationErrorCode.PartQuantityInvalid);LengthError=PartPresentation.ValidationMessage(errors,ValidationErrorCode.PartLengthInvalid);WidthError=PartPresentation.ValidationMessage(errors,ValidationErrorCode.PartWidthInvalid);MaterialError=PartPresentation.ValidationMessage(errors,ValidationErrorCode.PartMaterialRequired);}
     private void ClearErrors()=>NameError=QuantityError=LengthError=WidthError=MaterialError=ErrorMessage=null;
+    private string Fingerprint()=>string.Join("\u001f",Name,QuantityText,LengthText,WidthText,selectedMaterialId,Note,
+        string.Join(";",edgeSelections.OrderBy(x=>x.Key).Select(x=>$"{x.Key}:{x.Value.Id:D}")));
     private async Task PartNotFoundAsync(){IsNotFound=true;ErrorMessage="Deo više ne postoji.";await navigation.ShowMessageAsync("Deo","Deo više ne postoji.");if(elementId!=Guid.Empty)await navigation.GoToElementDetailsAsync(elementId,true);else await navigation.GoToProjectsAsync();}
 }

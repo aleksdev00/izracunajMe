@@ -6,6 +6,7 @@ namespace FurnitureCuttingAssistant.Services.Updates;
 public sealed class UpdateService(IUpdateSource source, IAppVersionProvider currentApp, HttpClient httpClient, IAppUpdateInstaller installer, string cacheDirectory) : IUpdateService
 {
     private const long MaximumApkBytes = 250L * 1024 * 1024;
+    public const int MaximumReleaseNotesLength = 20_000;
 
     public async Task<UpdateCheckResult> CheckAsync(CancellationToken cancellationToken = default)
     {
@@ -16,6 +17,8 @@ public sealed class UpdateService(IUpdateSource source, IAppVersionProvider curr
             throw new InvalidDataException("Update manifest must contain an HTTPS APK URL.");
         if (!Version.TryParse(Normalize(currentApp.Version), out _))
             throw new InvalidDataException("Current application version is invalid.");
+        if (manifest.ReleaseNotes?.Length > MaximumReleaseNotesLength)
+            throw new InvalidDataException("Update release notes are too large.");
         var hash = NormalizeHash(manifest.Sha256);
         return new(currentApp.Version, manifest.Version, manifest.VersionCode, manifest.VersionCode > currentApp.VersionCode, manifest.ReleaseNotes, download, hash);
     }
@@ -25,6 +28,7 @@ public sealed class UpdateService(IUpdateSource source, IAppVersionProvider curr
         if (!update.IsUpdateAvailable || update.DownloadUri is null || update.DownloadUri.Scheme != Uri.UriSchemeHttps)
             throw new InvalidOperationException("No valid update is available for download.");
         var expectedHash = NormalizeHash(update.Sha256);
+        if (expectedHash is null) throw new InvalidDataException("Update manifest must contain a SHA-256 hash.");
         Directory.CreateDirectory(cacheDirectory);
         var finalPath = Path.Combine(cacheDirectory, $"izracunaj-me-{update.LatestVersionCode}.apk");
         var partialPath = finalPath + ".partial";

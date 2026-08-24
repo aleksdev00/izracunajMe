@@ -11,8 +11,12 @@ namespace FurnitureCuttingAssistant.Features.Elements;
 public partial class ElementEditorViewModel(
     IFurnitureElementService elements,
     IProjectService projects,
-    IAppNavigationService navigation) : ObservableObject
+    IAppNavigationService navigation) : ObservableObject, IUnsavedChanges
 {
+    private readonly DirtyStateTracker dirty = new();
+    private bool dirtyInitialized;
+    public bool HasUnsavedChanges => dirtyInitialized && dirty.IsDirty(Fingerprint());
+    public bool IsCriticalOperationInProgress => IsBusy;
     private Guid projectId;
     private Guid elementId;
     private bool initialized;
@@ -76,7 +80,7 @@ public partial class ElementEditorViewModel(
             }
         }
         catch { ErrorMessage = "Element nije moguće učitati.\nPokušaj ponovo."; }
-        finally { IsLoading = false; }
+        finally { IsLoading = false; dirty.Accept(Fingerprint()); dirtyInitialized = true; }
     }
 
     [RelayCommand]
@@ -102,6 +106,7 @@ public partial class ElementEditorViewModel(
             var result = IsEdit ? await elements.UpdateElementAsync(elementId, edit) : await elements.CreateElementAsync(edit);
             if (result.IsSuccess)
             {
+                dirty.Accept(Fingerprint());
                 if (IsEdit) await navigation.GoBackAsync();
                 else await navigation.GoToElementDetailsAsync(result.Value!.Id, true);
                 return;
@@ -134,6 +139,7 @@ public partial class ElementEditorViewModel(
     }
 
     private void ClearErrors() => NameError = WidthError = HeightError = DepthError = ErrorMessage = null;
+    private string Fingerprint() => $"{Name}\u001f{WidthText}\u001f{HeightText}\u001f{DepthText}\u001f{Note}";
     private async Task ShowElementNotFoundAsync()
     {
         IsNotFound = true;

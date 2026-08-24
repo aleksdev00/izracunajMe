@@ -37,6 +37,9 @@ public sealed class DatabaseService : IDatabaseService
         catch (Exception exception)
         {
             logger.LogError(exception, "Database initialization failed at {DatabasePath}; the database was preserved.", DatabasePath);
+            if (connection is not null) await connection.CloseAsync().ConfigureAwait(false);
+            connection = null;
+            initialized = false;
             throw;
         }
         finally { initializationLock.Release(); }
@@ -54,6 +57,13 @@ public sealed class DatabaseService : IDatabaseService
         var database = await GetConnectionAsync(cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         await database.RunInTransactionAsync(operation).ConfigureAwait(false);
+    }
+
+    public async Task<string> QuickCheckAsync(CancellationToken cancellationToken = default)
+    {
+        var database = await GetConnectionAsync(cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
+        return await database.ExecuteScalarAsync<string>("PRAGMA quick_check").ConfigureAwait(false);
     }
 
     public async Task CreateConsistentSnapshotAsync(string destinationPath, CancellationToken cancellationToken = default)
@@ -119,6 +129,8 @@ public sealed class DatabaseService : IDatabaseService
         try { await database.ExecuteScalarAsync<string>("PRAGMA journal_mode = WAL").ConfigureAwait(false); }
         catch (SQLiteException exception) { logger.LogWarning(exception, "WAL mode could not be enabled; SQLite will use its available journal mode."); }
         await migrationRunner.RunAsync(database, cancellationToken).ConfigureAwait(false);
+        var foreignKeysEnabled = await database.ExecuteScalarAsync<int>("PRAGMA foreign_keys").ConfigureAwait(false);
+        if (foreignKeysEnabled != 1) throw new InvalidOperationException("SQLite foreign-key enforcement could not be enabled.");
     }
 
     private static void DeleteSidecars(string path)

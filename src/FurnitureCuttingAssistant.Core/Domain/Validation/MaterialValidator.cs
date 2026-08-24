@@ -11,9 +11,9 @@ public static class MaterialValidator
 
         var errors = new List<ValidationError>();
 
-        if (string.IsNullOrWhiteSpace(material.Name))
+        if (string.IsNullOrWhiteSpace(material.Name) || material.Name.Trim().Length > ProductionInputLimits.NameLength)
             errors.Add(new(ValidationErrorCode.MaterialNameRequired, nameof(Material.Name)));
-        if (material.Thickness <= 0)
+        if (material.Thickness is <= 0 or > ProductionInputLimits.ThicknessMillimetres)
             errors.Add(new(ValidationErrorCode.MaterialThicknessInvalid, nameof(Material.Thickness)));
 
         return ValidationResult.FromErrors(errors);

@@ -11,6 +11,10 @@ public sealed class BackupService(IDatabaseService database, string workingDirec
     public const int CurrentFormatVersion = 1;
     public const string MetadataEntryName = "metadata.json";
     public const string DatabaseEntryName = "database/furniture_cutting.db3";
+    public const int MaximumEntryCount = 8;
+    public const long MaximumMetadataBytes = 64 * 1024;
+    public const long MaximumDatabaseBytes = 512L * 1024 * 1024;
+    public const long MaximumTotalUncompressedBytes = MaximumDatabaseBytes + MaximumMetadataBytes;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     public async Task<string> CreateBackupAsync(string appVersion, DateTimeOffset? createdAt = null, CancellationToken cancellationToken = default)
@@ -21,20 +25,25 @@ public sealed class BackupService(IDatabaseService database, string workingDirec
         var unique = Guid.NewGuid().ToString("N");
         var snapshotPath = Path.Combine(workingDirectory, $"backup-snapshot-{unique}.db3");
         var archivePath = Path.Combine(workingDirectory, $"IzracunajMe_Backup_{timestamp:yyyy-MM-dd_HH-mm}_{unique[..6]}.zip");
+        var partialPath = archivePath + ".partial";
         try
         {
             await database.CreateConsistentSnapshotAsync(snapshotPath, cancellationToken).ConfigureAwait(false);
             var migrationVersion = await ReadAndValidateDatabaseAsync(snapshotPath, cancellationToken).ConfigureAwait(false);
             var metadata = new BackupMetadata(CurrentFormatVersion, appVersion, timestamp.ToUniversalTime(), migrationVersion);
-            await using var output = new FileStream(archivePath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true);
-            using var archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: false);
+            await using var output = new FileStream(partialPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true);
+            using var archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
             archive.CreateEntryFromFile(snapshotPath, DatabaseEntryName, CompressionLevel.Optimal);
             var metadataEntry = archive.CreateEntry(MetadataEntryName, CompressionLevel.Optimal);
             await using var metadataStream = metadataEntry.Open();
             await JsonSerializer.SerializeAsync(metadataStream, metadata, JsonOptions, cancellationToken).ConfigureAwait(false);
+            archive.Dispose();
+            await output.FlushAsync(cancellationToken).ConfigureAwait(false);
+            output.Close();
+            File.Move(partialPath, archivePath, false);
             return archivePath;
         }
-        catch { if (File.Exists(archivePath)) File.Delete(archivePath); throw; }
+        catch { DeleteIfExists(partialPath); DeleteIfExists(archivePath); throw; }
         finally { if (File.Exists(snapshotPath)) File.Delete(snapshotPath); }
     }
 
@@ -47,9 +56,18 @@ public sealed class BackupService(IDatabaseService database, string workingDirec
         try
         {
             using var archive = ZipFile.OpenRead(backupPath);
-            var metadataEntry = archive.GetEntry(MetadataEntryName) ?? throw new InvalidBackupException("Backup metadata is missing.");
-            var databaseEntry = archive.GetEntry(DatabaseEntryName) ?? throw new InvalidBackupException("Backup database is missing.");
+            if (archive.Entries.Count is 0 or > MaximumEntryCount) throw new InvalidBackupException("Backup structure is invalid.");
+            foreach (var entry in archive.Entries) ValidateEntryPath(entry.FullName);
+            var metadataEntries = archive.Entries.Where(x => x.FullName == MetadataEntryName).ToArray();
+            var databaseEntries = archive.Entries.Where(x => x.FullName == DatabaseEntryName).ToArray();
+            if (metadataEntries.Length != 1 || databaseEntries.Length != 1) throw new InvalidBackupException("Backup critical entries are missing or duplicated.");
+            if (archive.Entries.Any(x => x.FullName != MetadataEntryName && x.FullName != DatabaseEntryName)) throw new InvalidBackupException("Backup contains unexpected entries.");
+            var metadataEntry = metadataEntries[0];
+            var databaseEntry = databaseEntries[0];
+            if (metadataEntry.Length is <= 0 or > MaximumMetadataBytes) throw new InvalidBackupException("Backup metadata size is invalid.");
             if (databaseEntry.Length <= 0) throw new InvalidBackupException("Backup database is empty.");
+            if (databaseEntry.Length > MaximumDatabaseBytes || archive.Entries.Sum(x => x.Length) > MaximumTotalUncompressedBytes)
+                throw new InvalidBackupException("Backup is too large.");
             BackupMetadata? metadata;
             await using (var stream = metadataEntry.Open())
                 metadata = await JsonSerializer.DeserializeAsync<BackupMetadata>(stream, JsonOptions, cancellationToken).ConfigureAwait(false);
@@ -59,7 +77,7 @@ public sealed class BackupService(IDatabaseService database, string workingDirec
                 throw new InvalidBackupException("Backup database is newer than this application.");
             await using (var source = databaseEntry.Open())
             await using (var destination = new FileStream(extractedPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
-                await source.CopyToAsync(destination, cancellationToken).ConfigureAwait(false);
+                await CopyBoundedAsync(source, destination, MaximumDatabaseBytes, cancellationToken).ConfigureAwait(false);
             var actualMigrationVersion = await ReadAndValidateDatabaseAsync(extractedPath, cancellationToken).ConfigureAwait(false);
             if (actualMigrationVersion != metadata.DatabaseMigrationVersion)
                 throw new InvalidBackupException("Backup metadata does not match its database.");
@@ -95,9 +113,38 @@ public sealed class BackupService(IDatabaseService database, string workingDirec
                     throw new InvalidBackupException($"Required database table is missing: {table}.");
             var version = await connection.ExecuteScalarAsync<int>("SELECT COALESCE(MAX(version), 0) FROM schema_migrations").ConfigureAwait(false);
             if (version <= 0 || version > DatabaseConstants.CurrentMigrationVersion) throw new InvalidBackupException("Database migration version is unsupported.");
-            await connection.ExecuteScalarAsync<int>("PRAGMA foreign_key_check").ConfigureAwait(false);
+            var foreignKeyViolations = await connection.QueryAsync<ForeignKeyViolation>("PRAGMA foreign_key_check").ConfigureAwait(false);
+            if (foreignKeyViolations.Count != 0) throw new InvalidBackupException("Database contains invalid relationships.");
             return version;
         }
         finally { await connection.CloseAsync().ConfigureAwait(false); }
+    }
+
+
+    private static void ValidateEntryPath(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Contains('\\') || name.StartsWith('/') || Path.IsPathRooted(name) ||
+            name.Split('/').Any(segment => segment is ".." or "." or ""))
+            throw new InvalidBackupException("Backup contains an unsafe path.");
+    }
+
+    private static async Task CopyBoundedAsync(Stream source, Stream destination, long maximumBytes, CancellationToken cancellationToken)
+    {
+        var buffer = new byte[81920]; long total = 0;
+        int read;
+        while ((read = await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+        {
+            total = checked(total + read);
+            if (total > maximumBytes) throw new InvalidBackupException("Backup database is too large.");
+            await destination.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static void DeleteIfExists(string path) { try { if (File.Exists(path)) File.Delete(path); } catch (IOException) { } }
+
+    private sealed class ForeignKeyViolation
+    {
+        [Column("table")] public string Table { get; set; } = string.Empty;
+        [Column("rowid")] public long RowId { get; set; }
     }
 }

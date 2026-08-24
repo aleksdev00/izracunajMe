@@ -11,9 +11,9 @@ public static class EdgeBandValidator
 
         var errors = new List<ValidationError>();
 
-        if (string.IsNullOrWhiteSpace(edgeBand.Name))
+        if (string.IsNullOrWhiteSpace(edgeBand.Name) || edgeBand.Name.Trim().Length > ProductionInputLimits.NameLength)
             errors.Add(new(ValidationErrorCode.EdgeBandNameRequired, nameof(EdgeBand.Name)));
-        if (edgeBand.Thickness <= 0)
+        if (edgeBand.Thickness is <= 0 or > ProductionInputLimits.ThicknessMillimetres)
             errors.Add(new(ValidationErrorCode.EdgeBandThicknessInvalid, nameof(EdgeBand.Thickness)));
 
         return ValidationResult.FromErrors(errors);

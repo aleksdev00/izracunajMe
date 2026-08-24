@@ -20,6 +20,9 @@ public sealed class MigrationRunner
         await connection.ExecuteAsync("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)").ConfigureAwait(false);
         var applied = (await connection.QueryAsync<AppliedMigration>("SELECT version FROM schema_migrations").ConfigureAwait(false))
             .Select(x => x.Version).ToHashSet();
+        var newestSupported = migrations.Count == 0 ? 0 : migrations.Max(x => x.Version);
+        if (applied.Any(version => version > newestSupported))
+            throw new UnsupportedDatabaseVersionException(applied.Max(), newestSupported);
 
         foreach (var migration in migrations.Where(x => !applied.Contains(x.Version)))
         {
@@ -38,4 +41,11 @@ public sealed class MigrationRunner
         [Column("version")]
         public int Version { get; set; }
     }
+}
+
+public sealed class UnsupportedDatabaseVersionException(int actualVersion, int supportedVersion)
+    : InvalidOperationException($"Database version {actualVersion} is newer than supported version {supportedVersion}.")
+{
+    public int ActualVersion { get; } = actualVersion;
+    public int SupportedVersion { get; } = supportedVersion;
 }

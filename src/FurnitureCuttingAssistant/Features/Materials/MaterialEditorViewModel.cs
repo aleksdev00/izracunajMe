@@ -5,11 +5,16 @@ using FurnitureCuttingAssistant.Core.Application.Validation;
 using FurnitureCuttingAssistant.Core.Domain.Entities;
 using FurnitureCuttingAssistant.Core.Domain.Enums;
 using FurnitureCuttingAssistant.Navigation;
+using FurnitureCuttingAssistant.Features.Shared.Presentation;
 
 namespace FurnitureCuttingAssistant.Features.Materials;
 
-public partial class MaterialEditorViewModel : ObservableObject
+public partial class MaterialEditorViewModel : ObservableObject, IUnsavedChanges
 {
+    private readonly DirtyStateTracker dirty = InitializedDirty();
+    private static DirtyStateTracker InitializedDirty() { var value = new DirtyStateTracker(); value.Accept("\u001f\u001f\u001f"); return value; }
+    public bool HasUnsavedChanges => dirty.IsDirty($"{Name}\u001f{Code}\u001f{SelectedType?.Value}\u001f{ThicknessText}");
+    public bool IsCriticalOperationInProgress => IsBusy;
     private readonly IMaterialService materials;
     private readonly IAppNavigationService navigation;
     public IReadOnlyList<MaterialTypeOption> Types { get; } = Enum.GetValues<MaterialType>().Select(x => new MaterialTypeOption(MaterialPresentation.TypeName(x), x)).ToArray();
@@ -42,7 +47,7 @@ public partial class MaterialEditorViewModel : ObservableObject
         try
         {
             var result = await materials.CreateMaterialAsync(new Material { Name = trimmedName, Code = string.IsNullOrEmpty(trimmedCode) ? null : trimmedCode, Type = SelectedType!.Value, Thickness = thickness, IsCustom = true });
-            if (result.IsSuccess) { await navigation.GoBackAsync(); return; }
+            if (result.IsSuccess) { dirty.Accept($"{Name}\u001f{Code}\u001f{SelectedType?.Value}\u001f{ThicknessText}"); await navigation.GoBackAsync(); return; }
             NameError = MaterialPresentation.ValidationMessage(result.Errors, ValidationErrorCode.MaterialNameRequired);
             ThicknessError = MaterialPresentation.ValidationMessage(result.Errors, ValidationErrorCode.MaterialThicknessInvalid);
             if (NameError is null && ThicknessError is null) ErrorMessage = "Materijal nije sačuvan.\nPokušaj ponovo.";

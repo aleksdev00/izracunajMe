@@ -1,5 +1,6 @@
 using FurnitureCuttingAssistant.Core.Application.Models;
 using FurnitureCuttingAssistant.Core.Application.Services;
+using FurnitureCuttingAssistant.Core.Domain.Validation;
 
 namespace FurnitureCuttingAssistant.Services;
 
@@ -33,7 +34,10 @@ public sealed class DocumentProfileService(IPreferenceStore preferences) : IDocu
     public void Save(DocumentProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
-        preferences.Set(DisplayNameKey, profile.DocumentDisplayName.Trim());
+        var displayName = profile.DocumentDisplayName.Trim();
+        if (displayName.Length > ProductionInputLimits.DocumentDisplayNameLength)
+            throw new ArgumentException("Document display name is too long.", nameof(profile));
+        preferences.Set(DisplayNameKey, displayName);
         preferences.Set(MeasurementUnitKey, profile.PdfMeasurementUnit.ToString());
     }
 }

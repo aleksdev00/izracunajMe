@@ -4,6 +4,8 @@ using FurnitureCuttingAssistant.Services.Backup;
 using FurnitureCuttingAssistant.Services.Updates;
 using FurnitureCuttingAssistant.Core.Application.Models;
 using FurnitureCuttingAssistant.Core.Application.Services;
+using FurnitureCuttingAssistant.Features.Shared.Presentation;
+using FurnitureCuttingAssistant.Core.Domain.Validation;
 
 namespace FurnitureCuttingAssistant.Features.Settings;
 
@@ -12,8 +14,12 @@ public partial class SettingsViewModel(
     IUpdateService updates,
     Services.IAppVersionProvider appVersion,
     Services.ISettingsPlatformService platform,
-    IDocumentProfileService documentProfile) : ObservableObject
+    IDocumentProfileService documentProfile) : ObservableObject, IUnsavedChanges
 {
+    private readonly DirtyStateTracker dirty = CreateDirty(documentProfile.Get());
+    private static DirtyStateTracker CreateDirty(DocumentProfile profile) { var x = new DirtyStateTracker(); x.Accept($"{profile.DocumentDisplayName}\u001f{(profile.PdfMeasurementUnit == PdfMeasurementUnit.Centimetres ? 0 : 1)}"); return x; }
+    public bool HasUnsavedChanges => dirty.IsDirty($"{DocumentDisplayName}\u001f{PdfMeasurementUnitIndex}");
+    public bool IsCriticalOperationInProgress => IsBusy;
     [ObservableProperty] private string documentDisplayName = documentProfile.Get().DocumentDisplayName;
     [ObservableProperty] private int pdfMeasurementUnitIndex = documentProfile.Get().PdfMeasurementUnit == PdfMeasurementUnit.Centimetres ? 0 : 1;
     public string VersionDisplay => $"Verzija {appVersion.Version}";
@@ -24,7 +30,11 @@ public partial class SettingsViewModel(
     [RelayCommand]
     public async Task SaveDocumentProfileAsync()
     {
+        DocumentDisplayName = DocumentDisplayName.Trim();
+        if (DocumentDisplayName.Length > ProductionInputLimits.DocumentDisplayNameLength)
+        { await platform.ShowMessageAsync("Podaci za dokumente", "Naziv je predugačak."); return; }
         documentProfile.Save(new DocumentProfile(DocumentDisplayName, PdfMeasurementUnitIndex == 1 ? PdfMeasurementUnit.Millimetres : PdfMeasurementUnit.Centimetres));
+        dirty.Accept($"{DocumentDisplayName}\u001f{PdfMeasurementUnitIndex}");
         await platform.ShowMessageAsync("Podaci za dokumente", "Podešavanja su sačuvana.");
     }
 

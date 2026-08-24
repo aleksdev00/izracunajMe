@@ -26,6 +26,7 @@
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Projects\ProjectPresentation.cs" Link="Presentation\ProjectPresentation.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Materials\MaterialPresentation.cs" Link="Presentation\MaterialPresentation.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Shared\Presentation\NumericPresentation.cs" Link="Presentation\NumericPresentation.cs" />
+    <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Shared\Presentation\UnsavedChanges.cs" Link="Presentation\UnsavedChanges.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Elements\ElementPresentation.cs" Link="Presentation\ElementPresentation.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Parts\PartPresentation.cs" Link="Presentation\PartPresentation.cs" />
     <Compile Include="..\..\src\FurnitureCuttingAssistant\Features\Parts\PartDimensionCalculationSession.cs" Link="Presentation\PartDimensionCalculationSession.cs" />
