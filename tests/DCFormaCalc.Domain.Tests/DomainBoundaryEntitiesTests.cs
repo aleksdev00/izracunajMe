@@ -1,0 +1,41 @@
+using DCFormaCalc.Domain.Common;
+using DCFormaCalc.Domain.Entities;
+
+namespace DCFormaCalc.Domain.Tests;
+
+public sealed class DomainBoundaryEntitiesTests
+{
+    [Fact]
+    public void HierarchyEntities_WithValidIdentifiers_PreserveOwnershipAndParentLinks()
+    {
+        var ownerId = Guid.NewGuid();
+        var project = new Project(ownerId, "Apartment 4B");
+        var kitchen = new Kitchen(ownerId, project.Id, "Main Kitchen");
+        var cabinet = new Cabinet(ownerId, kitchen.Id, "Base Sink 800");
+        var component = new CabinetComponent(ownerId, cabinet.Id, "Left Side Panel");
+        var material = new Material(ownerId, "Egger White", "W1000");
+        var boardSpec = new BoardSpecification(ownerId, material.Id, "18mm Standard");
+        var rule = new ConstructionRule(ownerId, "Inset Back Panel");
+
+        Assert.Equal(ownerId, kitchen.OwnerUserId);
+        Assert.Equal(project.Id, kitchen.ProjectId);
+        Assert.Equal(kitchen.Id, cabinet.KitchenId);
+        Assert.Equal(cabinet.Id, component.CabinetId);
+        Assert.Equal(material.Id, boardSpec.MaterialId);
+        Assert.Equal("W1000", material.Code);
+        Assert.Equal("Inset Back Panel", rule.Name);
+    }
+
+    [Fact]
+    public void DomainEntities_WithEmptyIds_ThrowDomainException()
+    {
+        var ownerId = Guid.NewGuid();
+
+        Assert.Throws<DomainException>(() => new User(Guid.Empty, "a@b.com", "Alex"));
+        Assert.Throws<DomainException>(() => new Kitchen(ownerId, Guid.Empty, "Main"));
+        Assert.Throws<DomainException>(() => new Cabinet(ownerId, Guid.Empty, "Base"));
+        Assert.Throws<DomainException>(() => new CabinetComponent(ownerId, Guid.Empty, "Side"));
+        Assert.Throws<DomainException>(() => new BoardSpecification(ownerId, Guid.Empty, "18mm"));
+        Assert.Throws<DomainException>(() => new ConstructionRule(Guid.Empty, "Default Rule"));
+    }
+}

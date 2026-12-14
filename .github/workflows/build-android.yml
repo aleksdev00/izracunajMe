@@ -1,0 +1,127 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main, develop]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: 'Build configuration'
+        required: true
+        default: 'Release'
+        type: choice
+        options:
+          - Debug
+          - Release
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  MAUI_WORKLOAD_VERSION: '10.0.20/10.0.100'
+  ANDROID_API_LEVEL: '34'
+  NDK_VERSION: '27.0.12077973'
+
+jobs:
+  build-android:
+    name: Build Android APK
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Install MAUI workload
+        run: |
+          dotnet workload install maui-android --version ${{ env.MAUI_WORKLOAD_VERSION }}
+          dotnet workload install android --version ${{ env.MAUI_WORKLOAD_VERSION }}
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: ${{ env.ANDROID_API_LEVEL }}
+          ndk-version: ${{ env.NDK_VERSION }}
+          cmdline-tools-version: 'latest'
+
+      - name: Accept Android licenses
+        run: |
+          yes | $env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+
+      - name: Restore dependencies
+        run: dotnet restore DCFormaCalc.sln
+
+      - name: Build Android APK (${{ github.event.inputs.configuration || 'Release' }})
+        run: |
+          dotnet build src/DCFormaCalc.Mobile/DCFormaCalc.Mobile.csproj `
+            -f net10.0-android `
+            -c ${{ github.event.inputs.configuration || 'Release' }} `
+            -p:AndroidPackageFormat=apk `
+            --no-restore
+
+      - name: Find APK artifact
+        id: find-apk
+        run: |
+          $apk = Get-ChildItem -Path "src\DCFormaCalc.Mobile\bin" -Filter "*.apk" -Recurse | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $apk) {
+            Write-Error "APK not found!"
+            exit 1
+          }
+          echo "apk_path=$apk" >> $env:GITHUB_OUTPUT
+          echo "Found APK: $apk"
+
+      - name: Upload APK as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dcformacalc-android-${{ github.event.inputs.configuration || 'Release' }}
+          path: ${{ steps.find-apk.outputs.apk_path }}
+          retention-days: 30
+
+      - name: Create Release (on tag push)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.find-apk.outputs.apk_path }}
+          name: DCFormaCalc ${{ github.ref_name }}
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Optional: Run tests alongside build
+  test:
+    name: Run Tests
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Restore dependencies
+        run: dotnet restore DCFormaCalc.sln
+
+      - name: Run Domain Tests
+        run: dotnet test tests/DCFormaCalc.Domain.Tests/DCFormaCalc.Domain.Tests.csproj --no-restore --verbosity normal
+
+      - name: Run Application Tests
+        run: dotnet test tests/DCFormaCalc.Application.Tests/DCFormaCalc.Application.Tests.csproj --no-restore --verbosity normal

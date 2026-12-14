@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <Authors>DCFormaCalc Team</Authors>
+    <Product>DCFormaCalc</Product>
+    <Version>0.1.0-pilot</Version>
+  </PropertyGroup>
+</Project>
