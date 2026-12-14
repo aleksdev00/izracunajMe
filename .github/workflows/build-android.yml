@@ -43,7 +43,8 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-          cache: true
+          # cache requires packages.lock.json; we'll generate it during restore
+          cache: false
 
       - name: Install MAUI workload
         run: |
@@ -61,8 +62,8 @@ jobs:
         run: |
           yes | $env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
 
-      - name: Restore dependencies
-        run: dotnet restore DCFormaCalc.sln
+      - name: Restore dependencies with lock file
+        run: dotnet restore DCFormaCalc.sln --use-lock-file
 
       - name: Build Android APK (${{ github.event.inputs.configuration || 'Release' }})
         run: |
@@ -115,10 +116,10 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-          cache: true
+          cache: false
 
-      - name: Restore dependencies
-        run: dotnet restore DCFormaCalc.sln
+      - name: Restore dependencies with lock file
+        run: dotnet restore DCFormaCalc.sln --use-lock-file
 
       - name: Run Domain Tests
         run: dotnet test tests/DCFormaCalc.Domain.Tests/DCFormaCalc.Domain.Tests.csproj --no-restore --verbosity normal
