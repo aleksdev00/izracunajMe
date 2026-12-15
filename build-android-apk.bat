@@ -44,7 +44,7 @@ echo.
 
 REM Find the APK location
 set APK_PATH=
-for /r "src\DCFormaCalc.Mobile\bin\Release\net10.0-android" %%f in (*.apk) do (
+for /r "src\DCFormaCalc.Mobile\bin\Release\net10.0-android" %%f in (*-Signed.apk) do (
     set APK_PATH=%%f
 )
 
@@ -84,3 +84,4 @@ echo   b) Update appsettings.Development.json BaseUrl to your PC's LAN IP
 echo      and rebuild (see ANDROID_DOWNLOAD_GUIDE.md)
 echo.
 pause
+
