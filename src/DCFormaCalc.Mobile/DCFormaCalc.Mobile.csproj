@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFrameworks>net10.0-android</TargetFrameworks>
@@ -8,12 +8,21 @@
     <SingleProject>true</SingleProject>
 
     <!-- Display name & app metadata -->
-    <ApplicationTitle>DCFormaCalc</ApplicationTitle>
-    <ApplicationId>com.dcformacalc.mobile</ApplicationId>
+    <ApplicationTitle>Izračunaj Me</ApplicationTitle>
+    <ApplicationId>com.izracunajme.mobile</ApplicationId>
     <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
     <ApplicationVersion>1</ApplicationVersion>
 
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <!-- Release signing configuration -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <AndroidKeyStore>True</AndroidKeyStore>
+    <AndroidSigningKeyStore>izracunajme.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>izracunajme</AndroidSigningKeyAlias>
+    <AndroidSigningKeyPass>izracunajme123</AndroidSigningKeyPass>
+    <AndroidSigningStorePass>izracunajme123</AndroidSigningStorePass>
   </PropertyGroup>
 
   <ItemGroup>
@@ -36,3 +45,4 @@
   </ItemGroup>
 
 </Project>
+

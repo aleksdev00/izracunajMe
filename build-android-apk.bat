@@ -28,7 +28,8 @@ cd /d "%~dp0"
 echo [INFO] Building DCFormaCalc.Mobile for Android (Release)... 
 echo.
 
-dotnet build src/DCFormaCalc.Mobile/DCFormaCalc.Mobile.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
+REM Build with release signing using keystore
+dotnet build src/DCFormaCalc.Mobile/DCFormaCalc.Mobile.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk 
 
 if %errorlevel% neq 0 (
     echo.
@@ -57,7 +58,7 @@ echo [INFO] Found APK: !APK_PATH!
 echo.
 
 REM Copy to project root with friendly name
-set OUTPUT_NAME=DCFormaCalc-v0.1.0.apk
+set OUTPUT_NAME=IzracunajMe-v0.1.0.apk
 copy "!APK_PATH!" "!OUTPUT_NAME!" >nul
 
 if %errorlevel% neq 0 (
