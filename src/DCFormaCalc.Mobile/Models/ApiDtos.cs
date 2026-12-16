@@ -188,4 +188,8 @@ public sealed record MaterialSummaryDto(
     double AreaM2,
     int SheetsEstimated);
 
+// Preferences DTOs - using Application layer versions
+// public sealed record UpdatePreferencesRequest(Dictionary<string, object?> Values);
+// public sealed record UserPreferencesDto(...);
+
 public sealed record ApiResult<T>(bool Succeeded, T? Data, string? Error = null);

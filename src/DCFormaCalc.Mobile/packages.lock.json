@@ -1283,6 +1283,16 @@
         "dependencies": {
           "Xamarin.Kotlin.StdLib": "2.2.0.1"
         }
+      },
+      "dcformacalc.application": {
+        "type": "Project",
+        "dependencies": {
+          "DCFormaCalc.Domain": "[0.1.0-pilot, )",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.0, )"
+        }
+      },
+      "dcformacalc.domain": {
+        "type": "Project"
       }
     },
     "net10.0-android36.0/android-arm64": {},

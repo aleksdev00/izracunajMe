@@ -1,6 +1,7 @@
 ﻿using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using DCFormaCalc.Application.Preferences;
 using DCFormaCalc.Mobile.Models;
 using DCFormaCalc.Mobile.Services.Auth;
 
@@ -42,6 +43,9 @@ public interface IApiClient
     // Cut List endpoints
     Task<ApiResult<CutListDto>> GenerateCutListAsync(Guid kitchenId, GenerateCutListRequest request, CancellationToken cancellationToken = default);
     Task<ApiResult<ExportResultDto>> ExportCutListAsync(Guid kitchenId, ExportCutListRequest request, CancellationToken cancellationToken = default);
+
+    // Preferences endpoints
+    Task<ApiResult<DCFormaCalc.Application.Preferences.UserPreferencesDto>> UpdatePreferencesAsync(DCFormaCalc.Application.Preferences.UpdatePreferencesRequest request, CancellationToken cancellationToken = default);
 }
 
 public sealed class ApiClient(
@@ -407,6 +411,27 @@ public sealed class ApiClient(
         catch (Exception ex)
         {
             return new ApiResult<ExportResultDto>(false, null, ex.Message);
+        }
+    }
+
+    public async Task<ApiResult<DCFormaCalc.Application.Preferences.UserPreferencesDto>> UpdatePreferencesAsync(DCFormaCalc.Application.Preferences.UpdatePreferencesRequest request, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var httpRequest = await CreateAuthorizedRequestAsync(HttpMethod.Put, "/api/v1/preferences");
+            httpRequest.Content = JsonContent.Create(request);
+            using HttpResponseMessage response = await httpClient.SendAsync(httpRequest, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return new ApiResult<DCFormaCalc.Application.Preferences.UserPreferencesDto>(false, null, await ExtractErrorAsync(response));
+            }
+
+            DCFormaCalc.Application.Preferences.UserPreferencesDto? prefs = await response.Content.ReadFromJsonAsync<DCFormaCalc.Application.Preferences.UserPreferencesDto>(JsonOptions, cancellationToken);
+            return new ApiResult<DCFormaCalc.Application.Preferences.UserPreferencesDto>(true, prefs);
+        }
+        catch (Exception ex)
+        {
+            return new ApiResult<DCFormaCalc.Application.Preferences.UserPreferencesDto>(false, null, ex.Message);
         }
     }
 
