@@ -23,9 +23,6 @@ permissions:
 
 env:
   DOTNET_VERSION: '10.0.x'
-  MAUI_WORKLOAD_VERSION: '10.0.20/10.0.100'
-  ANDROID_API_LEVEL: '34'
-  NDK_VERSION: '27.0.12077973'
 
 jobs:
   build-android:
@@ -43,19 +40,16 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-          # cache requires packages.lock.json; we'll generate it during restore
           cache: false
 
       - name: Install MAUI workload
-        run: |
-          dotnet workload install maui-android --version ${{ env.MAUI_WORKLOAD_VERSION }}
-          dotnet workload install android --version ${{ env.MAUI_WORKLOAD_VERSION }}
+        run: dotnet workload install maui-android android
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: ${{ env.ANDROID_API_LEVEL }}
-          ndk-version: ${{ env.NDK_VERSION }}
+          api-level: 34
+          ndk-version: r27c
           cmdline-tools-version: 'latest'
 
       - name: Accept Android licenses
