@@ -65,11 +65,21 @@ jobs:
       - name: Restore dependencies with lock file
         run: dotnet restore DCFormaCalc.sln --use-lock-file
 
-      - name: Build Android APK (${{ github.event.inputs.configuration || 'Release' }})
+      - name: Determine build configuration
+        id: config
+        run: |
+          # Build Debug for PRs/pushes, Release only for tags or manual dispatch
+          if ("${{ github.event_name }}" -eq "workflow_dispatch" -or "${{ github.ref }}" -like "refs/tags/v*") {
+            echo "config=Release" >> $env:GITHUB_OUTPUT
+          } else {
+            echo "config=Debug" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Build Android APK
         run: |
           dotnet build src/DCFormaCalc.Mobile/DCFormaCalc.Mobile.csproj `
             -f net10.0-android `
-            -c ${{ github.event.inputs.configuration || 'Release' }} `
+            -c ${{ steps.config.outputs.config }} `
             -p:AndroidPackageFormat=apk `
             --no-restore
 
@@ -87,7 +97,7 @@ jobs:
       - name: Upload APK as artifact
         uses: actions/upload-artifact@v4
         with:
-          name: dcformacalc-android-${{ github.event.inputs.configuration || 'Release' }}
+          name: dcformacalc-android-${{ steps.config.outputs.config }}
           path: ${{ steps.find-apk.outputs.apk_path }}
           retention-days: 30
 
