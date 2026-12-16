@@ -9,7 +9,7 @@ namespace DCFormaCalc.API.Controllers;
 /// Blueprint generation endpoints for 2D SVG and 3D Three.js scenes.
 /// </summary>
 [ApiController]
-[Route("api/kitchens/{kitchenId:guid}/blueprint")]
+[Route("api/v1/kitchens/{kitchenId:guid}/blueprint")]
 [Authorize]
 public sealed class BlueprintsController(IBlueprintService blueprintService) : ControllerBase
 {

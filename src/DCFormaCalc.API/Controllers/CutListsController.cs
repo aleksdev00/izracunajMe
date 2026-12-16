@@ -9,7 +9,7 @@ namespace DCFormaCalc.API.Controllers;
 /// Cut list generation and export endpoints.
 /// </summary>
 [ApiController]
-[Route("api/kitchens/{kitchenId:guid}/cutlist")]
+[Route("api/v1/kitchens/{kitchenId:guid}/cutlist")]
 [Authorize]
 public sealed class CutListsController(ICutListService cutListService) : ControllerBase
 {

@@ -1,201 +1,168 @@
-using DCFormaCalc.Application.Common.Models;
 using DCFormaCalc.Application.Kitchens;
+using DCFormaCalc.Application.Common.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DCFormaCalc.API.Controllers;
 
+/// <summary>
+/// Kitchen management endpoints.
+/// </summary>
 [ApiController]
-[Authorize]
 [Route("api/v1/projects/{projectId:guid}/kitchens")]
+[Authorize]
 public sealed class KitchensController(IKitchenService kitchenService) : ControllerBase
 {
+    /// <summary>
+    /// List all kitchens in a project.
+    /// </summary>
     [HttpGet]
-    [ProducesResponseType<IReadOnlyList<KitchenSummaryDto>>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> List(Guid projectId, CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ServiceResult<IReadOnlyList<KitchenSummaryDto>>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ServiceResult<IReadOnlyList<KitchenSummaryDto>>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ServiceResult<IReadOnlyList<KitchenSummaryDto>>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ServiceResult<IReadOnlyList<KitchenSummaryDto>>>> ListKitchens(
+        Guid projectId,
+        CancellationToken cancellationToken = default)
     {
-        ServiceResult<IReadOnlyList<KitchenSummaryDto>> result = await kitchenService.ListKitchensAsync(projectId, cancellationToken);
-
-        if (!result.Succeeded && result.ErrorCode == "not_found")
-        {
-            return NotFound();
-        }
-
-        return result.Succeeded ? Ok(result.Value) : Unauthorized();
+        var result = await kitchenService.ListKitchensAsync(projectId, cancellationToken);
+        return result.Succeeded ? Ok(result) : HandleFailure(result);
     }
 
-    [HttpGet("{id:guid}")]
-    [ProducesResponseType<KitchenDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetById(Guid projectId, Guid id, CancellationToken cancellationToken)
+    /// <summary>
+    /// Get a specific kitchen with walls and openings.
+    /// </summary>
+    [HttpGet("{kitchenId:guid}")]
+    [ProducesResponseType(typeof(ServiceResult<KitchenDetailDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ServiceResult<KitchenDetailDto>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ServiceResult<KitchenDetailDto>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ServiceResult<KitchenDetailDto>>> GetKitchen(
+        Guid projectId,
+        Guid kitchenId,
+        CancellationToken cancellationToken = default)
     {
-        ServiceResult<KitchenDetailDto> result = await kitchenService.GetKitchenAsync(id, cancellationToken);
-
-        if (!result.Succeeded && result.ErrorCode == "not_found")
-        {
-            return NotFound();
-        }
-
-        return result.Succeeded ? Ok(result.Value) : Unauthorized();
+        var result = await kitchenService.GetKitchenAsync(kitchenId, cancellationToken);
+        return result.Succeeded ? Ok(result) : HandleFailure(result);
     }
 
+    /// <summary>
+    /// Create a new kitchen in a project.
+    /// </summary>
     [HttpPost]
-    [ProducesResponseType<KitchenDetailDto>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Create(Guid projectId, [FromBody] CreateKitchenRequest request, CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(ServiceResult<KitchenDetailDto>), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ServiceResult<KitchenDetailDto>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ServiceResult<KitchenDetailDto>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ServiceResult<KitchenDetailDto>>> CreateKitchen(
+        Guid projectId,
+        [FromBody] CreateKitchenRequest request,
+        CancellationToken cancellationToken = default)
     {
-        ServiceResult<KitchenDetailDto> result = await kitchenService.CreateKitchenAsync(projectId, request, cancellationToken);
-
-        if (!result.Succeeded)
-        {
-            var statusCode = result.ErrorCode switch
-            {
-                "not_found" => StatusCodes.Status404NotFound,
-                "validation_error" => StatusCodes.Status400BadRequest,
-                _ => StatusCodes.Status401Unauthorized
-            };
-
-            return Problem(
-                title: "Failed to create kitchen",
-                detail: string.Join(" ", result.Errors),
-                statusCode: statusCode);
-        }
-
-        return CreatedAtAction(nameof(GetById), new { projectId, id = result.Value!.Id }, result.Value);
+        var result = await kitchenService.CreateKitchenAsync(projectId, request, cancellationToken);
+        return result.Succeeded ? CreatedAtAction(nameof(GetKitchen), new { projectId, kitchenId = result.Value!.Id }, result) : HandleFailure(result);
     }
 
-    [HttpPut("{id:guid}")]
-    [ProducesResponseType<KitchenDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Update(Guid projectId, Guid id, [FromBody] UpdateKitchenRequest request, CancellationToken cancellationToken)
+    /// <summary>
+    /// Update a kitchen.
+    /// </summary>
+    [HttpPut("{kitchenId:guid}")]
+    [ProducesResponseType(typeof(ServiceResult<KitchenDetailDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ServiceResult<KitchenDetailDto>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ServiceResult<KitchenDetailDto>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ServiceResult<KitchenDetailDto>>> UpdateKitchen(
+        Guid projectId,
+        Guid kitchenId,
+        [FromBody] UpdateKitchenRequest request,
+        CancellationToken cancellationToken = default)
     {
-        ServiceResult<KitchenDetailDto> result = await kitchenService.UpdateKitchenAsync(id, request, cancellationToken);
-
-        if (!result.Succeeded)
-        {
-            var statusCode = result.ErrorCode switch
-            {
-                "not_found" => StatusCodes.Status404NotFound,
-                "validation_error" => StatusCodes.Status400BadRequest,
-                _ => StatusCodes.Status401Unauthorized
-            };
-
-            return Problem(
-                title: "Failed to update kitchen",
-                detail: string.Join(" ", result.Errors),
-                statusCode: statusCode);
-        }
-
-        return Ok(result.Value);
+        var result = await kitchenService.UpdateKitchenAsync(kitchenId, request, cancellationToken);
+        return result.Succeeded ? Ok(result) : HandleFailure(result);
     }
 
-    [HttpDelete("{id:guid}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(Guid projectId, Guid id, CancellationToken cancellationToken)
+    /// <summary>
+    /// Delete a kitchen.
+    /// </summary>
+    [HttpDelete("{kitchenId:guid}")]
+    [ProducesResponseType(typeof(ServiceResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ServiceResult), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ServiceResult), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ServiceResult>> DeleteKitchen(
+        Guid projectId,
+        Guid kitchenId,
+        CancellationToken cancellationToken = default)
     {
-        ServiceResult result = await kitchenService.DeleteKitchenAsync(id, cancellationToken);
-
-        if (!result.Succeeded)
-        {
-            var statusCode = result.ErrorCode switch
-            {
-                "not_found" => StatusCodes.Status404NotFound,
-                _ => StatusCodes.Status401Unauthorized
-            };
-
-            return Problem(
-                title: "Failed to delete kitchen",
-                detail: string.Join(" ", result.Errors),
-                statusCode: statusCode);
-        }
-
-        return NoContent();
+        var result = await kitchenService.DeleteKitchenAsync(kitchenId, cancellationToken);
+        return result.Succeeded ? Ok(result) : HandleFailure(result);
     }
 
-    [HttpPost("{id:guid}/openings")]
-    [ProducesResponseType<WallOpeningDto>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> AddOpening(Guid projectId, Guid id, [FromBody] AddOpeningRequest request, CancellationToken cancellationToken)
+    /// <summary>
+    /// Add an opening (door, window, appliance) to a kitchen wall.
+    /// </summary>
+    [HttpPost("{kitchenId:guid}/openings")]
+    [ProducesResponseType(typeof(ServiceResult<WallOpeningDto>), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ServiceResult<WallOpeningDto>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ServiceResult<WallOpeningDto>), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ServiceResult<WallOpeningDto>>> AddOpening(
+        Guid projectId,
+        Guid kitchenId,
+        [FromBody] AddOpeningRequest request,
+        CancellationToken cancellationToken = default)
     {
-        ServiceResult<WallOpeningDto> result = await kitchenService.AddOpeningAsync(id, request, cancellationToken);
-
-        if (!result.Succeeded)
-        {
-            var statusCode = result.ErrorCode switch
-            {
-                "not_found" => StatusCodes.Status404NotFound,
-                "validation_error" => StatusCodes.Status400BadRequest,
-                _ => StatusCodes.Status401Unauthorized
-            };
-
-            return Problem(
-                title: "Failed to add opening",
-                detail: string.Join(" ", result.Errors),
-                statusCode: statusCode);
-        }
-
-        return CreatedAtAction(nameof(GetById), new { projectId, id }, result.Value);
+        var result = await kitchenService.AddOpeningAsync(kitchenId, request, cancellationToken);
+        return result.Succeeded ? CreatedAtAction(nameof(GetKitchen), new { projectId, kitchenId }, result) : HandleFailure(result);
     }
 
-    [HttpDelete("{id:guid}/openings/{openingId:guid}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> RemoveOpening(Guid projectId, Guid id, Guid openingId, CancellationToken cancellationToken)
+    /// <summary>
+    /// Remove an opening from a kitchen.
+    /// </summary>
+    [HttpDelete("{kitchenId:guid}/openings/{openingId:guid}")]
+    [ProducesResponseType(typeof(ServiceResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ServiceResult), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ServiceResult), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ServiceResult>> RemoveOpening(
+        Guid projectId,
+        Guid kitchenId,
+        Guid openingId,
+        CancellationToken cancellationToken = default)
     {
-        ServiceResult result = await kitchenService.RemoveOpeningAsync(id, openingId, cancellationToken);
-
-        if (!result.Succeeded)
-        {
-            var statusCode = result.ErrorCode switch
-            {
-                "not_found" => StatusCodes.Status404NotFound,
-                _ => StatusCodes.Status401Unauthorized
-            };
-
-            return Problem(
-                title: "Failed to remove opening",
-                detail: string.Join(" ", result.Errors),
-                statusCode: statusCode);
-        }
-
-        return NoContent();
+        var result = await kitchenService.RemoveOpeningAsync(kitchenId, openingId, cancellationToken);
+        return result.Succeeded ? Ok(result) : HandleFailure(result);
     }
 
-    [HttpPut("{id:guid}/walls")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateWalls(Guid projectId, Guid id, [FromBody] UpdateWallsRequest request, CancellationToken cancellationToken)
+    /// <summary>
+    /// Update kitchen walls (for polygonal rooms).
+    /// </summary>
+    [HttpPut("{kitchenId:guid}/walls")]
+    [ProducesResponseType(typeof(ServiceResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ServiceResult), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ServiceResult), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ServiceResult>> UpdateWalls(
+        Guid projectId,
+        Guid kitchenId,
+        [FromBody] UpdateWallsRequest request,
+        CancellationToken cancellationToken = default)
     {
-        ServiceResult result = await kitchenService.UpdateWallsAsync(id, request, cancellationToken);
+        var result = await kitchenService.UpdateWallsAsync(kitchenId, request, cancellationToken);
+        return result.Succeeded ? Ok(result) : HandleFailure(result);
+    }
 
-        if (!result.Succeeded)
+    private ActionResult<ServiceResult<T>> HandleFailure<T>(ServiceResult<T> result)
+    {
+        return result.ErrorCode switch
         {
-            var statusCode = result.ErrorCode switch
-            {
-                "not_found" => StatusCodes.Status404NotFound,
-                _ => StatusCodes.Status401Unauthorized
-            };
+            "unauthorized" => Unauthorized(result),
+            "not_found" => NotFound(result),
+            "validation_error" => BadRequest(result),
+            _ => BadRequest(result)
+        };
+    }
 
-            return Problem(
-                title: "Failed to update walls",
-                detail: string.Join(" ", result.Errors),
-                statusCode: statusCode);
-        }
-
-        return NoContent();
+    private ActionResult<ServiceResult> HandleFailure(ServiceResult result)
+    {
+        return result.ErrorCode switch
+        {
+            "unauthorized" => Unauthorized(result),
+            "not_found" => NotFound(result),
+            "validation_error" => BadRequest(result),
+            _ => BadRequest(result)
+        };
     }
 }

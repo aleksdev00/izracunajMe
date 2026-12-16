@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DCFormaCalc.API.Controllers;
 
 [ApiController]
-[Route("api/kitchens/{kitchenId:guid}/cabinets")]
+[Route("api/v1/kitchens/{kitchenId:guid}/cabinets")]
 [Authorize]
 public sealed class CabinetsController(ICabinetService cabinetService) : ControllerBase
 {
