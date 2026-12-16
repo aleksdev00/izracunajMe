@@ -1,3 +1,4 @@
+using DCFormaCalc.Application.Blueprints;
 using DCFormaCalc.Application.Cabinets;
 using DCFormaCalc.Application.Common.Interfaces;
 using DCFormaCalc.Application.Kitchens;
@@ -71,6 +72,8 @@ public static class DependencyInjection
         services.AddScoped<ICabinetRepository, CabinetRepository>();
         services.AddScoped<ICabinetGenerator, CabinetGenerator>();
         services.AddScoped<ICabinetService, CabinetService>();
+
+        services.AddScoped<IBlueprintService, BlueprintService>();
 
         return services;
     }

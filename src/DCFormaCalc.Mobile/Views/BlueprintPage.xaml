@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:DCFormaCalc.Mobile.ViewModels"
+             x:Class="DCFormaCalc.Mobile.Views.BlueprintPage"
+             x:DataType="viewmodels:BlueprintViewModel"
+             Title="{Binding Blueprint?.KitchenName, StringFormat='Blueprint: {0}'}"
+             Shell.NavBarIsVisible="True">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="{Binding Show3D, StringFormat='Switch to {0} 2D View', StringFormat='Switch to 2D View'}"
+                     Command="{Binding ToggleViewCommand}"
+                     Priority="0" Order="Primary" />
+        <ToolbarItem Text="Refresh"
+                     Command="{Binding RefreshCommand}"
+                     Priority="1" Order="Primary" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Status bar -->
+        <Border Grid.Row="0" Padding="12,8" BackgroundColor="{DynamicResource SurfaceVariant}" Stroke="{DynamicResource Outline}" StrokeThickness="1" Margin="12,12,12,0">
+            <Label Text="{Binding StatusMessage}" FontSize="14" TextColor="{DynamicResource OnSurfaceVariant}" />
+        </Border>
+
+        <!-- 2D SVG View -->
+        <WebView x:Name="SvgWebView"
+                 Grid.Row="1"
+                 IsVisible="{Binding Show3D, Converter={StaticResource BoolInverter}}"
+                 VerticalOptions="Fill"
+                 HorizontalOptions="Fill"
+                 Margin="12"
+                 BackgroundColor="White">
+            <WebView.Source>
+                <HtmlWebViewSource Html="{Binding SvgContent, Converter={StaticResource SvgToHtmlConverter}}" />
+            </WebView.Source>
+        </WebView>
+
+        <!-- 3D Three.js View -->
+        <WebView x:Name="ThreeJsWebView"
+                 Grid.Row="1"
+                 IsVisible="{Binding Show3D}"
+                 VerticalOptions="Fill"
+                 HorizontalOptions="Fill"
+                 Margin="12"
+                 BackgroundColor="White">
+            <WebView.Source>
+                <HtmlWebViewSource Html="{Binding ThreeJsScene, Converter={StaticResource ThreeJsToHtmlConverter}}" />
+            </WebView.Source>
+        </WebView>
+
+        <!-- Legend/Info -->
+        <Border Grid.Row="2" Padding="12" BackgroundColor="{DynamicResource SurfaceContainer}" Stroke="{DynamicResource Outline}" StrokeThickness="1" Margin="12,0,12,12">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding Blueprint, Converter={StaticResource BlueprintInfoConverter}}" FontSize="12" TextColor="{DynamicResource OnSurfaceVariant}" />
+                <HorizontalStackLayout Spacing="16">
+                    <Button Text="Export SVG"
+                            Command="{Binding ExportSvgCommand}"
+                            IsEnabled="{Binding Blueprint, Converter={StaticResource NotNullConverter}}"
+                            Style="{StaticResource OutlinedButton}" />
+                    <Button Text="Export 3D"
+                            Command="{Binding ExportThreeJsCommand}"
+                            IsVisible="{Binding Show3D}"
+                            IsEnabled="{Binding Blueprint, Converter={StaticResource NotNullConverter}}"
+                            Style="{StaticResource OutlinedButton}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <Color x:Key="SurfaceVariant">#F5F5F5</Color>
+            <Color x:Key="OnSurfaceVariant">#666666</Color>
+            <Color x:Key="SurfaceContainer">#EEEEEE</Color>
+            <Color x:Key="Outline">#DDDDDD</Color>
+            
+            <Style x:Key="OutlinedButton" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="TextColor" Value="{DynamicResource Primary}" />
+                <Setter Property="BorderColor" Value="{DynamicResource Primary}" />
+                <Setter Property="BorderWidth" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16,8" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+</ContentPage>

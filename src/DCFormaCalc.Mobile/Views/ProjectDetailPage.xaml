@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:DCFormaCalc.Mobile.ViewModels"
+             x:Class="DCFormaCalc.Mobile.Views.ProjectDetailPage"
+             x:DataType="vm:ProjectDetailViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#12161B">
+
+  <ScrollView>
+    <VerticalStackLayout Padding="20,28,20,24" Spacing="16">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+        <Button Grid.Column="0" Text="← Back" Command="{Binding GoBackCommand}" BackgroundColor="#24303F" TextColor="#E6EDF3" FontSize="12" HeightRequest="36" Padding="12,0" CornerRadius="2" />
+        <Label Grid.Column="1" Text="PROJECT SPEC" FontSize="16" FontAttributes="Bold" CharacterSpacing="1.3" TextColor="#E5A93C" VerticalOptions="Center" HorizontalOptions="Center" />
+        <Button Grid.Column="2" Text="Refresh" Command="{Binding RefreshCommand}" BackgroundColor="#24303F" TextColor="#4EA8DE" FontSize="12" HeightRequest="36" Padding="12,0" CornerRadius="2" />
+      </Grid>
+
+      <Label Text="{Binding StatusMessage}" FontSize="12" TextColor="#F87171" />
+
+      <Border Stroke="#2C3643" StrokeThickness="1" BackgroundColor="#181E26" Padding="18">
+        <VerticalStackLayout Spacing="12">
+          <Label Text="PROJECT NAME" FontSize="11" CharacterSpacing="1.1" TextColor="#6F7B8A" />
+          <Label Text="{Binding Project.Name}" FontSize="22" FontAttributes="Bold" TextColor="#E6EDF3" />
+
+          <BoxView HeightRequest="1" Color="#2C3643" />
+
+          <Label Text="NOTES / DIMENSIONS" FontSize="11" CharacterSpacing="1.1" TextColor="#6F7B8A" />
+          <Label Text="{Binding Project.Description, TargetNullValue='No notes provided.'}" FontSize="14" TextColor="#CFD8E3" />
+
+          <BoxView HeightRequest="1" Color="#2C3643" />
+
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="14">
+            <Label Grid.Row="0" Grid.Column="0" Text="PROJECT ID" FontSize="11" TextColor="#6F7B8A" />
+            <Label Grid.Row="0" Grid.Column="1" Text="{Binding Project.Id}" FontSize="11" TextColor="#8B96A5" />
+
+            <Label Grid.Row="1" Grid.Column="0" Text="CREATED" FontSize="11" TextColor="#6F7B8A" />
+            <Label Grid.Row="1" Grid.Column="1" Text="{Binding Project.CreatedAtUtc, StringFormat='{0:yyyy-MM-dd HH:mm} UTC'}" FontSize="12" TextColor="#CFD8E3" />
+
+            <Label Grid.Row="2" Grid.Column="0" Text="UPDATED" FontSize="11" TextColor="#6F7B8A" />
+            <Label Grid.Row="2" Grid.Column="1" Text="{Binding Project.UpdatedAtUtc, StringFormat='{0:yyyy-MM-dd HH:mm} UTC'}" FontSize="12" TextColor="#4EA8DE" />
+          </Grid>
+        </VerticalStackLayout>
+      </Border>
+
+      <!-- Kitchen Actions -->
+      <Border Stroke="#2C3643" StrokeThickness="1" BackgroundColor="#181E26" Padding="18">
+        <VerticalStackLayout Spacing="12">
+          <Label Text="KITCHEN DESIGN" FontSize="11" CharacterSpacing="1.1" TextColor="#6F7B8A" />
+          
+          <Button Text="📐 Open Blueprint Viewer"
+                  Command="{Binding OpenBlueprintCommand}"
+                  BackgroundColor="#1F6FEB"
+                  TextColor="#FFFFFF"
+                  FontSize="14"
+                  FontAttributes="Bold"
+                  HeightRequest="48"
+                  CornerRadius="6" />
+          
+          <Button Text="+ Create Kitchen"
+                  Command="{Binding CreateKitchenCommand}"
+                  BackgroundColor="#24303F"
+                  TextColor="#4EA8DE"
+                  FontSize="14"
+                  HeightRequest="44"
+                  CornerRadius="6" />
+        </VerticalStackLayout>
+      </Border>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

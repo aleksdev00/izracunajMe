@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+﻿<?xml version="1.0" encoding="UTF-8" ?>
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        xmlns:views="clr-namespace:DCFormaCalc.Mobile.Views"
@@ -7,10 +7,12 @@
        BackgroundColor="#12161B"
        ForegroundColor="#E6EDF3"
        TitleColor="#E6EDF3"
-       Title="DCFormaCalc">
+       Title="Izračunaj Me">
 
-  <ShellContent Title="Workspace"
-                ContentTemplate="{DataTemplate views:MainPage}"
-                Route="MainPage" />
+  <ShellContent Title="Workspace" ContentTemplate="{DataTemplate views:MainPage}" Route="MainPage" />
+  <ShellContent Title="Sign In" ContentTemplate="{DataTemplate views:LoginPage}" Route="LoginPage" />
+  <ShellContent Title="Projects" ContentTemplate="{DataTemplate views:ProjectsPage}" Route="ProjectsPage" />
+  <ShellContent Title="Project Detail" ContentTemplate="{DataTemplate views:ProjectDetailPage}" Route="ProjectDetailPage" />
+  <ShellContent Title="Blueprint" ContentTemplate="{DataTemplate views:BlueprintPage}" Route="BlueprintPage" />
 
 </Shell>
