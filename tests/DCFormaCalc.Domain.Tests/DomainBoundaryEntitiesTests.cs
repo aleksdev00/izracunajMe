@@ -11,10 +11,16 @@ public sealed class DomainBoundaryEntitiesTests
         var ownerId = Guid.NewGuid();
         var project = new Project(ownerId, "Apartment 4B");
         var kitchen = new Kitchen(ownerId, project.Id, "Main Kitchen", 3000, 2500, 2400);
-        var cabinet = new Cabinet(ownerId, kitchen.Id, "Base Sink 800");
-        var component = new CabinetComponent(ownerId, cabinet.Id, "Left Side Panel");
+        
+        var cabinetConfig = new CabinetConfiguration(
+            800, 720, 560, 1, 0, [], 1, HingeSide.Left, true, 100, 50, true, "W1000", null);
+        var cabinet = new Cabinet(ownerId, kitchen.Id, "Base Sink 800", CabinetType.Base, cabinetConfig, 0, 0, 0);
+        
+        var machining = new MachiningInstructions([], [], [], []);
+        var component = new CabinetComponent(ownerId, cabinet.Id, "Left Side Panel", ComponentType.SideLeft, 18, 720, 560, 1, Guid.NewGuid(), Guid.NewGuid(), machining, "height");
+        
         var material = new Material(ownerId, "Egger White", "W1000");
-        var boardSpec = new BoardSpecification(ownerId, material.Id, "18mm Standard");
+        var boardSpec = new BoardSpecification(ownerId, material.Id, "18mm Standard", 18, 2800, 2070);
         var rule = new ConstructionRule(ownerId, "Inset Back Panel");
 
         Assert.Equal(ownerId, kitchen.OwnerUserId);
@@ -30,12 +36,16 @@ public sealed class DomainBoundaryEntitiesTests
     public void DomainEntities_WithEmptyIds_ThrowDomainException()
     {
         var ownerId = Guid.NewGuid();
+        
+        var cabinetConfig = new CabinetConfiguration(
+            800, 720, 560, 1, 0, [], 1, HingeSide.Left, true, 100, 50, true, "W1000", null);
+        var machining = new MachiningInstructions([], [], [], []);
 
         Assert.Throws<DomainException>(() => new User(Guid.Empty, "a@b.com", "Alex"));
         Assert.Throws<DomainException>(() => new Kitchen(ownerId, Guid.Empty, "Main", 3000, 2500, 2400));
-        Assert.Throws<DomainException>(() => new Cabinet(ownerId, Guid.Empty, "Base"));
-        Assert.Throws<DomainException>(() => new CabinetComponent(ownerId, Guid.Empty, "Side"));
-        Assert.Throws<DomainException>(() => new BoardSpecification(ownerId, Guid.Empty, "18mm"));
+        Assert.Throws<DomainException>(() => new Cabinet(ownerId, Guid.Empty, "Base", CabinetType.Base, cabinetConfig, 0, 0, 0));
+        Assert.Throws<DomainException>(() => new CabinetComponent(ownerId, Guid.Empty, "Side", ComponentType.SideLeft, 18, 720, 560, 1, Guid.NewGuid(), Guid.NewGuid(), machining, "height"));
+        Assert.Throws<DomainException>(() => new BoardSpecification(ownerId, Guid.Empty, "18mm", 18, 2800, 2070));
         Assert.Throws<DomainException>(() => new ConstructionRule(Guid.Empty, "Default Rule"));
     }
 

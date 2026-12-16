@@ -25,6 +25,11 @@ public sealed class ApplicationDbContext(
     public DbSet<Project> Projects => Set<Project>();
     public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
     public DbSet<Kitchen> Kitchens => Set<Kitchen>();
+    public DbSet<Cabinet> Cabinets => Set<Cabinet>();
+    public DbSet<CabinetComponent> CabinetComponents => Set<CabinetComponent>();
+    public DbSet<ConstructionRule> ConstructionRules => Set<ConstructionRule>();
+    public DbSet<Material> Materials => Set<Material>();
+    public DbSet<BoardSpecification> BoardSpecifications => Set<BoardSpecification>();
 
     private Guid? CurrentOwnerUserId =>
         _currentUserService?.IsAuthenticated == true ? _currentUserService.UserId : null;
@@ -76,6 +81,103 @@ public sealed class ApplicationDbContext(
                 o.Property(o => o.Type).HasConversion<int>();
                 o.ToTable("KitchenOpenings");
             });
+
+        // Configure Cabinet
+        builder.Entity<Cabinet>(c =>
+        {
+            c.HasKey(c => c.Id);
+            c.Property(c => c.Name).HasMaxLength(200).IsRequired();
+            c.Property(c => c.Type).HasConversion<int>();
+            c.OwnsOne(c => c.Configuration, cfg =>
+            {
+                cfg.Property(c => c.WidthMm).IsRequired();
+                cfg.Property(c => c.HeightMm).IsRequired();
+                cfg.Property(c => c.DepthMm).IsRequired();
+                cfg.Property(c => c.DoorCount).IsRequired();
+                cfg.Property(c => c.DrawerCount).IsRequired();
+                cfg.Property(c => c.DrawerHeightsMm)
+                    .HasConversion(
+                        v => JsonSerializer.Serialize(v),
+                        v => JsonSerializer.Deserialize<int[]>(v) ?? Array.Empty<int>())
+                    .HasColumnType("jsonb");
+                cfg.Property(c => c.ShelfCount).IsRequired();
+                cfg.Property(c => c.HingeSide).HasConversion<int>();
+                cfg.Property(c => c.HasToeKick).IsRequired();
+                cfg.Property(c => c.ToeKickHeightMm).IsRequired();
+                cfg.Property(c => c.ToeKickDepthMm).IsRequired();
+                cfg.Property(c => c.HasBackPanel).IsRequired();
+                cfg.Property(c => c.MaterialCode).HasMaxLength(50);
+                cfg.Property(c => c.BoardSpecificationId);
+            });
+            c.HasQueryFilter(c => CurrentOwnerUserId != null && c.OwnerUserId == CurrentOwnerUserId);
+            c.ToTable("Cabinets");
+        });
+
+        // Configure CabinetComponent
+        builder.Entity<CabinetComponent>(cc =>
+        {
+            cc.HasKey(cc => cc.Id);
+            cc.Property(cc => cc.Name).HasMaxLength(200).IsRequired();
+            cc.Property(cc => cc.Type).HasConversion<int>();
+            cc.Property(cc => cc.WidthMm).IsRequired();
+            cc.Property(cc => cc.HeightMm).IsRequired();
+            cc.Property(cc => cc.DepthMm).IsRequired();
+            cc.Property(cc => cc.Quantity).IsRequired();
+            cc.Property(cc => cc.GrainDirection).HasMaxLength(10).IsRequired();
+            
+            // Store machining as JSON
+            cc.Property(cc => cc.Machining)
+                .HasConversion(
+                    v => JsonSerializer.Serialize(v),
+                    v => JsonSerializer.Deserialize<MachiningInstructions>(v)!)
+                .HasColumnType("jsonb");
+            
+            cc.HasQueryFilter(cc => CurrentOwnerUserId != null && cc.OwnerUserId == CurrentOwnerUserId);
+            cc.ToTable("CabinetComponents");
+        });
+
+        // Configure ConstructionRule
+        builder.Entity<ConstructionRule>(cr =>
+        {
+            cr.HasKey(cr => cr.Id);
+            cr.Property(cr => cr.Name).HasMaxLength(200).IsRequired();
+            cr.Property(cr => cr.Description).HasMaxLength(1000);
+            cr.Property(cr => cr.PrimaryJoinery).HasConversion<int>();
+            cr.Property(cr => cr.SecondaryJoinery).HasConversion<int>();
+            cr.Property(cr => cr.GlueType).HasConversion<int>();
+            cr.Property(cr => cr.DefaultHingeType).HasConversion<int>();
+            cr.Property(cr => cr.DefaultDrawerSlideType).HasConversion<int>();
+            cr.Property(cr => cr.DefaultShelfPinType).HasConversion<int>();
+            cr.Property(cr => cr.ProjectPrefix).HasMaxLength(20);
+            cr.Property(cr => cr.CabinetCodeFormat).HasMaxLength(100);
+            cr.Property(cr => cr.ComponentCodeFormat).HasMaxLength(100);
+            cr.HasQueryFilter(cr => CurrentOwnerUserId != null && cr.OwnerUserId == CurrentOwnerUserId);
+            cr.ToTable("ConstructionRules");
+        });
+
+        // Configure Material
+        builder.Entity<Material>(m =>
+        {
+            m.HasKey(m => m.Id);
+            m.Property(m => m.Name).HasMaxLength(200).IsRequired();
+            m.Property(m => m.Code).HasMaxLength(50);
+            m.Property(m => m.Description).HasMaxLength(1000);
+            m.HasQueryFilter(m => CurrentOwnerUserId != null && m.OwnerUserId == CurrentOwnerUserId);
+            m.ToTable("Materials");
+        });
+
+        // Configure BoardSpecification
+        builder.Entity<BoardSpecification>(bs =>
+        {
+            bs.HasKey(bs => bs.Id);
+            bs.Property(bs => bs.Name).HasMaxLength(200).IsRequired();
+            bs.Property(bs => bs.ThicknessMm).IsRequired();
+            bs.Property(bs => bs.WidthMm).IsRequired();
+            bs.Property(bs => bs.HeightMm).IsRequired();
+            bs.Property(bs => bs.Grade).HasMaxLength(50);
+            bs.HasQueryFilter(bs => CurrentOwnerUserId != null && bs.OwnerUserId == CurrentOwnerUserId);
+            bs.ToTable("BoardSpecifications");
+        });
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

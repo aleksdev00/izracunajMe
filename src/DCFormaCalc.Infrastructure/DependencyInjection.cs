@@ -1,3 +1,4 @@
+using DCFormaCalc.Application.Cabinets;
 using DCFormaCalc.Application.Common.Interfaces;
 using DCFormaCalc.Application.Kitchens;
 using DCFormaCalc.Application.Preferences;
@@ -65,6 +66,11 @@ public static class DependencyInjection
         services.AddScoped<IUserPreferencesService, UserPreferencesService>();
         services.AddScoped<IKitchenRepository, KitchenRepository>();
         services.AddScoped<IKitchenService, KitchenService>();
+
+        services.AddScoped<IConstructionRuleRepository, ConstructionRuleRepository>();
+        services.AddScoped<ICabinetRepository, CabinetRepository>();
+        services.AddScoped<ICabinetGenerator, CabinetGenerator>();
+        services.AddScoped<ICabinetService, CabinetService>();
 
         return services;
     }
