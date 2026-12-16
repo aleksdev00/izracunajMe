@@ -45,15 +45,25 @@ jobs:
       - name: Install MAUI workload
         run: dotnet workload install maui-android android
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platforms;android-34 build-tools;34.0.0 cmdline-tools;latest'
-          cmdline-tools-version: 'latest'
+      - name: Verify Android SDK (pre-installed on windows-latest)
+        run: |
+          echo "ANDROID_HOME: $env:ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT: $env:ANDROID_SDK_ROOT"
+          ls "$env:ANDROID_HOME" | head -20
+          ls "$env:ANDROID_HOME/platforms" 2>$null || echo "No platforms dir"
+          ls "$env:ANDROID_HOME/build-tools" 2>$null || echo "No build-tools dir"
+          $env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --version 2>$null || echo "cmdline-tools not in latest, checking..."
+          ls "$env:ANDROID_HOME/cmdline-tools" 2>$null
 
       - name: Accept Android licenses
         run: |
-          yes | $env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+          if (Test-Path "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat") {
+            yes | $env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+          } elseif (Test-Path "$env:ANDROID_HOME/tools/bin/sdkmanager.bat") {
+            yes | $env:ANDROID_HOME/tools/bin/sdkmanager --licenses
+          } else {
+            Write-Warning "sdkmanager not found, licenses may already be accepted"
+          }
 
       - name: Restore dependencies with lock file
         run: dotnet restore DCFormaCalc.sln --use-lock-file
