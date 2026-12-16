@@ -1,6 +1,7 @@
 using DCFormaCalc.Application.Blueprints;
 using DCFormaCalc.Application.Cabinets;
 using DCFormaCalc.Application.Common.Interfaces;
+using DCFormaCalc.Application.CutLists;
 using DCFormaCalc.Application.Kitchens;
 using DCFormaCalc.Application.Preferences;
 using DCFormaCalc.Infrastructure.Identity;
@@ -74,6 +75,7 @@ public static class DependencyInjection
         services.AddScoped<ICabinetService, CabinetService>();
 
         services.AddScoped<IBlueprintService, BlueprintService>();
+        services.AddScoped<ICutListService, CutListService>();
 
         return services;
     }

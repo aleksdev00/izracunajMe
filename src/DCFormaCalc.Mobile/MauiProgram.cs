@@ -35,6 +35,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<ThreeJsToHtmlConverter>();
         builder.Services.AddSingleton<BlueprintInfoConverter>();
         builder.Services.AddSingleton<NotNullConverter>();
+        builder.Services.AddSingleton<NullConverter>();
+        builder.Services.AddSingleton<OptimizationToItemConverter>();
+        builder.Services.AddSingleton<FormatToItemConverter>();
 
         builder.Services.AddTransient<MainViewModel>();
         builder.Services.AddTransient<MainPage>();
@@ -46,6 +49,8 @@ public static class MauiProgram
         builder.Services.AddTransient<ProjectDetailPage>();
         builder.Services.AddTransient<BlueprintViewModel>();
         builder.Services.AddTransient<BlueprintPage>();
+        builder.Services.AddTransient<CutListViewModel>();
+        builder.Services.AddTransient<CutListPage>();
 
         return builder.Build();
     }

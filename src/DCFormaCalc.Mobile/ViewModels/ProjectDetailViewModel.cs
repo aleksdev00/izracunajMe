@@ -115,4 +115,22 @@ public sealed partial class ProjectDetailViewModel(IApiClient apiClient) : Obser
             IsBusy = false;
         }
     }
+
+    [RelayCommand]
+    private async Task OpenCutListAsync()
+    {
+        if (Project is null) return;
+
+        // Get the first kitchen for this project
+        var kitchensResult = await apiClient.GetKitchensAsync(Project.Id);
+        if (kitchensResult.Succeeded && kitchensResult.Data is not null && kitchensResult.Data.Count > 0)
+        {
+            var kitchen = kitchensResult.Data[0];
+            await Shell.Current.GoToAsync($"CutListPage?kitchenId={kitchen.Id}");
+        }
+        else
+        {
+            StatusMessage = "No kitchen found. Create one first.";
+        }
+    }
 }

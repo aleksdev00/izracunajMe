@@ -38,6 +38,10 @@ public interface IApiClient
     Task<ApiResult<BlueprintDto>> GenerateBlueprintAsync(Guid kitchenId, GenerateBlueprintRequest request, CancellationToken cancellationToken = default);
     Task<ApiResult<string>> GetBlueprintSvgAsync(Guid kitchenId, CancellationToken cancellationToken = default);
     Task<ApiResult<string>> GetBlueprintThreeJsAsync(Guid kitchenId, CancellationToken cancellationToken = default);
+
+    // Cut List endpoints
+    Task<ApiResult<CutListDto>> GenerateCutListAsync(Guid kitchenId, GenerateCutListRequest request, CancellationToken cancellationToken = default);
+    Task<ApiResult<ExportResultDto>> ExportCutListAsync(Guid kitchenId, ExportCutListRequest request, CancellationToken cancellationToken = default);
 }
 
 public sealed class ApiClient(
@@ -360,6 +364,49 @@ public sealed class ApiClient(
         catch (Exception ex)
         {
             return new ApiResult<string>(false, null, ex.Message);
+        }
+    }
+
+    // Cut List endpoints
+    public async Task<ApiResult<CutListDto>> GenerateCutListAsync(Guid kitchenId, GenerateCutListRequest request, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var httpRequest = await CreateAuthorizedRequestAsync(HttpMethod.Post, $"/api/kitchens/{kitchenId}/cutlist/generate");
+            httpRequest.Content = JsonContent.Create(request);
+            using HttpResponseMessage response = await httpClient.SendAsync(httpRequest, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return new ApiResult<CutListDto>(false, null, await ExtractErrorAsync(response));
+            }
+
+            CutListDto? cutList = await response.Content.ReadFromJsonAsync<CutListDto>(JsonOptions, cancellationToken);
+            return new ApiResult<CutListDto>(true, cutList);
+        }
+        catch (Exception ex)
+        {
+            return new ApiResult<CutListDto>(false, null, ex.Message);
+        }
+    }
+
+    public async Task<ApiResult<ExportResultDto>> ExportCutListAsync(Guid kitchenId, ExportCutListRequest request, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var httpRequest = await CreateAuthorizedRequestAsync(HttpMethod.Post, $"/api/kitchens/{kitchenId}/cutlist/export");
+            httpRequest.Content = JsonContent.Create(request);
+            using HttpResponseMessage response = await httpClient.SendAsync(httpRequest, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return new ApiResult<ExportResultDto>(false, null, await ExtractErrorAsync(response));
+            }
+
+            ExportResultDto? export = await response.Content.ReadFromJsonAsync<ExportResultDto>(JsonOptions, cancellationToken);
+            return new ApiResult<ExportResultDto>(true, export);
+        }
+        catch (Exception ex)
+        {
+            return new ApiResult<ExportResultDto>(false, null, ex.Message);
         }
     }
 

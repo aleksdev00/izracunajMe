@@ -129,4 +129,63 @@ public sealed record DimensionLineDto(
     string Label,
     int Type);
 
+// CutList DTOs
+public sealed record GenerateCutListRequest(
+    Guid ConstructionRuleId,
+    int Optimization = 1); // 0=None, 1=Standard, 2=Aggressive
+
+public sealed record ExportCutListRequest(
+    Guid KitchenId,
+    int Format, // 1=CSV, 2=JSON, 3=DXF, 4=PDF
+    GenerateCutListRequest? GenerationOptions = null);
+
+public sealed record ExportResultDto(
+    string Content,
+    string FileName,
+    string ContentType);
+
+public sealed record CutListDto(
+    Guid KitchenId,
+    string KitchenName,
+    DateTimeOffset GeneratedAtUtc,
+    IReadOnlyList<CutListItemDto> Items,
+    CutListSummaryDto Summary);
+
+public sealed record CutListItemDto(
+    Guid Id,
+    Guid CabinetId,
+    string CabinetName,
+    int ComponentType,
+    string ComponentName,
+    int WidthMm,
+    int HeightMm,
+    int DepthMm,
+    int Quantity,
+    string GrainDirection,
+    string MaterialCode,
+    Guid? BoardSpecificationId,
+    int BoardThicknessMm,
+    int BoardWidthMm,
+    int BoardHeightMm,
+    IReadOnlyList<MachiningSummaryDto> Machining);
+
+public sealed record MachiningSummaryDto(
+    int DrillHoleCount,
+    int EdgebandingEdgeCount,
+    int DadoCutCount,
+    int CutoutCount);
+
+public sealed record CutListSummaryDto(
+    int TotalParts,
+    int TotalSheetsEstimated,
+    double TotalAreaM2,
+    double TotalLinearMetersEdgebanding,
+    IReadOnlyList<MaterialSummaryDto> ByMaterial);
+
+public sealed record MaterialSummaryDto(
+    string MaterialCode,
+    int PartCount,
+    double AreaM2,
+    int SheetsEstimated);
+
 public sealed record ApiResult<T>(bool Succeeded, T? Data, string? Error = null);

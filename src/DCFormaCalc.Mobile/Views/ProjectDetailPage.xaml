@@ -56,6 +56,15 @@
                   HeightRequest="48"
                   CornerRadius="6" />
           
+          <Button Text="📋 Open Cut List"
+                  Command="{Binding OpenCutListCommand}"
+                  BackgroundColor="#0369A1"
+                  TextColor="#FFFFFF"
+                  FontSize="14"
+                  FontAttributes="Bold"
+                  HeightRequest="48"
+                  CornerRadius="6" />
+          
           <Button Text="+ Create Kitchen"
                   Command="{Binding CreateKitchenCommand}"
                   BackgroundColor="#24303F"
