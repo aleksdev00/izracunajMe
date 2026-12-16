@@ -59,20 +59,14 @@ jobs:
           Write-Host "JAVA_HOME: $env:JAVA_HOME"
           java -version 2>&1
 
-      - name: Accept Android licenses
+      - name: Accept Android licenses (skip - pre-accepted on runners)
         shell: pwsh
         run: |
-          $sdkmanager = "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat"
-          if (-not (Test-Path $sdkmanager)) {
-            $sdkmanager = "$env:ANDROID_HOME/tools/bin/sdkmanager.bat"
-          }
-          if (Test-Path $sdkmanager) {
-            yes | & $sdkmanager --licenses
-          } else {
-            Write-Warning "sdkmanager not found, licenses may already be accepted"
-          }
+          Write-Host "Skipping license acceptance - licenses are typically pre-accepted on GitHub Actions runners"
+          Write-Host "If build fails with license error, we'll address it then"
 
       - name: Restore dependencies with lock file
+        shell: pwsh
         run: dotnet restore DCFormaCalc.sln --use-lock-file
 
       - name: Determine build configuration
