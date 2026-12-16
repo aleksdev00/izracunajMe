@@ -1,4 +1,5 @@
 using DCFormaCalc.Application.Common.Interfaces;
+using DCFormaCalc.Application.Preferences;
 using DCFormaCalc.Infrastructure.Identity;
 using DCFormaCalc.Infrastructure.Persistence;
 using DCFormaCalc.Infrastructure.Persistence.Repositories;
@@ -59,6 +60,8 @@ public static class DependencyInjection
         services.AddScoped<JwtTokenService>();
         services.AddScoped<IAuthService, IdentityAuthService>();
         services.AddScoped<IProjectRepository, ProjectRepository>();
+        services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
+        services.AddScoped<IUserPreferencesService, UserPreferencesService>();
 
         return services;
     }

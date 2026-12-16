@@ -21,6 +21,7 @@ public sealed class ApplicationDbContext(
     private readonly TimeProvider _timeProvider = timeProvider ?? TimeProvider.System;
 
     public DbSet<Project> Projects => Set<Project>();
+    public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
 
     private Guid? CurrentOwnerUserId =>
         _currentUserService?.IsAuthenticated == true ? _currentUserService.UserId : null;
@@ -34,6 +35,15 @@ public sealed class ApplicationDbContext(
         // Fail-closed account-level data isolation: unauthenticated queries return zero rows.
         builder.Entity<Project>()
             .HasQueryFilter(p => CurrentOwnerUserId != null && p.OwnerUserId == CurrentOwnerUserId);
+
+        builder.Entity<UserPreferences>()
+            .HasQueryFilter(p => CurrentOwnerUserId != null && p.OwnerUserId == CurrentOwnerUserId);
+
+        // Configure JSONB storage for UserPreferences.Values
+        builder.Entity<UserPreferences>()
+            .Property(p => p.Values)
+            .HasColumnType("jsonb")
+            .HasDefaultValue(new Dictionary<string, object?>());
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
