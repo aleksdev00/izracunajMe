@@ -102,23 +102,31 @@ jobs:
 ## Important Notes
 
 ### API Connection
-The app is configured to connect to `http://10.0.2.2:5200` (Android emulator → host machine).
-For **physical phone testing**, you have two options:
 
-1. **Same Wi-Fi + adb reverse** (easiest for development):
-   ```bash
-   # On your PC with phone connected via USB:
-   adb reverse tcp:5200 tcp:5200
+**⚠️ IMPORTANT: App crashes on phone if API is unreachable!**
+
+The app connects to an API backend. For **physical phone testing**, you have two options:
+
+#### Option A: USB + adb reverse (Easiest, no config change needed)
+```bash
+# On your PC with phone connected via USB:
+adb reverse tcp:5200 tcp:5200
+```
+Then the phone reaches your PC's API at `http://10.0.2.2:5200` (default config works).
+
+#### Option B: Wireless (LAN IP) - Update appsettings.json
+1. Find your PC's LAN IP: `ipconfig | findstr IPv4`
+2. Edit `src/DCFormaCalc.Mobile/appsettings.json` (NOT Development.json):
+   ```json
+   { "ApiSettings": { "BaseUrl": "http://192.168.x.x:5200", "TimeoutSeconds": 10 } }
    ```
-   Then the phone can reach your PC's API at `http://10.0.2.2:5200`
+3. Push to GitHub (triggers rebuild) OR build locally:
+   ```bash
+   .\build-android-apk.bat
+   ```
+4. Download new APK from GitHub Actions artifacts
 
-2. **Update appsettings for LAN IP** (for wireless testing):
-   - Find your PC's LAN IP: `ipconfig | findstr IPv4`
-   - Edit `src/DCFormaCalc.Mobile/appsettings.Development.json`:
-     ```json
-     { "ApiSettings": { "BaseUrl": "http://192.168.x.x:5200", "TimeoutSeconds": 10 } }
-     ```
-   - Rebuild APK (via GitHub Actions or locally)
+> **Note:** The app now loads `appsettings.json` first (for production/LAN), then falls back to `appsettings.Development.json` (for emulator). The default fallback is `http://10.0.2.2:5200` for emulator testing.
 
 ### Security Settings on Phone
 - **Allow unknown apps**: Settings → Apps → Special access → Install unknown apps → Chrome/Files → Allow

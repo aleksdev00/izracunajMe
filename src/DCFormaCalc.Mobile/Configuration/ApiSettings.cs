@@ -16,34 +16,60 @@ public sealed class ApiSettings
     public static ApiSettings Load()
     {
         Assembly assembly = typeof(ApiSettings).Assembly;
+
+        // Try production config first (appsettings.json)
         string? resourceName = assembly
             .GetManifestResourceNames()
-            .FirstOrDefault(name => name.EndsWith("appsettings.Development.json", StringComparison.OrdinalIgnoreCase));
+            .FirstOrDefault(name => name.EndsWith("appsettings.json", StringComparison.OrdinalIgnoreCase) &&
+                                    !name.EndsWith("appsettings.Development.json", StringComparison.OrdinalIgnoreCase));
 
-        if (resourceName is null)
+        if (resourceName is not null)
         {
-            return new ApiSettings();
-        }
-
-        using Stream? stream = assembly.GetManifestResourceStream(resourceName);
-        if (stream is null)
-        {
-            return new ApiSettings();
-        }
-
-        using var document = JsonDocument.Parse(stream);
-        if (document.RootElement.TryGetProperty("ApiSettings", out JsonElement section))
-        {
-            ApiSettings? parsed = JsonSerializer.Deserialize<ApiSettings>(
-                section.GetRawText(),
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-
-            if (parsed is not null && !string.IsNullOrWhiteSpace(parsed.BaseUrl))
+            using Stream? stream = assembly.GetManifestResourceStream(resourceName);
+            if (stream is not null)
             {
-                return parsed;
+                using var document = JsonDocument.Parse(stream);
+                if (document.RootElement.TryGetProperty("ApiSettings", out JsonElement section))
+                {
+                    ApiSettings? parsed = JsonSerializer.Deserialize<ApiSettings>(
+                        section.GetRawText(),
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+                    if (parsed is not null && !string.IsNullOrWhiteSpace(parsed.BaseUrl) &&
+                        !parsed.BaseUrl.Contains("YOUR_LAN_IP"))
+                    {
+                        return parsed;
+                    }
+                }
             }
         }
 
+        // Fall back to Development config (for emulator/local debugging)
+        resourceName = assembly
+            .GetManifestResourceNames()
+            .FirstOrDefault(name => name.EndsWith("appsettings.Development.json", StringComparison.OrdinalIgnoreCase));
+
+        if (resourceName is not null)
+        {
+            using Stream? stream = assembly.GetManifestResourceStream(resourceName);
+            if (stream is not null)
+            {
+                using var document = JsonDocument.Parse(stream);
+                if (document.RootElement.TryGetProperty("ApiSettings", out JsonElement section))
+                {
+                    ApiSettings? parsed = JsonSerializer.Deserialize<ApiSettings>(
+                        section.GetRawText(),
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+                    if (parsed is not null && !string.IsNullOrWhiteSpace(parsed.BaseUrl))
+                    {
+                        return parsed;
+                    }
+                }
+            }
+        }
+
+        // Default fallback (emulator)
         return new ApiSettings();
     }
 }
