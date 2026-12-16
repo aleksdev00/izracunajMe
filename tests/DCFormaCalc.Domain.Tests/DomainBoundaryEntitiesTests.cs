@@ -10,7 +10,7 @@ public sealed class DomainBoundaryEntitiesTests
     {
         var ownerId = Guid.NewGuid();
         var project = new Project(ownerId, "Apartment 4B");
-        var kitchen = new Kitchen(ownerId, project.Id, "Main Kitchen");
+        var kitchen = new Kitchen(ownerId, project.Id, "Main Kitchen", 3000, 2500, 2400);
         var cabinet = new Cabinet(ownerId, kitchen.Id, "Base Sink 800");
         var component = new CabinetComponent(ownerId, cabinet.Id, "Left Side Panel");
         var material = new Material(ownerId, "Egger White", "W1000");
@@ -32,10 +32,39 @@ public sealed class DomainBoundaryEntitiesTests
         var ownerId = Guid.NewGuid();
 
         Assert.Throws<DomainException>(() => new User(Guid.Empty, "a@b.com", "Alex"));
-        Assert.Throws<DomainException>(() => new Kitchen(ownerId, Guid.Empty, "Main"));
+        Assert.Throws<DomainException>(() => new Kitchen(ownerId, Guid.Empty, "Main", 3000, 2500, 2400));
         Assert.Throws<DomainException>(() => new Cabinet(ownerId, Guid.Empty, "Base"));
         Assert.Throws<DomainException>(() => new CabinetComponent(ownerId, Guid.Empty, "Side"));
         Assert.Throws<DomainException>(() => new BoardSpecification(ownerId, Guid.Empty, "18mm"));
         Assert.Throws<DomainException>(() => new ConstructionRule(Guid.Empty, "Default Rule"));
+    }
+
+    [Fact]
+    public void Kitchen_WithInvalidDimensions_ThrowsDomainException()
+    {
+        var ownerId = Guid.NewGuid();
+        var projectId = Guid.NewGuid();
+
+        Assert.Throws<DomainException>(() => new Kitchen(ownerId, projectId, "Test", 0, 2500, 2400));
+        Assert.Throws<DomainException>(() => new Kitchen(ownerId, projectId, "Test", 3000, -1, 2400));
+        Assert.Throws<DomainException>(() => new Kitchen(ownerId, projectId, "Test", 3000, 2500, 0));
+    }
+
+    [Fact]
+    public void Kitchen_UpdateDimensions_ValidatesInput()
+    {
+        var ownerId = Guid.NewGuid();
+        var projectId = Guid.NewGuid();
+        var kitchen = new Kitchen(ownerId, projectId, "Test", 3000, 2500, 2400);
+
+        Assert.Throws<DomainException>(() => kitchen.UpdateDimensions(0, 2500, 2400));
+        Assert.Throws<DomainException>(() => kitchen.UpdateDimensions(3000, -1, 2400));
+        Assert.Throws<DomainException>(() => kitchen.UpdateDimensions(3000, 2500, 0));
+
+        // Valid update should work
+        kitchen.UpdateDimensions(3500, 2600, 2500);
+        Assert.Equal(3500, kitchen.WidthMm);
+        Assert.Equal(2600, kitchen.DepthMm);
+        Assert.Equal(2500, kitchen.HeightMm);
     }
 }

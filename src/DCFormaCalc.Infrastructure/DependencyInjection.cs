@@ -1,4 +1,5 @@
 using DCFormaCalc.Application.Common.Interfaces;
+using DCFormaCalc.Application.Kitchens;
 using DCFormaCalc.Application.Preferences;
 using DCFormaCalc.Infrastructure.Identity;
 using DCFormaCalc.Infrastructure.Persistence;
@@ -62,6 +63,8 @@ public static class DependencyInjection
         services.AddScoped<IProjectRepository, ProjectRepository>();
         services.AddScoped<IUserPreferencesRepository, UserPreferencesRepository>();
         services.AddScoped<IUserPreferencesService, UserPreferencesService>();
+        services.AddScoped<IKitchenRepository, KitchenRepository>();
+        services.AddScoped<IKitchenService, KitchenService>();
 
         return services;
     }
