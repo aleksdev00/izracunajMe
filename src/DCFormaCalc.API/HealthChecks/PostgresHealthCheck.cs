@@ -25,7 +25,7 @@ public sealed class PostgresHealthCheck(
         try
         {
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutCts.CancelAfter(TimeSpan.FromSeconds(3));
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(10));
 
             bool canConnect = await dbContext.Database.CanConnectAsync(timeoutCts.Token);
             return canConnect
