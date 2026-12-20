@@ -4,11 +4,11 @@
              xmlns:viewmodels="clr-namespace:DCFormaCalc.Mobile.ViewModels"
              x:Class="DCFormaCalc.Mobile.Views.BlueprintPage"
              x:DataType="viewmodels:BlueprintViewModel"
-             Title="{Binding Blueprint?.KitchenName, StringFormat='Blueprint: {0}'}"
+             Title="{Binding Blueprint.KitchenName, StringFormat='Blueprint: {0}', FallbackValue='Blueprint'}"
              Shell.NavBarIsVisible="True">
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="{Binding Show3D, StringFormat='Switch to {0} 2D View', StringFormat='Switch to 2D View'}"
+        <ToolbarItem Text="{Binding ToggleViewText}"
                      Command="{Binding ToggleViewCommand}"
                      Priority="0" Order="Primary" />
         <ToolbarItem Text="Refresh"

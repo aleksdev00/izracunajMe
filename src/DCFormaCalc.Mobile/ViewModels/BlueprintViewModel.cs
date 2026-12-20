@@ -16,6 +16,10 @@ public sealed partial class BlueprintViewModel(IApiClient apiClient) : Observabl
     [ObservableProperty] private string? _threeJsScene;
     [ObservableProperty] private bool _show3D = false;
 
+    public string ToggleViewText => Show3D ? "Switch to 2D View" : "Switch to 3D View";
+
+    partial void OnShow3DChanged(bool value) => OnPropertyChanged(nameof(ToggleViewText));
+
     async partial void OnKitchenIdChanged(string value)
     {
         if (Guid.TryParse(value, out Guid id))
@@ -85,6 +89,36 @@ public sealed partial class BlueprintViewModel(IApiClient apiClient) : Observabl
     private void ToggleView()
     {
         Show3D = !Show3D;
+    }
+
+    [RelayCommand]
+    private async Task ExportSvgAsync()
+    {
+        if (string.IsNullOrWhiteSpace(SvgContent))
+        {
+            StatusMessage = "No SVG blueprint to export.";
+            return;
+        }
+
+        string fileName = $"blueprint-{KitchenId}.svg";
+        string path = Path.Combine(FileSystem.AppDataDirectory, fileName);
+        await File.WriteAllTextAsync(path, SvgContent);
+        StatusMessage = $"SVG exported to {path}";
+    }
+
+    [RelayCommand]
+    private async Task ExportThreeJsAsync()
+    {
+        if (string.IsNullOrWhiteSpace(ThreeJsScene))
+        {
+            StatusMessage = "No 3D scene to export.";
+            return;
+        }
+
+        string fileName = $"blueprint-3d-{KitchenId}.json";
+        string path = Path.Combine(FileSystem.AppDataDirectory, fileName);
+        await File.WriteAllTextAsync(path, ThreeJsScene);
+        StatusMessage = $"3D scene exported to {path}";
     }
 
     [RelayCommand]

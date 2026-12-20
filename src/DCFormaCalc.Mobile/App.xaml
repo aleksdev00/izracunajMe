@@ -2,10 +2,23 @@
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:converters="clr-namespace:DCFormaCalc.Mobile.Converters"
+             xmlns:controls="clr-namespace:DCFormaCalc.Mobile.Controls"
              x:Class="DCFormaCalc.Mobile.App">
   <Application.Resources>
     <ResourceDictionary>
       <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+      <converters:InvertedBoolConverter x:Key="BoolInverter" />
+      <converters:IntEqualityConverter x:Key="IntEqualityConverter" />
+      <converters:StringNotEmptyConverter x:Key="StringNotEmptyConverter" />
+      <converters:BoolToStringConverter x:Key="BoolToStringConverter" />
+      <converters:ProgressToWidthConverter x:Key="ProgressToWidthConverter" />
+      <converters:SvgToHtmlConverter x:Key="SvgToHtmlConverter" />
+      <converters:ThreeJsToHtmlConverter x:Key="ThreeJsToHtmlConverter" />
+      <converters:BlueprintInfoConverter x:Key="BlueprintInfoConverter" />
+      <converters:NotNullConverter x:Key="NotNullConverter" />
+      <converters:NullConverter x:Key="NullConverter" />
+      <converters:OptimizationToItemConverter x:Key="OptimizationToItemConverter" />
+      <converters:FormatToItemConverter x:Key="FormatToItemConverter" />
     </ResourceDictionary>
   </Application.Resources>
 </Application>

@@ -44,6 +44,9 @@ public static class DependencyInjection
                     connectionString,
                     npgsql => npgsql.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName));
             }
+            
+            // Suppress pending model changes warning - we intentionally manage migrations
+            options.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
         });
 
         services

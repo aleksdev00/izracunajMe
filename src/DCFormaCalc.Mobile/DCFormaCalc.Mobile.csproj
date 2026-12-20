@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFrameworks>net10.0-android</TargetFrameworks>
@@ -17,7 +17,7 @@
   </PropertyGroup>
 
   <!-- Release signing configuration -->
-  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' And Exists('izracunajme.keystore')">
     <AndroidKeyStore>True</AndroidKeyStore>
     <AndroidSigningKeyStore>izracunajme.keystore</AndroidSigningKeyStore>
     <AndroidSigningKeyAlias>izracunajme</AndroidSigningKeyAlias>

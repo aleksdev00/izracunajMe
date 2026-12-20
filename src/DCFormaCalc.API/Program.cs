@@ -10,11 +10,27 @@ using DCFormaCalc.Infrastructure;
 using DCFormaCalc.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+// Honor cloud host PORT environment variable (Render, Railway, Fly.io, Cloud Run)
+string? portEnv = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(portEnv) &&
+    string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{portEnv}");
+}
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
@@ -98,6 +114,7 @@ if (string.IsNullOrWhiteSpace(app.Configuration.GetConnectionString(DCFormaCalc.
         "ConnectionStrings:DefaultConnection is not configured. /health/ready will report Unhealthy until PostgreSQL is configured.");
 }
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
@@ -108,8 +125,9 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("/swagger/v1/swagger.json", "DCFormaCalc API v0.1");
     });
 }
-else
+else if (string.IsNullOrWhiteSpace(portEnv))
 {
+    // Behind cloud reverse proxies (PORT set), TLS is terminated at the edge.
     app.UseHttpsRedirection();
 }
 

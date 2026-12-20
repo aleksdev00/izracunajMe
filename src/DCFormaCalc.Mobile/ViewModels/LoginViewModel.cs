@@ -54,7 +54,19 @@ public sealed partial class LoginViewModel(IApiClient apiClient) : ObservableObj
                 return;
             }
 
-            await Shell.Current.GoToAsync("//ProjectsPage");
+            // New users get default preferences with Id == Guid.Empty until they save onboarding.
+            var prefsResult = await apiClient.GetPreferencesAsync();
+            if (!prefsResult.Succeeded ||
+                prefsResult.Data is null ||
+                prefsResult.Data.Id == Guid.Empty ||
+                prefsResult.Data.Values.Count == 0)
+            {
+                await Shell.Current.GoToAsync("//OnboardingPage");
+            }
+            else
+            {
+                await Shell.Current.GoToAsync("//ProjectsPage");
+            }
         }
         finally
         {

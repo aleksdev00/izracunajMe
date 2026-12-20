@@ -16,6 +16,24 @@ public sealed partial class CutListViewModel(IApiClient apiClient) : ObservableO
     [ObservableProperty] private CutListDto? _cutList;
     [ObservableProperty] private int _selectedFormat = 1; // 1=CSV, 2=JSON, 3=DXF, 4=PDF
     [ObservableProperty] private int _optimizationLevel = 1; // 1=Standard
+    [ObservableProperty] private ExportFormatOption? _selectedFormatOption;
+    [ObservableProperty] private OptimizationOption? _selectedOptimizationOption;
+
+    partial void OnSelectedFormatOptionChanged(ExportFormatOption? value)
+    {
+        if (value is not null)
+        {
+            SelectedFormat = value.Value;
+        }
+    }
+
+    partial void OnSelectedOptimizationOptionChanged(OptimizationOption? value)
+    {
+        if (value is not null)
+        {
+            OptimizationLevel = value.Value;
+        }
+    }
 
     public ObservableCollection<ExportFormatOption> ExportFormats { get; } = new()
     {
@@ -31,6 +49,12 @@ public sealed partial class CutListViewModel(IApiClient apiClient) : ObservableO
         new OptimizationOption(1, "Standard", "Sort by area for better nesting"),
         new OptimizationOption(2, "Aggressive", "Attempt rotation for space savings")
     };
+
+    public void InitializeSelections()
+    {
+        SelectedFormatOption ??= ExportFormats.FirstOrDefault(f => f.Value == SelectedFormat);
+        SelectedOptimizationOption ??= OptimizationLevels.FirstOrDefault(o => o.Value == OptimizationLevel);
+    }
 
     async partial void OnKitchenIdChanged(string value)
     {

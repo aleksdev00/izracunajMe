@@ -27,6 +27,19 @@ public sealed partial class OnboardingViewModel(IApiClient apiClient) : Observab
         new OnboardingStep(5, "Naming & Export", "Prefixes, code formats, export columns", "📤")
     };
 
+    // Picker option lists bound from OnboardingPage.xaml
+    public IReadOnlyList<string> UnitOptions { get; } = ["mm", "cm", "in"];
+    public IReadOnlyList<string> AngleUnitOptions { get; } = ["deg", "rad"];
+    public IReadOnlyList<string> ConstructionStandardOptions { get; } = ["eu", "us", "custom"];
+    public IReadOnlyList<string> JoineryOptions { get; } = ["dowel_cam", "confirmat", "pocket_hole", "biscuit", "dado"];
+    public IReadOnlyList<string> SecondaryJoineryOptions { get; } = ["none", "dowel", "screw", "glue_only"];
+    public IReadOnlyList<string> GlueTypeOptions { get; } = ["pva", "pu", "epoxy", "none"];
+    public IReadOnlyList<string> GrainDirectionOptions { get; } = ["height", "width", "none"];
+    public IReadOnlyList<string> HingeTypeOptions { get; } = ["concealed_110", "concealed_170", "soft_close_110", "overlay"];
+    public IReadOnlyList<string> DrawerSlideOptions { get; } = ["undermount", "side_mount", "soft_close_undermount", "ball_bearing"];
+    public IReadOnlyList<string> HandleStyleOptions { get; } = ["bar", "knob", "integrated", "push_to_open"];
+    public IReadOnlyList<string> ShelfPinOptions { get; } = ["metal", "plastic", "spoon", "locking"];
+
     // Step 0: Units & Standards
     [ObservableProperty] private string _primaryUnit = "mm";
     [ObservableProperty] private int _decimalPrecision = 1;
@@ -102,6 +115,12 @@ public sealed partial class OnboardingViewModel(IApiClient apiClient) : Observab
     }
 
     [RelayCommand]
+    private async Task SkipAsync()
+    {
+        await Shell.Current.GoToAsync("//ProjectsPage");
+    }
+
+    [RelayCommand]
     private async Task GoNextAsync()
     {
         if (ValidateCurrentStep())
@@ -173,7 +192,9 @@ public sealed partial class OnboardingViewModel(IApiClient apiClient) : Observab
                 [PreferenceKeys.EnableTallCabinets] = EnableTallCabinets,
                 [PreferenceKeys.EnableCornerCabinets] = EnableCornerCabinets,
                 [PreferenceKeys.StandardWidths] = StandardWidths.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .Select(int.Parse).ToArray(),
+                    .Select(s => int.TryParse(s, out int val) ? val : 0)
+                    .Where(val => val > 0)
+                    .ToArray(),
                 [PreferenceKeys.MaxCabinetWidth] = MaxCabinetWidth,
                 [PreferenceKeys.MaxCabinetHeight] = MaxCabinetHeight,
                 [PreferenceKeys.MaxCabinetDepth] = MaxCabinetDepth,

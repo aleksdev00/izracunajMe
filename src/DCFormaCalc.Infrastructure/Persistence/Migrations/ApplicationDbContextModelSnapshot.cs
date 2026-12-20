@@ -393,11 +393,14 @@ namespace DCFormaCalc.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("jsonb")
-                        .HasDefaultValue(new Dictionary<string, object>());
+                        .HasDefaultValueSql("'{}'::jsonb");
 
                     b.HasKey("Id");
 
-                    b.ToTable("UserPreferences");
+                    b.HasIndex("OwnerUserId")
+                        .IsUnique();
+
+                    b.ToTable("userpreferences", (string)null);
                 });
 
             modelBuilder.Entity("DCFormaCalc.Infrastructure.Identity.ApplicationRole", b =>
@@ -745,6 +748,15 @@ namespace DCFormaCalc.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("DCFormaCalc.Domain.Entities.Project", b =>
+                {
+                    b.HasOne("DCFormaCalc.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DCFormaCalc.Domain.Entities.UserPreferences", b =>
                 {
                     b.HasOne("DCFormaCalc.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()

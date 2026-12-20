@@ -51,6 +51,8 @@ public static class MauiProgram
         builder.Services.AddTransient<BlueprintPage>();
         builder.Services.AddTransient<CutListViewModel>();
         builder.Services.AddTransient<CutListPage>();
+        builder.Services.AddTransient<OnboardingViewModel>();
+        builder.Services.AddTransient<OnboardingPage>();
 
         return builder.Build();
     }

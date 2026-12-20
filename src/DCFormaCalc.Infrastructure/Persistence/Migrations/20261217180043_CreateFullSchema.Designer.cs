@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace DCFormaCalc.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261216221839_AddCabinetEntities")]
-    partial class AddCabinetEntities
+    [Migration("20261217180043_CreateFullSchema")]
+    partial class CreateFullSchema
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -396,11 +396,11 @@ namespace DCFormaCalc.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("jsonb")
-                        .HasDefaultValue(new Dictionary<string, object>());
+                        .HasDefaultValueSql("'{}'::jsonb");
 
                     b.HasKey("Id");
 
-                    b.ToTable("UserPreferences");
+                    b.ToTable("userpreferences");
                 });
 
             modelBuilder.Entity("DCFormaCalc.Infrastructure.Identity.ApplicationRole", b =>

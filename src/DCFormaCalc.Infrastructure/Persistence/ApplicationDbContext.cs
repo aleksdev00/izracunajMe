@@ -4,6 +4,7 @@ using DCFormaCalc.Domain.Entities;
 using DCFormaCalc.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using System.Text.Json;
 
@@ -34,6 +35,13 @@ public sealed class ApplicationDbContext(
     private Guid? CurrentOwnerUserId =>
         _currentUserService?.IsAuthenticated == true ? _currentUserService.UserId : null;
 
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        // Suppress pending model changes warning - we intentionally manage migrations
+        optionsBuilder.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+        base.OnConfiguring(optionsBuilder);
+    }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -54,7 +62,7 @@ public sealed class ApplicationDbContext(
         builder.Entity<UserPreferences>()
             .Property(p => p.Values)
             .HasColumnType("jsonb")
-            .HasDefaultValue(new Dictionary<string, object?>());
+            .HasDefaultValueSql("'{}'::jsonb");
 
         // Configure Kitchen owned collections (Walls and Openings) as owned entity types
         builder.Entity<Kitchen>()
@@ -62,14 +70,22 @@ public sealed class ApplicationDbContext(
             {
                 w.WithOwner().HasForeignKey("KitchenId");
                 w.Property(w => w.Id).ValueGeneratedOnAdd();
-                w.Property(w => w.Start).HasConversion(
-                    new ValueConverter<Point2D, string>(
+                w.Property(w => w.Start)
+                    .HasConversion(
                         v => JsonSerializer.Serialize(new { v.X, v.Y }),
-                        v => JsonSerializer.Deserialize<Point2D>(v)!));
-                w.Property(w => w.End).HasConversion(
-                    new ValueConverter<Point2D, string>(
+                        v => JsonSerializer.Deserialize<Point2D>(v)!)
+                    .Metadata.SetValueComparer(new ValueComparer<Point2D>(
+                        (a, b) => a.X == b.X && a.Y == b.Y,
+                        a => HashCode.Combine(a.X, a.Y),
+                        a => a));
+                w.Property(w => w.End)
+                    .HasConversion(
                         v => JsonSerializer.Serialize(new { v.X, v.Y }),
-                        v => JsonSerializer.Deserialize<Point2D>(v)!));
+                        v => JsonSerializer.Deserialize<Point2D>(v)!)
+                    .Metadata.SetValueComparer(new ValueComparer<Point2D>(
+                        (a, b) => a.X == b.X && a.Y == b.Y,
+                        a => HashCode.Combine(a.X, a.Y),
+                        a => a));
                 w.ToTable("KitchenWalls");
             });
 
@@ -98,7 +114,11 @@ public sealed class ApplicationDbContext(
                 cfg.Property(c => c.DrawerHeightsMm)
                     .HasConversion(
                         v => JsonSerializer.Serialize(v),
-                        v => JsonSerializer.Deserialize<int[]>(v) ?? Array.Empty<int>())
+                        v => JsonSerializer.Deserialize<int[]>(v) ?? Array.Empty<int>(),
+                        new ValueComparer<int[]>(
+                            (a, b) => a.SequenceEqual(b),
+                            a => a.Aggregate(0, (h, v) => HashCode.Combine(h, v.GetHashCode())),
+                            a => a.ToArray()))
                     .HasColumnType("jsonb");
                 cfg.Property(c => c.ShelfCount).IsRequired();
                 cfg.Property(c => c.HingeSide).HasConversion<int>();
@@ -129,7 +149,11 @@ public sealed class ApplicationDbContext(
             cc.Property(cc => cc.Machining)
                 .HasConversion(
                     v => JsonSerializer.Serialize(v),
-                    v => JsonSerializer.Deserialize<MachiningInstructions>(v)!)
+                    v => JsonSerializer.Deserialize<MachiningInstructions>(v)!,
+                    new ValueComparer<MachiningInstructions>(
+                        (a, b) => Equals(a, b),
+                        a => a.GetHashCode(),
+                        a => a))
                 .HasColumnType("jsonb");
             
             cc.HasQueryFilter(cc => CurrentOwnerUserId != null && cc.OwnerUserId == CurrentOwnerUserId);

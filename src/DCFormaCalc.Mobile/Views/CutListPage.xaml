@@ -5,7 +5,7 @@
              xmlns:converters="clr-namespace:DCFormaCalc.Mobile.Converters"
              x:Class="DCFormaCalc.Mobile.Views.CutListPage"
              x:DataType="viewmodels:CutListViewModel"
-             Title="{Binding CutList?.KitchenName, StringFormat='Cut List: {0}'}"
+             Title="{Binding CutList.KitchenName, StringFormat='Cut List: {0}', FallbackValue='Cut List'}"
              Shell.NavBarIsVisible="True">
 
     <ContentPage.ToolbarItems>
@@ -31,18 +31,18 @@
                     <VerticalStackLayout Spacing="4">
                         <Label Text="OPTIMIZATION" FontSize="10" CharacterSpacing="1.1" TextColor="{DynamicResource OnSurfaceVariant}" />
                         <Picker ItemsSource="{Binding OptimizationLevels}"
-                                SelectedItem="{Binding OptimizationLevel, Converter={StaticResource OptimizationToItemConverter}}"
+                                SelectedItem="{Binding SelectedOptimizationOption, Mode=TwoWay}"
                                 Title="Select optimization"
-                                DisplayMemberName="Name"
+                                ItemDisplayBinding="{Binding Name}"
                                 WidthRequest="180" />
                     </VerticalStackLayout>
                     
                     <VerticalStackLayout Spacing="4">
                         <Label Text="EXPORT FORMAT" FontSize="10" CharacterSpacing="1.1" TextColor="{DynamicResource OnSurfaceVariant}" />
                         <Picker ItemsSource="{Binding ExportFormats}"
-                                SelectedItem="{Binding SelectedFormat, Converter={StaticResource FormatToItemConverter}}"
+                                SelectedItem="{Binding SelectedFormatOption, Mode=TwoWay}"
                                 Title="Select format"
-                                DisplayMemberName="Name"
+                                ItemDisplayBinding="{Binding Name}"
                                 WidthRequest="180" />
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
@@ -181,7 +181,7 @@
                         BackgroundColor="{DynamicResource Primary}"
                         TextColor="White"
                         FontAttributes="Bold"
-                        HorizontalOptions="FillAndExpand" />
+                        HorizontalOptions="Fill" />
             </HorizontalStackLayout>
         </Border>
     </Grid>

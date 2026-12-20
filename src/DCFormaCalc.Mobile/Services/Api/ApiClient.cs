@@ -46,6 +46,7 @@ public interface IApiClient
 
     // Preferences endpoints
     Task<ApiResult<DCFormaCalc.Application.Preferences.UserPreferencesDto>> UpdatePreferencesAsync(DCFormaCalc.Application.Preferences.UpdatePreferencesRequest request, CancellationToken cancellationToken = default);
+    Task<ApiResult<DCFormaCalc.Application.Preferences.UserPreferencesDto>> GetPreferencesAsync(CancellationToken cancellationToken = default);
 }
 
 public sealed class ApiClient(
@@ -153,8 +154,14 @@ public sealed class ApiClient(
                 return new ApiResult<IReadOnlyList<KitchenSummaryDto>>(false, null, await ExtractErrorAsync(response));
             }
 
-            List<KitchenSummaryDto>? items = await response.Content.ReadFromJsonAsync<List<KitchenSummaryDto>>(JsonOptions, cancellationToken);
-            return new ApiResult<IReadOnlyList<KitchenSummaryDto>>(true, items ?? []);
+            ServiceResultWrapper<List<KitchenSummaryDto>>? wrapper =
+                await response.Content.ReadFromJsonAsync<ServiceResultWrapper<List<KitchenSummaryDto>>>(JsonOptions, cancellationToken);
+            if (wrapper is null || !wrapper.Succeeded)
+            {
+                return new ApiResult<IReadOnlyList<KitchenSummaryDto>>(false, null, FormatWrapperError(wrapper));
+            }
+
+            return new ApiResult<IReadOnlyList<KitchenSummaryDto>>(true, wrapper.Value ?? []);
         }
         catch (Exception ex)
         {
@@ -194,8 +201,14 @@ public sealed class ApiClient(
                 return new ApiResult<KitchenSummaryDto>(false, null, await ExtractErrorAsync(response));
             }
 
-            KitchenSummaryDto? created = await response.Content.ReadFromJsonAsync<KitchenSummaryDto>(JsonOptions, cancellationToken);
-            return new ApiResult<KitchenSummaryDto>(true, created);
+            ServiceResultWrapper<KitchenSummaryDto>? wrapper =
+                await response.Content.ReadFromJsonAsync<ServiceResultWrapper<KitchenSummaryDto>>(JsonOptions, cancellationToken);
+            if (wrapper is null || !wrapper.Succeeded)
+            {
+                return new ApiResult<KitchenSummaryDto>(false, null, FormatWrapperError(wrapper));
+            }
+
+            return new ApiResult<KitchenSummaryDto>(true, wrapper.Value);
         }
         catch (Exception ex)
         {
@@ -236,8 +249,14 @@ public sealed class ApiClient(
                 return new ApiResult<IReadOnlyList<CabinetSummaryDto>>(false, null, await ExtractErrorAsync(response));
             }
 
-            List<CabinetSummaryDto>? items = await response.Content.ReadFromJsonAsync<List<CabinetSummaryDto>>(JsonOptions, cancellationToken);
-            return new ApiResult<IReadOnlyList<CabinetSummaryDto>>(true, items ?? []);
+            ServiceResultWrapper<List<CabinetSummaryDto>>? wrapper =
+                await response.Content.ReadFromJsonAsync<ServiceResultWrapper<List<CabinetSummaryDto>>>(JsonOptions, cancellationToken);
+            if (wrapper is null || !wrapper.Succeeded)
+            {
+                return new ApiResult<IReadOnlyList<CabinetSummaryDto>>(false, null, FormatWrapperError(wrapper));
+            }
+
+            return new ApiResult<IReadOnlyList<CabinetSummaryDto>>(true, wrapper.Value ?? []);
         }
         catch (Exception ex)
         {
@@ -257,8 +276,14 @@ public sealed class ApiClient(
                 return new ApiResult<CabinetSummaryDto>(false, null, await ExtractErrorAsync(response));
             }
 
-            CabinetSummaryDto? created = await response.Content.ReadFromJsonAsync<CabinetSummaryDto>(JsonOptions, cancellationToken);
-            return new ApiResult<CabinetSummaryDto>(true, created);
+            ServiceResultWrapper<CabinetSummaryDto>? wrapper =
+                await response.Content.ReadFromJsonAsync<ServiceResultWrapper<CabinetSummaryDto>>(JsonOptions, cancellationToken);
+            if (wrapper is null || !wrapper.Succeeded)
+            {
+                return new ApiResult<CabinetSummaryDto>(false, null, FormatWrapperError(wrapper));
+            }
+
+            return new ApiResult<CabinetSummaryDto>(true, wrapper.Value);
         }
         catch (Exception ex)
         {
@@ -311,7 +336,7 @@ public sealed class ApiClient(
     {
         try
         {
-            using var httpRequest = await CreateAuthorizedRequestAsync(HttpMethod.Post, $"/api/kitchens/{kitchenId}/blueprint/generate");
+            using var httpRequest = await CreateAuthorizedRequestAsync(HttpMethod.Post, $"/api/v1/kitchens/{kitchenId}/blueprint/generate");
             httpRequest.Content = JsonContent.Create(request);
             using HttpResponseMessage response = await httpClient.SendAsync(httpRequest, cancellationToken);
             if (!response.IsSuccessStatusCode)
@@ -319,8 +344,14 @@ public sealed class ApiClient(
                 return new ApiResult<BlueprintDto>(false, null, await ExtractErrorAsync(response));
             }
 
-            BlueprintDto? blueprint = await response.Content.ReadFromJsonAsync<BlueprintDto>(JsonOptions, cancellationToken);
-            return new ApiResult<BlueprintDto>(true, blueprint);
+            ServiceResultWrapper<BlueprintDto>? wrapper =
+                await response.Content.ReadFromJsonAsync<ServiceResultWrapper<BlueprintDto>>(JsonOptions, cancellationToken);
+            if (wrapper is null || !wrapper.Succeeded)
+            {
+                return new ApiResult<BlueprintDto>(false, null, FormatWrapperError(wrapper));
+            }
+
+            return new ApiResult<BlueprintDto>(true, wrapper.Value);
         }
         catch (Exception ex)
         {
@@ -332,17 +363,21 @@ public sealed class ApiClient(
     {
         try
         {
-            using var request = await CreateAuthorizedRequestAsync(HttpMethod.Get, $"/api/kitchens/{kitchenId}/blueprint/svg");
+            using var request = await CreateAuthorizedRequestAsync(HttpMethod.Get, $"/api/v1/kitchens/{kitchenId}/blueprint/svg");
             using HttpResponseMessage response = await httpClient.SendAsync(request, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
                 return new ApiResult<string>(false, null, await ExtractErrorAsync(response));
             }
 
-            string? svg = await response.Content.ReadAsStringAsync(cancellationToken);
-            // Extract the actual SVG string from the ServiceResult wrapper
-            var result = System.Text.Json.JsonSerializer.Deserialize<ServiceResultWrapper<string>>(svg ?? "{}", JsonOptions);
-            return new ApiResult<string>(true, result?.Data ?? svg);
+            ServiceResultWrapper<string>? result =
+                await response.Content.ReadFromJsonAsync<ServiceResultWrapper<string>>(JsonOptions, cancellationToken);
+            if (result is null || !result.Succeeded)
+            {
+                return new ApiResult<string>(false, null, FormatWrapperError(result));
+            }
+
+            return new ApiResult<string>(true, result.Value);
         }
         catch (Exception ex)
         {
@@ -354,16 +389,21 @@ public sealed class ApiClient(
     {
         try
         {
-            using var request = await CreateAuthorizedRequestAsync(HttpMethod.Get, $"/api/kitchens/{kitchenId}/blueprint/threejs");
+            using var request = await CreateAuthorizedRequestAsync(HttpMethod.Get, $"/api/v1/kitchens/{kitchenId}/blueprint/threejs");
             using HttpResponseMessage response = await httpClient.SendAsync(request, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
                 return new ApiResult<string>(false, null, await ExtractErrorAsync(response));
             }
 
-            string? sceneJson = await response.Content.ReadAsStringAsync(cancellationToken);
-            var result = System.Text.Json.JsonSerializer.Deserialize<ServiceResultWrapper<string>>(sceneJson ?? "{}", JsonOptions);
-            return new ApiResult<string>(true, result?.Data ?? sceneJson);
+            ServiceResultWrapper<string>? result =
+                await response.Content.ReadFromJsonAsync<ServiceResultWrapper<string>>(JsonOptions, cancellationToken);
+            if (result is null || !result.Succeeded)
+            {
+                return new ApiResult<string>(false, null, FormatWrapperError(result));
+            }
+
+            return new ApiResult<string>(true, result.Value);
         }
         catch (Exception ex)
         {
@@ -376,7 +416,7 @@ public sealed class ApiClient(
     {
         try
         {
-            using var httpRequest = await CreateAuthorizedRequestAsync(HttpMethod.Post, $"/api/kitchens/{kitchenId}/cutlist/generate");
+            using var httpRequest = await CreateAuthorizedRequestAsync(HttpMethod.Post, $"/api/v1/kitchens/{kitchenId}/cutlist/generate");
             httpRequest.Content = JsonContent.Create(request);
             using HttpResponseMessage response = await httpClient.SendAsync(httpRequest, cancellationToken);
             if (!response.IsSuccessStatusCode)
@@ -384,8 +424,14 @@ public sealed class ApiClient(
                 return new ApiResult<CutListDto>(false, null, await ExtractErrorAsync(response));
             }
 
-            CutListDto? cutList = await response.Content.ReadFromJsonAsync<CutListDto>(JsonOptions, cancellationToken);
-            return new ApiResult<CutListDto>(true, cutList);
+            ServiceResultWrapper<CutListDto>? wrapper =
+                await response.Content.ReadFromJsonAsync<ServiceResultWrapper<CutListDto>>(JsonOptions, cancellationToken);
+            if (wrapper is null || !wrapper.Succeeded)
+            {
+                return new ApiResult<CutListDto>(false, null, FormatWrapperError(wrapper));
+            }
+
+            return new ApiResult<CutListDto>(true, wrapper.Value);
         }
         catch (Exception ex)
         {
@@ -397,7 +443,7 @@ public sealed class ApiClient(
     {
         try
         {
-            using var httpRequest = await CreateAuthorizedRequestAsync(HttpMethod.Post, $"/api/kitchens/{kitchenId}/cutlist/export");
+            using var httpRequest = await CreateAuthorizedRequestAsync(HttpMethod.Post, $"/api/v1/kitchens/{kitchenId}/cutlist/export");
             httpRequest.Content = JsonContent.Create(request);
             using HttpResponseMessage response = await httpClient.SendAsync(httpRequest, cancellationToken);
             if (!response.IsSuccessStatusCode)
@@ -405,8 +451,14 @@ public sealed class ApiClient(
                 return new ApiResult<ExportResultDto>(false, null, await ExtractErrorAsync(response));
             }
 
-            ExportResultDto? export = await response.Content.ReadFromJsonAsync<ExportResultDto>(JsonOptions, cancellationToken);
-            return new ApiResult<ExportResultDto>(true, export);
+            ServiceResultWrapper<ExportResultDto>? wrapper =
+                await response.Content.ReadFromJsonAsync<ServiceResultWrapper<ExportResultDto>>(JsonOptions, cancellationToken);
+            if (wrapper is null || !wrapper.Succeeded)
+            {
+                return new ApiResult<ExportResultDto>(false, null, FormatWrapperError(wrapper));
+            }
+
+            return new ApiResult<ExportResultDto>(true, wrapper.Value);
         }
         catch (Exception ex)
         {
@@ -435,7 +487,37 @@ public sealed class ApiClient(
         }
     }
 
-    private sealed record ServiceResultWrapper<T>(bool IsSuccess, T? Data, string? ErrorCode, string? ErrorMessage);
+    public async Task<ApiResult<DCFormaCalc.Application.Preferences.UserPreferencesDto>> GetPreferencesAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var request = await CreateAuthorizedRequestAsync(HttpMethod.Get, "/api/v1/preferences");
+            using HttpResponseMessage response = await httpClient.SendAsync(request, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return new ApiResult<DCFormaCalc.Application.Preferences.UserPreferencesDto>(false, null, await ExtractErrorAsync(response));
+            }
+
+            DCFormaCalc.Application.Preferences.UserPreferencesDto? prefs = await response.Content.ReadFromJsonAsync<DCFormaCalc.Application.Preferences.UserPreferencesDto>(JsonOptions, cancellationToken);
+            return new ApiResult<DCFormaCalc.Application.Preferences.UserPreferencesDto>(true, prefs);
+        }
+        catch (Exception ex)
+        {
+            return new ApiResult<DCFormaCalc.Application.Preferences.UserPreferencesDto>(false, null, ex.Message);
+        }
+    }
+
+    private sealed record ServiceResultWrapper<T>(bool Succeeded, T? Value, string? ErrorCode, IReadOnlyList<string>? Errors);
+
+    private static string FormatWrapperError<T>(ServiceResultWrapper<T>? wrapper)
+    {
+        if (wrapper?.Errors is { Count: > 0 })
+        {
+            return string.Join(" ", wrapper.Errors);
+        }
+
+        return wrapper?.ErrorCode ?? "Unexpected empty API response.";
+    }
 
     private async Task<ApiResult<AuthResponse>> SendAuthAsync<TBody>(string uri, TBody body, CancellationToken ct)
     {
@@ -483,6 +565,12 @@ public sealed class ApiClient(
                 if (doc.RootElement.TryGetProperty("detail", out JsonElement detail))
                 {
                     return detail.GetString() ?? $"HTTP {(int)response.StatusCode}";
+                }
+                if (doc.RootElement.TryGetProperty("errors", out JsonElement errors) &&
+                    errors.ValueKind == JsonValueKind.Array &&
+                    errors.GetArrayLength() > 0)
+                {
+                    return string.Join(" ", errors.EnumerateArray().Select(e => e.GetString()).Where(s => !string.IsNullOrWhiteSpace(s)));
                 }
             }
             catch { }

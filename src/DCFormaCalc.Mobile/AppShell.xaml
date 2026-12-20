@@ -15,5 +15,6 @@
   <ShellContent Title="Project Detail" ContentTemplate="{DataTemplate views:ProjectDetailPage}" Route="ProjectDetailPage" />
   <ShellContent Title="Blueprint" ContentTemplate="{DataTemplate views:BlueprintPage}" Route="BlueprintPage" />
   <ShellContent Title="Cut List" ContentTemplate="{DataTemplate views:CutListPage}" Route="CutListPage" />
+  <ShellContent Title="Setup Wizard" ContentTemplate="{DataTemplate views:OnboardingPage}" Route="OnboardingPage" />
 
 </Shell>

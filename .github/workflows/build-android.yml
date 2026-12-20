@@ -16,6 +16,11 @@ on:
         options:
           - Debug
           - Release
+      api_base_url:
+        description: 'Public API base URL (e.g. https://dcformacalc-api.onrender.com). Leave blank to use appsettings.json / API_BASE_URL repo variable.'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -73,11 +78,33 @@ jobs:
         id: config
         shell: pwsh
         run: |
-          # Build Debug for PRs/pushes, Release only for tags or manual dispatch
-          if ("${{ github.event_name }}" -eq "workflow_dispatch" -or "${{ github.ref }}" -like "refs/tags/v*") {
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            "config=${{ inputs.configuration }}" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          } elseif ("${{ github.ref }}" -like "refs/tags/v*") {
             "config=Release" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           } else {
             "config=Debug" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          }
+
+      - name: Inject API BaseUrl into appsettings.json
+        shell: pwsh
+        env:
+          INPUT_API_URL: ${{ inputs.api_base_url }}
+          VAR_API_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          $apiUrl = if ($env:INPUT_API_URL) { $env:INPUT_API_URL.Trim() } elseif ($env:VAR_API_URL) { $env:VAR_API_URL.Trim() } else { '' }
+          if ($apiUrl) {
+            $settingsPath = "src/DCFormaCalc.Mobile/appsettings.json"
+            $payload = @{
+              ApiSettings = @{
+                BaseUrl = $apiUrl.TrimEnd('/')
+                TimeoutSeconds = 30
+              }
+            } | ConvertTo-Json -Depth 3
+            Set-Content -Path $settingsPath -Value $payload -Encoding utf8
+            Write-Host "Configured ApiSettings.BaseUrl = $($apiUrl.TrimEnd('/'))"
+          } else {
+            Write-Host "No api_base_url input or API_BASE_URL variable set; using committed src/DCFormaCalc.Mobile/appsettings.json."
           }
 
       - name: Build Android APK
@@ -87,14 +114,16 @@ jobs:
             -f net10.0-android `
             -c ${{ steps.config.outputs.config }} `
             -p:AndroidPackageFormat=apk `
-            --no-restore `
-            -v detailed
+            --no-restore
 
       - name: Find APK artifact
         id: find-apk
         shell: pwsh
         run: |
-          $apk = Get-ChildItem -Path "src\DCFormaCalc.Mobile\bin" -Filter "*.apk" -Recurse | Select-Object -First 1 -ExpandProperty FullName
+          $apk = Get-ChildItem -Path "src\DCFormaCalc.Mobile\bin" -Filter "*-Signed.apk" -Recurse | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $apk) {
+            $apk = Get-ChildItem -Path "src\DCFormaCalc.Mobile\bin" -Filter "*.apk" -Recurse | Select-Object -First 1 -ExpandProperty FullName
+          }
           if (-not $apk) {
             Write-Error "APK not found!"
             exit 1

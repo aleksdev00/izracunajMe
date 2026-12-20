@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:DCFormaCalc.Mobile.ViewModels"
+             xmlns:controls="clr-namespace:DCFormaCalc.Mobile.Controls"
+             x:Class="DCFormaCalc.Mobile.Views.OnboardingPage"
+             x:DataType="vm:OnboardingViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#12161B">
+
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="0">
+        <!-- Top Bar -->
+        <Border Grid.Row="0" Padding="20,28,20,16" BackgroundColor="#12161B">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="SETUP WIZARD" FontSize="18" FontAttributes="Bold" CharacterSpacing="1.4" TextColor="#E6EDF3" />
+                    <Label Text="{Binding ProgressText}" FontSize="12" CharacterSpacing="1.2" TextColor="#8B96A5" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" 
+                        Text="Skip" 
+                        Command="{Binding SkipCommand}"
+                        BackgroundColor="Transparent" 
+                        TextColor="#8B96A5" 
+                        FontSize="13" 
+                        FontAttributes="Bold"
+                        HeightRequest="36"
+                        Padding="16,0"
+                        CornerRadius="2"
+                        BorderColor="#2C3643"
+                        BorderWidth="1" />
+            </Grid>
+        </Border>
+
+        <!-- Progress Bar -->
+        <Border Grid.Row="0" Margin="20,0,20,0" VerticalOptions="End" HeightRequest="3" BackgroundColor="#1E2530">
+            <Grid>
+                <BoxView Color="#E5A93C" HorizontalOptions="Start" WidthRequest="{Binding ProgressFraction, Converter={StaticResource ProgressToWidthConverter}}">
+                    <BoxView.Triggers>
+                        <DataTrigger TargetType="BoxView" Binding="{Binding ProgressFraction}" Value="1">
+                            <Setter Property="Color" Value="#4CAF50" />
+                        </DataTrigger>
+                    </BoxView.Triggers>
+                </BoxView>
+            </Grid>
+        </Border>
+
+        <!-- Step Content -->
+        <ScrollView Grid.Row="1" Padding="20,24,20,16">
+            <VerticalStackLayout Spacing="24">
+
+                <!-- Step Header -->
+                <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                    <Border WidthRequest="40" HeightRequest="40" BackgroundColor="#1E2530" Stroke="#E5A93C" StrokeThickness="2">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="20" />
+                        </Border.StrokeShape>
+                        <Label Text="{Binding CurrentStepIcon}" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding CurrentStepTitle}" FontSize="20" FontAttributes="Bold" CharacterSpacing="1.2" TextColor="#E6EDF3" />
+                        <Label Text="{Binding CurrentStepDescription}" FontSize="13" CharacterSpacing="1.1" TextColor="#8B96A5" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+
+                <!-- Step 0: Units & Standards -->
+                <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=0}">
+                    <controls:CardView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="MEASUREMENT UNITS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <controls:LabeledPicker Grid.Column="0" 
+                                                        Label="Primary Unit" 
+                                                        ItemsSource="{Binding UnitOptions}" 
+                                                        SelectedItem="{Binding PrimaryUnit}"
+                                                        Placeholder="mm" />
+                                <controls:LabeledEntry Grid.Column="1" 
+                                                       Label="Decimal Precision" 
+                                                       Text="{Binding DecimalPrecision, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="1" />
+                            </Grid>
+                            <controls:LabeledPicker Label="Angle Unit" 
+                                                    ItemsSource="{Binding AngleUnitOptions}" 
+                                                    SelectedItem="{Binding AngleUnit}"
+                                                    Placeholder="deg" />
+                        </VerticalStackLayout>
+                    </controls:CardView>
+
+                    <controls:CardView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="CONSTRUCTION STANDARDS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <controls:LabeledPicker Label="Standard" 
+                                                    ItemsSource="{Binding ConstructionStandardOptions}" 
+                                                    SelectedItem="{Binding ConstructionStandard}"
+                                                    Placeholder="EU (System 32)" />
+                            <controls:LabeledEntry Label="Hole System (mm)" 
+                                                   Text="{Binding HoleSystem, Mode=TwoWay}" 
+                                                   Keyboard="Numeric"
+                                                   Placeholder="32" />
+                        </VerticalStackLayout>
+                    </controls:CardView>
+                </VerticalStackLayout>
+
+                <!-- Step 1: Construction -->
+                <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=1}">
+                    <controls:CardView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="JOINERY METHOD" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <controls:LabeledPicker Label="Primary Joinery" 
+                                                    ItemsSource="{Binding JoineryOptions}" 
+                                                    SelectedItem="{Binding PrimaryJoinery}"
+                                                    Placeholder="Dowels + Cam Locks" />
+                            <controls:LabeledPicker Label="Secondary Joinery" 
+                                                    ItemsSource="{Binding SecondaryJoineryOptions}" 
+                                                    SelectedItem="{Binding SecondaryJoinery}"
+                                                    Placeholder="None" />
+                            <controls:LabeledPicker Label="Glue Type" 
+                                                    ItemsSource="{Binding GlueTypeOptions}" 
+                                                    SelectedItem="{Binding GlueType}"
+                                                    Placeholder="PVA" />
+                        </VerticalStackLayout>
+                    </controls:CardView>
+
+                    <controls:CardView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="CLEARANCES (mm)" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+                                <controls:LabeledEntry Grid.Row="0" Grid.Column="0" 
+                                                       Label="Door Gap" 
+                                                       Text="{Binding DoorGap, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="2" />
+                                <controls:LabeledEntry Grid.Row="0" Grid.Column="1" 
+                                                       Label="Drawer Gap" 
+                                                       Text="{Binding DrawerGap, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="2" />
+                                <controls:LabeledEntry Grid.Row="1" Grid.Column="0" 
+                                                       Label="Hinge Clearance" 
+                                                       Text="{Binding HingeClearance, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="3" />
+                                <controls:LabeledEntry Grid.Row="1" Grid.Column="1" 
+                                                       Label="Filler Width" 
+                                                       Text="{Binding FillerWidth, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="50" />
+                                <controls:LabeledEntry Grid.Row="2" Grid.Column="0" 
+                                                       Label="Toe Kick Height" 
+                                                       Text="{Binding ToeKickHeight, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="100" />
+                                <controls:LabeledEntry Grid.Row="2" Grid.Column="1" 
+                                                       Label="Toe Kick Depth" 
+                                                       Text="{Binding ToeKickDepth, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="50" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </controls:CardView>
+                </VerticalStackLayout>
+
+                <!-- Step 2: Materials -->
+                <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=2}">
+                    <controls:CardView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="DEFAULT MATERIALS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <controls:LabeledEntry Grid.Column="0" 
+                                                       Label="Board Thickness (mm)" 
+                                                       Text="{Binding DefaultBoardThickness, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="18" />
+                                <controls:LabeledEntry Grid.Column="1" 
+                                                       Label="Edge Band Thickness (mm)" 
+                                                       Text="{Binding EdgeBandThickness, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="1" />
+                            </Grid>
+                            <controls:LabeledPicker Label="Grain Direction" 
+                                                    ItemsSource="{Binding GrainDirectionOptions}" 
+                                                    SelectedItem="{Binding GrainDirection}"
+                                                    Placeholder="Along Height" />
+                        </VerticalStackLayout>
+                    </controls:CardView>
+                </VerticalStackLayout>
+
+                <!-- Step 3: Cabinet Types -->
+                <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=3}">
+                    <controls:CardView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="ENABLED CABINET TYPES" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="12">
+                                <HorizontalStackLayout Grid.Row="0" Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                                    <CheckBox IsChecked="{Binding EnableBaseCabinets}" Color="#E5A93C" />
+                                    <Label Text="Base Cabinets" FontSize="14" TextColor="#E6EDF3" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Grid.Row="0" Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                                    <CheckBox IsChecked="{Binding EnableWallCabinets}" Color="#E5A93C" />
+                                    <Label Text="Wall Cabinets" FontSize="14" TextColor="#E6EDF3" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Grid.Row="1" Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                                    <CheckBox IsChecked="{Binding EnableTallCabinets}" Color="#E5A93C" />
+                                    <Label Text="Tall Cabinets" FontSize="14" TextColor="#E6EDF3" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Grid.Row="1" Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                                    <CheckBox IsChecked="{Binding EnableCornerCabinets}" Color="#E5A93C" />
+                                    <Label Text="Corner Cabinets" FontSize="14" TextColor="#E6EDF3" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </controls:CardView>
+
+                    <controls:CardView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="STANDARD SIZES" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <controls:LabeledEntry Label="Standard Widths (mm, comma-separated)" 
+                                                   Text="{Binding StandardWidths, Mode=TwoWay}" 
+                                                   Placeholder="150,200,300,400,450,500,600,800,900,1000,1200" />
+                        </VerticalStackLayout>
+                    </controls:CardView>
+
+                    <controls:CardView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="MAXIMUM DIMENSIONS (mm)" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                                <controls:LabeledEntry Grid.Column="0" 
+                                                       Label="Max Width" 
+                                                       Text="{Binding MaxCabinetWidth, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="1200" />
+                                <controls:LabeledEntry Grid.Column="1" 
+                                                       Label="Max Height" 
+                                                       Text="{Binding MaxCabinetHeight, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="2400" />
+                                <controls:LabeledEntry Grid.Column="2" 
+                                                       Label="Max Depth" 
+                                                       Text="{Binding MaxCabinetDepth, Mode=TwoWay}" 
+                                                       Keyboard="Numeric"
+                                                       Placeholder="600" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </controls:CardView>
+                </VerticalStackLayout>
+
+                <!-- Step 4: Hardware -->
+                <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=4}">
+                    <controls:CardView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="HARDWARE SELECTION" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="12">
+                                <controls:LabeledPicker Grid.Row="0" Grid.Column="0" 
+                                                        Label="Hinge Type" 
+                                                        ItemsSource="{Binding HingeTypeOptions}" 
+                                                        SelectedItem="{Binding HingeType}"
+                                                        Placeholder="Concealed 110°" />
+                                <controls:LabeledPicker Grid.Row="0" Grid.Column="1" 
+                                                        Label="Drawer Slide Type" 
+                                                        ItemsSource="{Binding DrawerSlideOptions}" 
+                                                        SelectedItem="{Binding DrawerSlideType}"
+                                                        Placeholder="Undermount" />
+                                <controls:LabeledPicker Grid.Row="1" Grid.Column="0" 
+                                                        Label="Handle Style" 
+                                                        ItemsSource="{Binding HandleStyleOptions}" 
+                                                        SelectedItem="{Binding HandleStyle}"
+                                                        Placeholder="Bar Handle" />
+                                <controls:LabeledPicker Grid.Row="1" Grid.Column="1" 
+                                                        Label="Shelf Pin Type" 
+                                                        ItemsSource="{Binding ShelfPinOptions}" 
+                                                        SelectedItem="{Binding ShelfPinType}"
+                                                        Placeholder="Metal" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </controls:CardView>
+                </VerticalStackLayout>
+
+                <!-- Step 5: Naming & Export -->
+                <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=5}">
+                    <controls:CardView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="NAMING CONVENTIONS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <controls:LabeledEntry Label="Project Prefix" 
+                                                   Text="{Binding ProjectPrefix, Mode=TwoWay}" 
+                                                   Placeholder="PRJ" />
+                            <controls:LabeledEntry Label="Cabinet Code Format" 
+                                                   Text="{Binding CabinetCodeFormat, Mode=TwoWay}" 
+                                                   Placeholder="type x width x height" />
+                            <controls:LabeledEntry Label="Component Code Format" 
+                                                   Text="{Binding ComponentCodeFormat, Mode=TwoWay}" 
+                                                   Placeholder="cabinet-componentTypeNN" />
+                        </VerticalStackLayout>
+                    </controls:CardView>
+
+                    <controls:CardView>
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="EXPORT SETTINGS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <controls:LabeledEntry Label="CSV Columns (comma-separated)" 
+                                                   Text="{Binding CsvColumns, Mode=TwoWay}" 
+                                                   Placeholder="PartId,Name,Type,Width,Height,Depth,Quantity,Material..." />
+                            <controls:LabeledEntry Label="DXF Layers (LAYER=color, comma-separated)" 
+                                                   Text="{Binding DxfLayers, Mode=TwoWay}" 
+                                                   Placeholder="OUTLINE=1,DIMENSIONS=2,TEXT=3,HATCH=4..." />
+                            <controls:LabeledEntry Label="JSON Schema Version" 
+                                                   Text="{Binding JsonSchemaVersion, Mode=TwoWay}" 
+                                                   Placeholder="1.0" />
+                        </VerticalStackLayout>
+                    </controls:CardView>
+                </VerticalStackLayout>
+
+                <!-- Status Message -->
+                <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmptyConverter}}" 
+                        BackgroundColor="#1E2530" 
+                        Stroke="#E5A93C" 
+                        StrokeThickness="1" 
+                        Padding="12,8">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="4" />
+                    </Border.StrokeShape>
+                    <Label Text="{Binding StatusMessage}" FontSize="13" TextColor="#E5A93C" />
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Bottom Navigation -->
+        <Border Grid.Row="2" Padding="20,16,20,24" BackgroundColor="#12161B">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                <Button Grid.Column="0" 
+                        Text="← Back" 
+                        Command="{Binding GoBackCommand}" 
+                        IsEnabled="{Binding CanGoBack}"
+                        BackgroundColor="#24303F" 
+                        TextColor="#E6EDF3" 
+                        FontSize="13" 
+                        FontAttributes="Bold"
+                        HeightRequest="44"
+                        Padding="16,0" />
+
+                <Button Grid.Column="1" 
+                        Text="{Binding IsLastStep, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Finish|Next'}" 
+                        Command="{Binding GoNextCommand}" 
+                        IsEnabled="{Binding CanGoNext}"
+                        BackgroundColor="#E5A93C" 
+                        TextColor="#12161B" 
+                        FontSize="13" 
+                        FontAttributes="Bold"
+                        HeightRequest="44"
+                        Padding="24,0" />
+
+                <ActivityIndicator Grid.Column="2" 
+                                   IsRunning="{Binding IsBusy}" 
+                                   Color="#E5A93C" 
+                                   WidthRequest="24" 
+                                   HeightRequest="24"
+                                   VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Busy Overlay -->
+        <Grid IsVisible="{Binding IsBusy}" BackgroundColor="#8012161B" Grid.RowSpan="3" ZIndex="100">
+            <VerticalStackLayout Spacing="16" HorizontalOptions="Center" VerticalOptions="Center">
+                <ActivityIndicator IsRunning="True" Color="#E5A93C" WidthRequest="48" HeightRequest="48" />
+                <Label Text="{Binding StatusMessage}" FontSize="14" TextColor="#E6EDF3" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>
+
+
+

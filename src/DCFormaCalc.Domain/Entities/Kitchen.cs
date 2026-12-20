@@ -39,6 +39,9 @@ public sealed class Kitchen : BaseEntity, IOwnedEntity
         WidthMm = widthMm;
         DepthMm = depthMm;
         HeightMm = heightMm;
+        PlinthHeightMm = 100;
+        WorktopThicknessMm = 38;
+        WorktopOverhangMm = 20;
         Walls = [];
         Openings = [];
     }
@@ -63,6 +66,21 @@ public sealed class Kitchen : BaseEntity, IOwnedEntity
     /// Room height (Z-axis) in millimeters.
     /// </summary>
     public int HeightMm { get; private set; }
+
+    /// <summary>
+    /// Plinth/kickboard height in millimeters.
+    /// </summary>
+    public int PlinthHeightMm { get; private set; } = 100;
+
+    /// <summary>
+    /// Worktop thickness in millimeters.
+    /// </summary>
+    public int WorktopThicknessMm { get; private set; } = 38;
+
+    /// <summary>
+    /// Worktop overhang in millimeters.
+    /// </summary>
+    public int WorktopOverhangMm { get; private set; } = 20;
 
     /// <summary>
     /// Wall segments defining the room perimeter (for non-rectangular rooms).

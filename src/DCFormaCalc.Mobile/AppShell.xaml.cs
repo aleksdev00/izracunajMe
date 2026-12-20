@@ -8,5 +8,7 @@ public partial class AppShell : Shell
     {
         InitializeComponent();
         Routing.RegisterRoute(nameof(ProjectDetailPage), typeof(ProjectDetailPage));
+        Routing.RegisterRoute(nameof(BlueprintPage), typeof(BlueprintPage));
+        Routing.RegisterRoute(nameof(CutListPage), typeof(CutListPage));
     }
 }

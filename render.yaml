@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: dcformacalc-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Jwt__Issuer
+        value: DCFormaCalc.API
+      - key: Jwt__Audience
+        value: DCFormaCalc.Mobile
+      - key: Jwt__SigningKey
+        sync: false
+      - key: Jwt__AccessTokenExpirationMinutes
+        value: "60"

@@ -11,7 +11,7 @@ public sealed class ApiSettings
 {
     public string BaseUrl { get; set; } = "http://10.0.2.2:5200";
 
-    public int TimeoutSeconds { get; set; } = 10;
+    public int TimeoutSeconds { get; set; } = 30;
 
     public static ApiSettings Load()
     {
@@ -36,7 +36,8 @@ public sealed class ApiSettings
                         new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
                     if (parsed is not null && !string.IsNullOrWhiteSpace(parsed.BaseUrl) &&
-                        !parsed.BaseUrl.Contains("YOUR_LAN_IP"))
+                        !parsed.BaseUrl.Contains("YOUR_LAN_IP", StringComparison.OrdinalIgnoreCase) &&
+                        !parsed.BaseUrl.Contains("YOUR_API_URL", StringComparison.OrdinalIgnoreCase))
                     {
                         return parsed;
                     }
