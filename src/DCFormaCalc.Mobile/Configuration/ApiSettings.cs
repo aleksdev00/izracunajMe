@@ -11,7 +11,7 @@ public sealed class ApiSettings
 {
     public string BaseUrl { get; set; } = "http://10.0.2.2:5200";
 
-    public int TimeoutSeconds { get; set; } = 30;
+    public int TimeoutSeconds { get; set; } = 90;
 
     public static ApiSettings Load()
     {
