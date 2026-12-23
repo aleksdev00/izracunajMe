@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:DCFormaCalc.Mobile.ViewModels"
+             xmlns:models="clr-namespace:DCFormaCalc.Mobile.Models"
              xmlns:converters="clr-namespace:DCFormaCalc.Mobile.Converters"
              x:Class="DCFormaCalc.Mobile.Views.CutListPage"
              x:DataType="viewmodels:CutListViewModel"
@@ -110,7 +111,7 @@
                                        SelectionMode="None"
                                        VerticalOptions="Fill">
                             <CollectionView.ItemTemplate>
-                                <DataTemplate>
+                                <DataTemplate x:DataType="models:CutListItemDto">
                                     <Grid ColumnDefinitions="2*,2*,*,*,*,*,*,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="4" Padding="8,4">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
@@ -148,7 +149,7 @@
                         </Grid>
                         <CollectionView ItemsSource="{Binding CutList.Summary.ByMaterial}" SelectionMode="None">
                             <CollectionView.ItemTemplate>
-                                <DataTemplate>
+                                <DataTemplate x:DataType="models:MaterialSummaryDto">
                                     <Grid ColumnDefinitions="2*,*,*,*" ColumnSpacing="8" Padding="8,4">
                                         <Label Grid.Column="0" Text="{Binding MaterialCode}" FontSize="11" TextColor="{DynamicResource OnSurface}" />
                                         <Label Grid.Column="1" Text="{Binding PartCount}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
@@ -192,8 +193,8 @@
             <Color x:Key="OnSurfaceVariant">#666666</Color>
             <Color x:Key="SurfaceContainer">#EEEEEE</Color>
             <Color x:Key="Outline">#DDDDDD</Color>
-            <Color x:Key="Primary">#1F6FEB</Color>
-            <Color x:Key="Secondary">#0369A1</Color>
+            <Color x:Key="Primary">#FFD700</Color>
+            <Color x:Key="Secondary">#B8860B</Color>
             <Color x:Key="Tertiary">#166534</Color>
             <Color x:Key="Error">#DC2626</Color>
             <Color x:Key="OnSurface">#1F1F1F</Color>
