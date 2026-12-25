@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:DCFormaCalc.Mobile.ViewModels"
@@ -7,7 +7,8 @@
              x:Class="DCFormaCalc.Mobile.Views.CutListPage"
              x:DataType="viewmodels:CutListViewModel"
              Title="{Binding CutList.KitchenName, StringFormat='Cut List: {0}', FallbackValue='Cut List'}"
-             Shell.NavBarIsVisible="True">
+             Shell.NavBarIsVisible="True"
+             BackgroundColor="{StaticResource Background}">
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Export"
@@ -19,27 +20,27 @@
                      Priority="1" Order="Primary" />
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8" BackgroundColor="{StaticResource Background}">
         <!-- Status bar -->
-        <Border Grid.Row="0" Padding="12,8" BackgroundColor="{DynamicResource SurfaceVariant}" Stroke="{DynamicResource Outline}" StrokeThickness="1" Margin="12,12,12,0">
-            <Label Text="{Binding StatusMessage}" FontSize="14" TextColor="{DynamicResource OnSurfaceVariant}" />
+        <Border Grid.Row="0" Padding="12,8" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Outline}" StrokeThickness="1" Margin="12,12,12,0">
+            <Label Text="{Binding StatusMessage}" FontSize="14" TextColor="{StaticResource OnSurfaceMuted}" />
         </Border>
 
         <!-- Options -->
-        <Border Grid.Row="1" Padding="12" BackgroundColor="{DynamicResource SurfaceContainer}" Stroke="{DynamicResource Outline}" StrokeThickness="1" Margin="12,0">
+        <Border Grid.Row="1" Padding="12" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Outline}" StrokeThickness="1" Margin="12,0">
             <VerticalStackLayout Spacing="12">
                 <HorizontalStackLayout Spacing="16">
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="OPTIMIZATION" FontSize="10" CharacterSpacing="1.1" TextColor="{DynamicResource OnSurfaceVariant}" />
+                        <Label Text="OPTIMIZATION" Style="{StaticResource MicroLabelStyle}" />
                         <Picker ItemsSource="{Binding OptimizationLevels}"
                                 SelectedItem="{Binding SelectedOptimizationOption, Mode=TwoWay}"
                                 Title="Select optimization"
                                 ItemDisplayBinding="{Binding Name}"
                                 WidthRequest="180" />
                     </VerticalStackLayout>
-                    
+
                     <VerticalStackLayout Spacing="4">
-                        <Label Text="EXPORT FORMAT" FontSize="10" CharacterSpacing="1.1" TextColor="{DynamicResource OnSurfaceVariant}" />
+                        <Label Text="EXPORT FORMAT" Style="{StaticResource MicroLabelStyle}" />
                         <Picker ItemsSource="{Binding ExportFormats}"
                                 SelectedItem="{Binding SelectedFormatOption, Mode=TwoWay}"
                                 Title="Select format"
@@ -54,32 +55,32 @@
         <ScrollView Grid.Row="2" Margin="12,0">
             <VerticalStackLayout Spacing="8">
                 <!-- Summary Cards -->
-                <Border IsVisible="{Binding CutList, Converter={StaticResource NotNullConverter}}" Padding="12" BackgroundColor="{DynamicResource SurfaceContainer}" Stroke="{DynamicResource Outline}" StrokeThickness="1">
+                <Border IsVisible="{Binding CutList, Converter={StaticResource NotNullConverter}}" Padding="12" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Outline}" StrokeThickness="1">
                     <VerticalStackLayout Spacing="8">
-                        <Label Text="SUMMARY" FontSize="10" CharacterSpacing="1.1" TextColor="{DynamicResource OnSurfaceVariant}" />
+                        <Label Text="SUMMARY" Style="{StaticResource MicroLabelStyle}" />
                         <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
-                            <Border BackgroundColor="{DynamicResource Primary}" Padding="12" StrokeShape="RoundRectangle 8">
+                            <Border BackgroundColor="{StaticResource AkodoPurple}" Padding="12" StrokeShape="RoundRectangle 8">
                                 <VerticalStackLayout>
-                                    <Label Text="Total Parts" FontSize="10" TextColor="White" Opacity="0.8" />
-                                    <Label Text="{Binding CutList.Summary.TotalParts}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                                    <Label Text="Total Parts" FontSize="10" TextColor="{StaticResource OnPrimary}" Opacity="0.8" />
+                                    <Label Text="{Binding CutList.Summary.TotalParts}" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" HorizontalOptions="Center" />
                                 </VerticalStackLayout>
                             </Border>
-                            <Border BackgroundColor="{DynamicResource Secondary}" Padding="12" StrokeShape="RoundRectangle 8">
+                            <Border BackgroundColor="{StaticResource AkodoPurpleDeep}" Padding="12" StrokeShape="RoundRectangle 8">
                                 <VerticalStackLayout>
-                                    <Label Text="Sheets Est." FontSize="10" TextColor="White" Opacity="0.8" />
-                                    <Label Text="{Binding CutList.Summary.TotalSheetsEstimated}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                                    <Label Text="Sheets Est." FontSize="10" TextColor="{StaticResource OnPrimary}" Opacity="0.8" />
+                                    <Label Text="{Binding CutList.Summary.TotalSheetsEstimated}" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" HorizontalOptions="Center" />
                                 </VerticalStackLayout>
                             </Border>
-                            <Border BackgroundColor="{DynamicResource Tertiary}" Padding="12" StrokeShape="RoundRectangle 8">
+                            <Border BackgroundColor="{StaticResource AkodoPurpleSoft}" Padding="12" StrokeShape="RoundRectangle 8">
                                 <VerticalStackLayout>
-                                    <Label Text="Area (m²)" FontSize="10" TextColor="White" Opacity="0.8" />
-                                    <Label Text="{Binding CutList.Summary.TotalAreaM2, StringFormat='{0:F2}'}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                                    <Label Text="Area (m²)" FontSize="10" TextColor="{StaticResource Background}" Opacity="0.8" />
+                                    <Label Text="{Binding CutList.Summary.TotalAreaM2, StringFormat='{0:F2}'}" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource Background}" HorizontalOptions="Center" />
                                 </VerticalStackLayout>
                             </Border>
-                            <Border BackgroundColor="{DynamicResource Error}" Padding="12" StrokeShape="RoundRectangle 8">
+                            <Border BackgroundColor="{StaticResource Error}" Padding="12" StrokeShape="RoundRectangle 8">
                                 <VerticalStackLayout>
-                                    <Label Text="Edgebanding (m)" FontSize="10" TextColor="White" Opacity="0.8" />
-                                    <Label Text="{Binding CutList.Summary.TotalLinearMetersEdgebanding, StringFormat='{0:F1}'}" FontSize="24" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                                    <Label Text="Edgebanding (m)" FontSize="10" TextColor="{StaticResource OnPrimary}" Opacity="0.8" />
+                                    <Label Text="{Binding CutList.Summary.TotalLinearMetersEdgebanding, StringFormat='{0:F1}'}" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" HorizontalOptions="Center" />
                                 </VerticalStackLayout>
                             </Border>
                         </Grid>
@@ -87,27 +88,27 @@
                 </Border>
 
                 <!-- Parts Table -->
-                <Border IsVisible="{Binding CutList, Converter={StaticResource NotNullConverter}}" Padding="8" BackgroundColor="{DynamicResource SurfaceContainer}" Stroke="{DynamicResource Outline}" StrokeThickness="1">
+                <Border IsVisible="{Binding CutList, Converter={StaticResource NotNullConverter}}" Padding="8" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Outline}" StrokeThickness="1">
                     <VerticalStackLayout Spacing="0">
                         <!-- Header -->
-                        <Grid ColumnDefinitions="2*,2*,*,*,*,*,*,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="4" BackgroundColor="{DynamicResource Primary}">
-                            <Label Text="CABINET" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" />
-                            <Label Text="COMPONENT" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" />
-                            <Label Text="TYPE" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" HorizontalTextAlignment="Center" />
-                            <Label Text="W" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" HorizontalTextAlignment="Center" />
-                            <Label Text="H" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" HorizontalTextAlignment="Center" />
-                            <Label Text="D" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" HorizontalTextAlignment="Center" />
-                            <Label Text="QTY" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" HorizontalTextAlignment="Center" />
-                            <Label Text="GRAIN" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" HorizontalTextAlignment="Center" />
-                            <Label Text="MATERIAL" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" />
-                            <Label Text="DRILL" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" HorizontalTextAlignment="Center" />
-                            <Label Text="EDGE" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" HorizontalTextAlignment="Center" />
-                            <Label Text="DADO" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" HorizontalTextAlignment="Center" />
-                            <Label Text="CUT" FontSize="10" FontAttributes="Bold" TextColor="White" Padding="8,4" HorizontalTextAlignment="Center" />
+                        <Grid ColumnDefinitions="2*,2*,*,*,*,*,*,Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="4" BackgroundColor="{StaticResource AkodoPurple}">
+                            <Label Text="CABINET" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" />
+                            <Label Text="COMPONENT" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" />
+                            <Label Text="TYPE" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" HorizontalTextAlignment="Center" />
+                            <Label Text="W" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" HorizontalTextAlignment="Center" />
+                            <Label Text="H" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" HorizontalTextAlignment="Center" />
+                            <Label Text="D" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" HorizontalTextAlignment="Center" />
+                            <Label Text="QTY" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" HorizontalTextAlignment="Center" />
+                            <Label Text="GRAIN" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" HorizontalTextAlignment="Center" />
+                            <Label Text="MATERIAL" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" />
+                            <Label Text="DRILL" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" HorizontalTextAlignment="Center" />
+                            <Label Text="EDGE" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" HorizontalTextAlignment="Center" />
+                            <Label Text="DADO" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" HorizontalTextAlignment="Center" />
+                            <Label Text="CUT" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnPrimary}" Padding="8,4" HorizontalTextAlignment="Center" />
                         </Grid>
 
                         <!-- Rows -->
-                        <CollectionView ItemsSource="{Binding CutList.Items}" 
+                        <CollectionView ItemsSource="{Binding CutList.Items}"
                                        SelectionMode="None"
                                        VerticalOptions="Fill">
                             <CollectionView.ItemTemplate>
@@ -116,20 +117,20 @@
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
-                                        
-                                        <Label Grid.Column="0" Text="{Binding CabinetName}" FontSize="11" TextColor="{DynamicResource OnSurface}" LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="1" Text="{Binding ComponentName}" FontSize="11" TextColor="{DynamicResource OnSurface}" LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="2" Text="{Binding ComponentType}" FontSize="10" TextColor="{DynamicResource OnSurfaceVariant}" HorizontalTextAlignment="Center" />
-                                        <Label Grid.Column="3" Text="{Binding WidthMm}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
-                                        <Label Grid.Column="4" Text="{Binding HeightMm}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
-                                        <Label Grid.Column="5" Text="{Binding DepthMm}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
-                                        <Label Grid.Column="6" Text="{Binding Quantity}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
-                                        <Label Grid.Column="7" Text="{Binding GrainDirection}" FontSize="10" TextColor="{DynamicResource OnSurfaceVariant}" HorizontalTextAlignment="Center" />
-                                        <Label Grid.Column="8" Text="{Binding MaterialCode}" FontSize="10" TextColor="{DynamicResource OnSurfaceVariant}" LineBreakMode="TailTruncation" />
-                                        <Label Grid.Column="9" Text="{Binding Machining[0].DrillHoleCount}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
-                                        <Label Grid.Column="10" Text="{Binding Machining[0].EdgebandingEdgeCount}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
-                                        <Label Grid.Column="11" Text="{Binding Machining[0].DadoCutCount}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
-                                        <Label Grid.Column="12" Text="{Binding Machining[0].CutoutCount}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
+
+                                        <Label Grid.Column="0" Text="{Binding CabinetName}" FontSize="11" TextColor="{StaticResource OnSurface}" LineBreakMode="TailTruncation" />
+                                        <Label Grid.Column="1" Text="{Binding ComponentName}" FontSize="11" TextColor="{StaticResource OnSurface}" LineBreakMode="TailTruncation" />
+                                        <Label Grid.Column="2" Text="{Binding ComponentType}" FontSize="10" TextColor="{StaticResource OnSurfaceMuted}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="3" Text="{Binding WidthMm}" FontSize="11" TextColor="{StaticResource OnSurface}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="4" Text="{Binding HeightMm}" FontSize="11" TextColor="{StaticResource OnSurface}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="5" Text="{Binding DepthMm}" FontSize="11" TextColor="{StaticResource OnSurface}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="6" Text="{Binding Quantity}" FontSize="11" TextColor="{StaticResource OnSurface}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="7" Text="{Binding GrainDirection}" FontSize="10" TextColor="{StaticResource OnSurfaceMuted}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="8" Text="{Binding MaterialCode}" FontSize="10" TextColor="{StaticResource OnSurfaceMuted}" LineBreakMode="TailTruncation" />
+                                        <Label Grid.Column="9" Text="{Binding Machining[0].DrillHoleCount}" FontSize="11" TextColor="{StaticResource OnSurface}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="10" Text="{Binding Machining[0].EdgebandingEdgeCount}" FontSize="11" TextColor="{StaticResource OnSurface}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="11" Text="{Binding Machining[0].DadoCutCount}" FontSize="11" TextColor="{StaticResource OnSurface}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="12" Text="{Binding Machining[0].CutoutCount}" FontSize="11" TextColor="{StaticResource OnSurface}" HorizontalTextAlignment="Center" />
                                     </Grid>
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>
@@ -138,23 +139,23 @@
                 </Border>
 
                 <!-- By Material -->
-                <Border IsVisible="{Binding CutList, Converter={StaticResource NotNullConverter}}" Padding="12" BackgroundColor="{DynamicResource SurfaceContainer}" Stroke="{DynamicResource Outline}" StrokeThickness="1" Margin="0,8,0,0">
+                <Border IsVisible="{Binding CutList, Converter={StaticResource NotNullConverter}}" Padding="12" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Outline}" StrokeThickness="1" Margin="0,8,0,0">
                     <VerticalStackLayout Spacing="8">
-                        <Label Text="BY MATERIAL" FontSize="10" CharacterSpacing="1.1" TextColor="{DynamicResource OnSurfaceVariant}" />
+                        <Label Text="BY MATERIAL" Style="{StaticResource MicroLabelStyle}" />
                         <Grid ColumnDefinitions="2*,*,*,*" ColumnSpacing="8">
-                            <Label Text="MATERIAL" FontSize="10" FontAttributes="Bold" TextColor="{DynamicResource OnSurfaceVariant}" />
-                            <Label Text="PARTS" FontSize="10" FontAttributes="Bold" TextColor="{DynamicResource OnSurfaceVariant}" HorizontalTextAlignment="Center" />
-                            <Label Text="AREA (m²)" FontSize="10" FontAttributes="Bold" TextColor="{DynamicResource OnSurfaceVariant}" HorizontalTextAlignment="Center" />
-                            <Label Text="SHEETS" FontSize="10" FontAttributes="Bold" TextColor="{DynamicResource OnSurfaceVariant}" HorizontalTextAlignment="Center" />
+                            <Label Text="MATERIAL" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
+                            <Label Text="PARTS" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" HorizontalTextAlignment="Center" />
+                            <Label Text="AREA (m²)" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" HorizontalTextAlignment="Center" />
+                            <Label Text="SHEETS" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" HorizontalTextAlignment="Center" />
                         </Grid>
                         <CollectionView ItemsSource="{Binding CutList.Summary.ByMaterial}" SelectionMode="None">
                             <CollectionView.ItemTemplate>
                                 <DataTemplate x:DataType="models:MaterialSummaryDto">
                                     <Grid ColumnDefinitions="2*,*,*,*" ColumnSpacing="8" Padding="8,4">
-                                        <Label Grid.Column="0" Text="{Binding MaterialCode}" FontSize="11" TextColor="{DynamicResource OnSurface}" />
-                                        <Label Grid.Column="1" Text="{Binding PartCount}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
-                                        <Label Grid.Column="2" Text="{Binding AreaM2, StringFormat='{0:F2}'}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
-                                        <Label Grid.Column="3" Text="{Binding SheetsEstimated}" FontSize="11" TextColor="{DynamicResource OnSurface}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="0" Text="{Binding MaterialCode}" FontSize="11" TextColor="{StaticResource OnSurface}" />
+                                        <Label Grid.Column="1" Text="{Binding PartCount}" FontSize="11" TextColor="{StaticResource OnSurface}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="2" Text="{Binding AreaM2, StringFormat='{0:F2}'}" FontSize="11" TextColor="{StaticResource OnSurface}" HorizontalTextAlignment="Center" />
+                                        <Label Grid.Column="3" Text="{Binding SheetsEstimated}" FontSize="11" TextColor="{StaticResource OnSurface}" HorizontalTextAlignment="Center" />
                                     </Grid>
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>
@@ -165,39 +166,22 @@
         </ScrollView>
 
         <!-- Empty state -->
-        <VerticalStackLayout Grid.Row="2" IsVisible="{Binding CutList, Converter={StaticResource NullConverter}}" 
+        <VerticalStackLayout Grid.Row="2" IsVisible="{Binding CutList, Converter={StaticResource NullConverter}}"
                             VerticalOptions="Center" HorizontalOptions="Center" Spacing="16" Margin="24">
-            <Label Text="📋" FontSize="48" HorizontalOptions="Center" />
-            <Label Text="No cut list generated" FontSize="18" FontAttributes="Bold" TextColor="{DynamicResource OnSurface}" HorizontalOptions="Center" />
-            <Label Text="Tap Refresh to generate a cut list for this kitchen" FontSize="14" TextColor="{DynamicResource OnSurfaceVariant}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
-            <Button Text="Generate Cut List" Command="{Binding RefreshCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" BackgroundColor="{DynamicResource Primary}" TextColor="White" CornerRadius="8" Padding="24,12" />
+            <Label Text="No cut list generated" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource OnSurface}" HorizontalOptions="Center" />
+            <Label Text="Tap Refresh to generate a cut list for this kitchen" Style="{StaticResource MutedTextStyle}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+            <Button Text="Generate Cut List" Command="{Binding RefreshCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" Style="{StaticResource PrimaryButtonStyle}" HorizontalOptions="Center" />
         </VerticalStackLayout>
 
         <!-- Bottom bar -->
-        <Border Grid.Row="3" Padding="12" BackgroundColor="{DynamicResource SurfaceContainer}" Stroke="{DynamicResource Outline}" StrokeThickness="1" Margin="12,0,12,12">
+        <Border Grid.Row="3" Padding="12" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Outline}" StrokeThickness="1" Margin="12,0,12,12">
             <HorizontalStackLayout Spacing="12">
                 <Button Text="Export Cut List"
                         Command="{Binding ExportCommand}"
                         IsEnabled="{Binding CutList, Converter={StaticResource NotNullConverter}}"
-                        BackgroundColor="{DynamicResource Primary}"
-                        TextColor="White"
-                        FontAttributes="Bold"
+                        Style="{StaticResource PrimaryButtonStyle}"
                         HorizontalOptions="Fill" />
             </HorizontalStackLayout>
         </Border>
     </Grid>
-
-    <ContentPage.Resources>
-        <ResourceDictionary>
-            <Color x:Key="SurfaceVariant">#F5F5F5</Color>
-            <Color x:Key="OnSurfaceVariant">#666666</Color>
-            <Color x:Key="SurfaceContainer">#EEEEEE</Color>
-            <Color x:Key="Outline">#DDDDDD</Color>
-            <Color x:Key="Primary">#FFD700</Color>
-            <Color x:Key="Secondary">#B8860B</Color>
-            <Color x:Key="Tertiary">#166534</Color>
-            <Color x:Key="Error">#DC2626</Color>
-            <Color x:Key="OnSurface">#1F1F1F</Color>
-        </ResourceDictionary>
-    </ContentPage.Resources>
 </ContentPage>

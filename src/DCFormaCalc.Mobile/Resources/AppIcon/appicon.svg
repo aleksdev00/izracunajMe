@@ -1,3 +1,17 @@
-<svg width="456" height="456" viewBox="0 0 456 456" xmlns="http://www.w3.org/2000/svg">
-  <rect x="0" y="0" width="456" height="456" fill="#12161B"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="456" height="456" viewBox="0 0 456 456" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="akodoBg" x1="0" y1="0" x2="456" y2="456" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C3AED"/>
+      <stop offset="0.52" stop-color="#6D28D9"/>
+      <stop offset="1" stop-color="#4C1D95"/>
+    </linearGradient>
+    <radialGradient id="akodoHighlight" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse"
+                    gradientTransform="translate(110 86) rotate(42) scale(340)">
+      <stop offset="0" stop-color="#A78BFA" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#6D28D9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="456" height="456" fill="url(#akodoBg)"/>
+  <rect width="456" height="456" fill="url(#akodoHighlight)"/>
 </svg>

@@ -6,38 +6,38 @@
              x:Class="DCFormaCalc.Mobile.Views.OnboardingPage"
              x:DataType="vm:OnboardingViewModel"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="#12161B">
+             BackgroundColor="{StaticResource Background}">
 
     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="0">
         <!-- Top Bar -->
-        <Border Grid.Row="0" Padding="20,28,20,16" BackgroundColor="#12161B">
+        <Border Grid.Row="0" Padding="20,28,20,16" BackgroundColor="{StaticResource Background}">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <VerticalStackLayout Grid.Column="0" Spacing="4">
-                    <Label Text="SETUP WIZARD" FontSize="18" FontAttributes="Bold" CharacterSpacing="1.4" TextColor="#E6EDF3" />
-                    <Label Text="{Binding ProgressText}" FontSize="12" CharacterSpacing="1.2" TextColor="#8B96A5" />
+                    <Label Text="SETUP WIZARD" FontSize="18" FontAttributes="Bold" CharacterSpacing="1.4" TextColor="{StaticResource OnSurface}" />
+                    <Label Text="{Binding ProgressText}" FontSize="12" CharacterSpacing="1.2" TextColor="{StaticResource OnSurfaceMuted}" />
                 </VerticalStackLayout>
                 <Button Grid.Column="1" 
                         Text="Skip" 
                         Command="{Binding SkipCommand}"
                         BackgroundColor="Transparent" 
-                        TextColor="#8B96A5" 
+                        TextColor="{StaticResource OnSurfaceMuted}" 
                         FontSize="13" 
                         FontAttributes="Bold"
                         HeightRequest="36"
                         Padding="16,0"
                         CornerRadius="2"
-                        BorderColor="#2C3643"
+                        BorderColor="{StaticResource Outline}"
                         BorderWidth="1" />
             </Grid>
         </Border>
 
         <!-- Progress Bar -->
-        <Border Grid.Row="0" Margin="20,0,20,0" VerticalOptions="End" HeightRequest="3" BackgroundColor="#1E2530">
+        <Border Grid.Row="0" Margin="20,0,20,0" VerticalOptions="End" HeightRequest="3" BackgroundColor="{StaticResource SurfaceRaised}">
             <Grid>
-                <BoxView Color="#E5A93C" HorizontalOptions="Start" WidthRequest="{Binding ProgressFraction, Converter={StaticResource ProgressToWidthConverter}}">
+                <BoxView Color="{StaticResource AkodoPurple}" HorizontalOptions="Start" WidthRequest="{Binding ProgressFraction, Converter={StaticResource ProgressToWidthConverter}}">
                     <BoxView.Triggers>
                         <DataTrigger TargetType="BoxView" Binding="{Binding ProgressFraction}" Value="1">
-                            <Setter Property="Color" Value="#4CAF50" />
+                            <Setter Property="Color" Value="{StaticResource Success}" />
                         </DataTrigger>
                     </BoxView.Triggers>
                 </BoxView>
@@ -50,15 +50,15 @@
 
                 <!-- Step Header -->
                 <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                    <Border WidthRequest="40" HeightRequest="40" BackgroundColor="#1E2530" Stroke="#E5A93C" StrokeThickness="2">
+                    <Border WidthRequest="40" HeightRequest="40" BackgroundColor="{StaticResource SurfaceRaised}" Stroke="{StaticResource AkodoPurple}" StrokeThickness="2">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="20" />
                         </Border.StrokeShape>
                         <Label Text="{Binding CurrentStepIcon}" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
                     <VerticalStackLayout Spacing="2">
-                        <Label Text="{Binding CurrentStepTitle}" FontSize="20" FontAttributes="Bold" CharacterSpacing="1.2" TextColor="#E6EDF3" />
-                        <Label Text="{Binding CurrentStepDescription}" FontSize="13" CharacterSpacing="1.1" TextColor="#8B96A5" />
+                        <Label Text="{Binding CurrentStepTitle}" FontSize="20" FontAttributes="Bold" CharacterSpacing="1.2" TextColor="{StaticResource OnSurface}" />
+                        <Label Text="{Binding CurrentStepDescription}" FontSize="13" CharacterSpacing="1.1" TextColor="{StaticResource OnSurfaceMuted}" />
                     </VerticalStackLayout>
                 </HorizontalStackLayout>
 
@@ -66,7 +66,7 @@
                 <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=0}">
                     <controls:CardView>
                         <VerticalStackLayout Spacing="16">
-                            <Label Text="MEASUREMENT UNITS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Label Text="MEASUREMENT UNITS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                                 <controls:LabeledPicker Grid.Column="0" 
                                                         Label="Primary Unit" 
@@ -88,7 +88,7 @@
 
                     <controls:CardView>
                         <VerticalStackLayout Spacing="16">
-                            <Label Text="CONSTRUCTION STANDARDS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Label Text="CONSTRUCTION STANDARDS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
                             <controls:LabeledPicker Label="Standard" 
                                                     ItemsSource="{Binding ConstructionStandardOptions}" 
                                                     SelectedItem="{Binding ConstructionStandard}"
@@ -105,7 +105,7 @@
                 <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=1}">
                     <controls:CardView>
                         <VerticalStackLayout Spacing="16">
-                            <Label Text="JOINERY METHOD" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Label Text="JOINERY METHOD" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
                             <controls:LabeledPicker Label="Primary Joinery" 
                                                     ItemsSource="{Binding JoineryOptions}" 
                                                     SelectedItem="{Binding PrimaryJoinery}"
@@ -123,7 +123,7 @@
 
                     <controls:CardView>
                         <VerticalStackLayout Spacing="16">
-                            <Label Text="CLEARANCES (mm)" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Label Text="CLEARANCES (mm)" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
                                 <controls:LabeledEntry Grid.Row="0" Grid.Column="0" 
                                                        Label="Door Gap" 
@@ -164,7 +164,7 @@
                 <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=2}">
                     <controls:CardView>
                         <VerticalStackLayout Spacing="16">
-                            <Label Text="DEFAULT MATERIALS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Label Text="DEFAULT MATERIALS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                                 <controls:LabeledEntry Grid.Column="0" 
                                                        Label="Board Thickness (mm)" 
@@ -189,23 +189,23 @@
                 <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=3}">
                     <controls:CardView>
                         <VerticalStackLayout Spacing="16">
-                            <Label Text="ENABLED CABINET TYPES" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Label Text="ENABLED CABINET TYPES" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="12">
                                 <HorizontalStackLayout Grid.Row="0" Grid.Column="0" Spacing="8" VerticalOptions="Center">
-                                    <CheckBox IsChecked="{Binding EnableBaseCabinets}" Color="#E5A93C" />
-                                    <Label Text="Base Cabinets" FontSize="14" TextColor="#E6EDF3" VerticalOptions="Center" />
+                                    <CheckBox IsChecked="{Binding EnableBaseCabinets}" Color="{StaticResource AkodoPurple}" />
+                                    <Label Text="Base Cabinets" FontSize="14" TextColor="{StaticResource OnSurface}" VerticalOptions="Center" />
                                 </HorizontalStackLayout>
                                 <HorizontalStackLayout Grid.Row="0" Grid.Column="1" Spacing="8" VerticalOptions="Center">
-                                    <CheckBox IsChecked="{Binding EnableWallCabinets}" Color="#E5A93C" />
-                                    <Label Text="Wall Cabinets" FontSize="14" TextColor="#E6EDF3" VerticalOptions="Center" />
+                                    <CheckBox IsChecked="{Binding EnableWallCabinets}" Color="{StaticResource AkodoPurple}" />
+                                    <Label Text="Wall Cabinets" FontSize="14" TextColor="{StaticResource OnSurface}" VerticalOptions="Center" />
                                 </HorizontalStackLayout>
                                 <HorizontalStackLayout Grid.Row="1" Grid.Column="0" Spacing="8" VerticalOptions="Center">
-                                    <CheckBox IsChecked="{Binding EnableTallCabinets}" Color="#E5A93C" />
-                                    <Label Text="Tall Cabinets" FontSize="14" TextColor="#E6EDF3" VerticalOptions="Center" />
+                                    <CheckBox IsChecked="{Binding EnableTallCabinets}" Color="{StaticResource AkodoPurple}" />
+                                    <Label Text="Tall Cabinets" FontSize="14" TextColor="{StaticResource OnSurface}" VerticalOptions="Center" />
                                 </HorizontalStackLayout>
                                 <HorizontalStackLayout Grid.Row="1" Grid.Column="1" Spacing="8" VerticalOptions="Center">
-                                    <CheckBox IsChecked="{Binding EnableCornerCabinets}" Color="#E5A93C" />
-                                    <Label Text="Corner Cabinets" FontSize="14" TextColor="#E6EDF3" VerticalOptions="Center" />
+                                    <CheckBox IsChecked="{Binding EnableCornerCabinets}" Color="{StaticResource AkodoPurple}" />
+                                    <Label Text="Corner Cabinets" FontSize="14" TextColor="{StaticResource OnSurface}" VerticalOptions="Center" />
                                 </HorizontalStackLayout>
                             </Grid>
                         </VerticalStackLayout>
@@ -213,7 +213,7 @@
 
                     <controls:CardView>
                         <VerticalStackLayout Spacing="16">
-                            <Label Text="STANDARD SIZES" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Label Text="STANDARD SIZES" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
                             <controls:LabeledEntry Label="Standard Widths (mm, comma-separated)" 
                                                    Text="{Binding StandardWidths, Mode=TwoWay}" 
                                                    Placeholder="150,200,300,400,450,500,600,800,900,1000,1200" />
@@ -222,7 +222,7 @@
 
                     <controls:CardView>
                         <VerticalStackLayout Spacing="16">
-                            <Label Text="MAXIMUM DIMENSIONS (mm)" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Label Text="MAXIMUM DIMENSIONS (mm)" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
                             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
                                 <controls:LabeledEntry Grid.Column="0" 
                                                        Label="Max Width" 
@@ -248,7 +248,7 @@
                 <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=4}">
                     <controls:CardView>
                         <VerticalStackLayout Spacing="16">
-                            <Label Text="HARDWARE SELECTION" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Label Text="HARDWARE SELECTION" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="12">
                                 <controls:LabeledPicker Grid.Row="0" Grid.Column="0" 
                                                         Label="Hinge Type" 
@@ -279,7 +279,7 @@
                 <VerticalStackLayout Spacing="16" IsVisible="{Binding CurrentStep, Converter={StaticResource IntEqualityConverter}, ConverterParameter=5}">
                     <controls:CardView>
                         <VerticalStackLayout Spacing="16">
-                            <Label Text="NAMING CONVENTIONS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Label Text="NAMING CONVENTIONS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
                             <controls:LabeledEntry Label="Project Prefix" 
                                                    Text="{Binding ProjectPrefix, Mode=TwoWay}" 
                                                    Placeholder="PRJ" />
@@ -294,7 +294,7 @@
 
                     <controls:CardView>
                         <VerticalStackLayout Spacing="16">
-                            <Label Text="EXPORT SETTINGS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="#8B96A5" />
+                            <Label Text="EXPORT SETTINGS" FontSize="11" CharacterSpacing="1.4" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceMuted}" />
                             <controls:LabeledEntry Label="CSV Columns (comma-separated)" 
                                                    Text="{Binding CsvColumns, Mode=TwoWay}" 
                                                    Placeholder="PartId,Name,Type,Width,Height,Depth,Quantity,Material..." />
@@ -310,28 +310,28 @@
 
                 <!-- Status Message -->
                 <Border IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmptyConverter}}" 
-                        BackgroundColor="#1E2530" 
-                        Stroke="#E5A93C" 
+                        BackgroundColor="{StaticResource SurfaceRaised}" 
+                        Stroke="{StaticResource AkodoPurple}" 
                         StrokeThickness="1" 
                         Padding="12,8">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="4" />
                     </Border.StrokeShape>
-                    <Label Text="{Binding StatusMessage}" FontSize="13" TextColor="#E5A93C" />
+                    <Label Text="{Binding StatusMessage}" FontSize="13" TextColor="{StaticResource AkodoPurple}" />
                 </Border>
 
             </VerticalStackLayout>
         </ScrollView>
 
         <!-- Bottom Navigation -->
-        <Border Grid.Row="2" Padding="20,16,20,24" BackgroundColor="#12161B">
+        <Border Grid.Row="2" Padding="20,16,20,24" BackgroundColor="{StaticResource Background}">
             <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                 <Button Grid.Column="0" 
                         Text="← Back" 
                         Command="{Binding GoBackCommand}" 
                         IsEnabled="{Binding CanGoBack}"
-                        BackgroundColor="#24303F" 
-                        TextColor="#E6EDF3" 
+                        BackgroundColor="{StaticResource SurfaceRaised}" 
+                        TextColor="{StaticResource OnSurface}" 
                         FontSize="13" 
                         FontAttributes="Bold"
                         HeightRequest="44"
@@ -341,8 +341,8 @@
                         Text="{Binding IsLastStep, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Finish|Next'}" 
                         Command="{Binding GoNextCommand}" 
                         IsEnabled="{Binding CanGoNext}"
-                        BackgroundColor="#E5A93C" 
-                        TextColor="#12161B" 
+                        BackgroundColor="{StaticResource AkodoPurple}" 
+                        TextColor="{StaticResource OnPrimary}" 
                         FontSize="13" 
                         FontAttributes="Bold"
                         HeightRequest="44"
@@ -350,18 +350,19 @@
 
                 <ActivityIndicator Grid.Column="2" 
                                    IsRunning="{Binding IsBusy}" 
-                                   Color="#E5A93C" 
+                                   Color="{StaticResource AkodoPurple}" 
                                    WidthRequest="24" 
                                    HeightRequest="24"
                                    VerticalOptions="Center" />
+            <Label Grid.Column="0" Grid.ColumnSpan="3" Text="Made by Akodo Agency" Style="{StaticResource BrandCreditStyle}" HorizontalOptions="Center" VerticalOptions="End" Margin="0,8,0,0" />
             </Grid>
         </Border>
 
         <!-- Busy Overlay -->
-        <Grid IsVisible="{Binding IsBusy}" BackgroundColor="#8012161B" Grid.RowSpan="3" ZIndex="100">
+        <Grid IsVisible="{Binding IsBusy}" BackgroundColor="{StaticResource Scrim}" Grid.RowSpan="3" ZIndex="100">
             <VerticalStackLayout Spacing="16" HorizontalOptions="Center" VerticalOptions="Center">
-                <ActivityIndicator IsRunning="True" Color="#E5A93C" WidthRequest="48" HeightRequest="48" />
-                <Label Text="{Binding StatusMessage}" FontSize="14" TextColor="#E6EDF3" HorizontalOptions="Center" />
+                <ActivityIndicator IsRunning="True" Color="{StaticResource AkodoPurple}" WidthRequest="48" HeightRequest="48" />
+                <Label Text="{Binding StatusMessage}" FontSize="14" TextColor="{StaticResource OnSurface}" HorizontalOptions="Center" />
             </VerticalStackLayout>
         </Grid>
     </Grid>

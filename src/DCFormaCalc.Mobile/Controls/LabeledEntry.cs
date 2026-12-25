@@ -30,10 +30,10 @@ public sealed class LabeledEntry : ContentView
         BindableProperty.Create(nameof(VerticalTextAlignment), typeof(TextAlignment), typeof(LabeledEntry), TextAlignment.Center);
 
     public static readonly BindableProperty TextColorProperty =
-        BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(LabeledEntry), Colors.White);
+        BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(LabeledEntry), Color.FromArgb("#F3EFFB"));
 
     public static readonly BindableProperty PlaceholderColorProperty =
-        BindableProperty.Create(nameof(PlaceholderColor), typeof(Color), typeof(LabeledEntry), Color.FromArgb("#8B96A5"));
+        BindableProperty.Create(nameof(PlaceholderColor), typeof(Color), typeof(LabeledEntry), Color.FromArgb("#A79FC0"));
 
     public static readonly BindableProperty FontSizeProperty =
         BindableProperty.Create(nameof(FontSize), typeof(double), typeof(LabeledEntry), 14.0);
@@ -45,7 +45,7 @@ public sealed class LabeledEntry : ContentView
         BindableProperty.Create(nameof(LabelFontSize), typeof(double), typeof(LabeledEntry), 11.0);
 
     public static readonly BindableProperty LabelColorProperty =
-        BindableProperty.Create(nameof(LabelColor), typeof(Color), typeof(LabeledEntry), Color.FromArgb("#8B96A5"));
+        BindableProperty.Create(nameof(LabelColor), typeof(Color), typeof(LabeledEntry), Color.FromArgb("#A79FC0"));
 
     public static readonly BindableProperty LabelFontAttributesProperty =
         BindableProperty.Create(nameof(LabelFontAttributes), typeof(FontAttributes), typeof(LabeledEntry), FontAttributes.Bold);
@@ -163,16 +163,16 @@ public sealed class LabeledEntry : ContentView
         _label = new Label
         {
             FontSize = 11,
-            TextColor = Color.FromArgb("#8B96A5"),
+            TextColor = Color.FromArgb("#A79FC0"),
             FontAttributes = FontAttributes.Bold,
             CharacterSpacing = 1.4
         };
 
         _entry = new Entry
         {
-            BackgroundColor = Color.FromArgb("#1E2530"),
-            TextColor = Colors.White,
-            PlaceholderColor = Color.FromArgb("#8B96A5"),
+            BackgroundColor = Color.FromArgb("#221A33"),
+            TextColor = Color.FromArgb("#F3EFFB"),
+            PlaceholderColor = Color.FromArgb("#A79FC0"),
             FontSize = 14,
             HeightRequest = 40,
             Margin = new Thickness(0, 4, 0, 0),

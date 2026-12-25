@@ -18,7 +18,7 @@ public sealed class LabeledPicker : ContentView
         BindableProperty.Create(nameof(Title), typeof(string), typeof(LabeledPicker), string.Empty);
 
     public static readonly BindableProperty TextColorProperty =
-        BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(LabeledPicker), Colors.White);
+        BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(LabeledPicker), Color.FromArgb("#F3EFFB"));
 
     public static readonly BindableProperty FontSizeProperty =
         BindableProperty.Create(nameof(FontSize), typeof(double), typeof(LabeledPicker), 14.0);
@@ -30,7 +30,7 @@ public sealed class LabeledPicker : ContentView
         BindableProperty.Create(nameof(LabelFontSize), typeof(double), typeof(LabeledPicker), 11.0);
 
     public static readonly BindableProperty LabelColorProperty =
-        BindableProperty.Create(nameof(LabelColor), typeof(Color), typeof(LabeledPicker), Color.FromArgb("#8B96A5"));
+        BindableProperty.Create(nameof(LabelColor), typeof(Color), typeof(LabeledPicker), Color.FromArgb("#A79FC0"));
 
     public static readonly BindableProperty LabelFontAttributesProperty =
         BindableProperty.Create(nameof(LabelFontAttributes), typeof(FontAttributes), typeof(LabeledPicker), FontAttributes.Bold);
@@ -127,19 +127,19 @@ public sealed class LabeledPicker : ContentView
         _label = new Label
         {
             FontSize = 11,
-            TextColor = Color.FromArgb("#8B96A5"),
+            TextColor = Color.FromArgb("#A79FC0"),
             FontAttributes = FontAttributes.Bold,
             CharacterSpacing = 1.4
         };
 
         _picker = new Picker
         {
-            BackgroundColor = Color.FromArgb("#1E2530"),
-            TextColor = Colors.White,
+            BackgroundColor = Color.FromArgb("#221A33"),
+            TextColor = Color.FromArgb("#F3EFFB"),
             FontSize = 14,
             HeightRequest = 40,
             Margin = new Thickness(0, 4, 0, 0),
-            TitleColor = Color.FromArgb("#8B96A5")
+            TitleColor = Color.FromArgb("#A79FC0")
         };
 
         _picker.SetBinding(Picker.ItemsSourceProperty, new Binding(nameof(ItemsSource), source: this));
@@ -170,7 +170,7 @@ public sealed class LabeledPicker : ContentView
 
     // PlaceholderColor for Picker TitleColor binding
     public static readonly BindableProperty PlaceholderColorProperty =
-        BindableProperty.Create(nameof(PlaceholderColor), typeof(Color), typeof(LabeledPicker), Color.FromArgb("#8B96A5"));
+        BindableProperty.Create(nameof(PlaceholderColor), typeof(Color), typeof(LabeledPicker), Color.FromArgb("#A79FC0"));
 
     public Color PlaceholderColor
     {

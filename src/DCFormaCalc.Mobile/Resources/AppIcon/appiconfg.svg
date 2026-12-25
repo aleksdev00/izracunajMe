@@ -1,5 +1,16 @@
-<svg width="456" height="456" viewBox="0 0 456 456" xmlns="http://www.w3.org/2000/svg">
-  <rect x="118" y="118" width="220" height="220" fill="none" stroke="#E5A93C" stroke-width="14"/>
-  <line x1="118" y1="228" x2="338" y2="228" stroke="#4EA8DE" stroke-width="8"/>
-  <line x1="228" y1="118" x2="228" y2="338" stroke="#4EA8DE" stroke-width="8"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="456" height="456" viewBox="0 0 456 456" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Safe-zone centered geometric Akodo "A" monogram fused with a kitchen cabinet frame -->
+  <g transform="translate(0, 6)">
+    <!-- Outer architectural A-frame cabinet silhouette -->
+    <path d="M228 112 L338 334 H284 L261 286 H195 L172 334 H118 L228 112 Z"
+          fill="#FFFFFF"/>
+    <!-- Inner cutout shaped as upper cabinet compartment -->
+    <path d="M228 182 L249 226 H207 L228 182 Z"
+          fill="#6D28D9"/>
+    <!-- Precision joinery crossbar / drawer reveal accent -->
+    <rect x="190" y="248" width="76" height="18" rx="4" fill="#A78BFA"/>
+    <!-- Minimal cabinet base line -->
+    <rect x="172" y="346" width="112" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.72"/>
+  </g>
 </svg>

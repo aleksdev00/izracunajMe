@@ -1,5 +1,32 @@
-<svg width="456" height="456" viewBox="0 0 456 456" xmlns="http://www.w3.org/2000/svg">
-  <rect x="128" y="128" width="200" height="200" fill="none" stroke="#E5A93C" stroke-width="10"/>
-  <line x1="128" y1="228" x2="328" y2="228" stroke="#4EA8DE" stroke-width="6"/>
-  <line x1="228" y1="128" x2="228" y2="328" stroke="#4EA8DE" stroke-width="6"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="456" height="456" viewBox="0 0 456 456" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="splashGlow" cx="0.5" cy="0.45" r="0.5">
+      <stop offset="0" stop-color="#8B5CF6" stop-opacity="0.32"/>
+      <stop offset="0.65" stop-color="#6D28D9" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#0F0B1A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="markGrad" x1="120" y1="100" x2="336" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="0.5" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle ambient purple glow behind mark -->
+  <circle cx="228" cy="212" r="190" fill="url(#splashGlow)"/>
+
+  <!-- Precision squircle badge housing the Akodo mark -->
+  <rect x="128" y="108" width="200" height="200" rx="48" fill="#181226" stroke="#33284A" stroke-width="3"/>
+  <rect x="136" y="116" width="184" height="184" rx="42" fill="none" stroke="url(#markGrad)" stroke-width="2" stroke-opacity="0.55"/>
+
+  <!-- Geometric Akodo "A" / cabinet monogram -->
+  <path d="M228 144 L292 272 H260 L247 244 H209 L196 272 H164 L228 144 Z" fill="#F3EFFB"/>
+  <path d="M228 186 L240 212 H216 L228 186 Z" fill="#181226"/>
+  <rect x="206" y="222" width="44" height="11" rx="3" fill="#8B5CF6"/>
+
+  <!-- Clean geometric brand bar underneath (font-independent for MAUI Resizetizer) -->
+  <rect x="184" y="336" width="88" height="4" rx="2" fill="#6D28D9"/>
+  <circle cx="172" cy="338" r="2.5" fill="#A78BFA"/>
+  <circle cx="284" cy="338" r="2.5" fill="#A78BFA"/>
 </svg>

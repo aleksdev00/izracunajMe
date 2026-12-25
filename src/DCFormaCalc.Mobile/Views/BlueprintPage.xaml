@@ -1,11 +1,12 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodels="clr-namespace:DCFormaCalc.Mobile.ViewModels"
              x:Class="DCFormaCalc.Mobile.Views.BlueprintPage"
              x:DataType="viewmodels:BlueprintViewModel"
              Title="{Binding Blueprint.KitchenName, StringFormat='Blueprint: {0}', FallbackValue='Blueprint'}"
-             Shell.NavBarIsVisible="True">
+             Shell.NavBarIsVisible="True"
+             BackgroundColor="{StaticResource Background}">
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="{Binding ToggleViewText}"
@@ -16,10 +17,10 @@
                      Priority="1" Order="Primary" />
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid RowDefinitions="Auto,*,Auto" BackgroundColor="{StaticResource Background}">
         <!-- Status bar -->
-        <Border Grid.Row="0" Padding="12,8" BackgroundColor="{DynamicResource SurfaceVariant}" Stroke="{DynamicResource Outline}" StrokeThickness="1" Margin="12,12,12,0">
-            <Label Text="{Binding StatusMessage}" FontSize="14" TextColor="{DynamicResource OnSurfaceVariant}" />
+        <Border Grid.Row="0" Padding="12,8" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Outline}" StrokeThickness="1" Margin="12,12,12,0">
+            <Label Text="{Binding StatusMessage}" FontSize="14" TextColor="{StaticResource OnSurfaceMuted}" />
         </Border>
 
         <!-- 2D SVG View -->
@@ -49,40 +50,21 @@
         </WebView>
 
         <!-- Legend/Info -->
-        <Border Grid.Row="2" Padding="12" BackgroundColor="{DynamicResource SurfaceContainer}" Stroke="{DynamicResource Outline}" StrokeThickness="1" Margin="12,0,12,12">
+        <Border Grid.Row="2" Padding="12" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Outline}" StrokeThickness="1" Margin="12,0,12,12">
             <VerticalStackLayout Spacing="8">
-                <Label Text="{Binding Blueprint, Converter={StaticResource BlueprintInfoConverter}}" FontSize="12" TextColor="{DynamicResource OnSurfaceVariant}" />
+                <Label Text="{Binding Blueprint, Converter={StaticResource BlueprintInfoConverter}}" FontSize="12" TextColor="{StaticResource OnSurfaceMuted}" />
                 <HorizontalStackLayout Spacing="16">
                     <Button Text="Export SVG"
                             Command="{Binding ExportSvgCommand}"
                             IsEnabled="{Binding Blueprint, Converter={StaticResource NotNullConverter}}"
-                            Style="{StaticResource OutlinedButton}" />
+                            Style="{StaticResource OutlineAccentButtonStyle}" />
                     <Button Text="Export 3D"
                             Command="{Binding ExportThreeJsCommand}"
                             IsVisible="{Binding Show3D}"
                             IsEnabled="{Binding Blueprint, Converter={StaticResource NotNullConverter}}"
-                            Style="{StaticResource OutlinedButton}" />
+                            Style="{StaticResource OutlineAccentButtonStyle}" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
         </Border>
     </Grid>
-
-    <ContentPage.Resources>
-        <ResourceDictionary>
-            <Color x:Key="SurfaceVariant">#F5F5F5</Color>
-            <Color x:Key="OnSurfaceVariant">#666666</Color>
-            <Color x:Key="SurfaceContainer">#EEEEEE</Color>
-            <Color x:Key="Outline">#DDDDDD</Color>
-            
-            <Style x:Key="OutlinedButton" TargetType="Button">
-                <Setter Property="BackgroundColor" Value="Transparent" />
-                <Setter Property="TextColor" Value="{DynamicResource Primary}" />
-                <Setter Property="BorderColor" Value="{DynamicResource Primary}" />
-                <Setter Property="BorderWidth" Value="1" />
-                <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="16,8" />
-                <Setter Property="FontSize" Value="14" />
-            </Style>
-        </ResourceDictionary>
-    </ContentPage.Resources>
 </ContentPage>

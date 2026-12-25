@@ -4,9 +4,9 @@
        xmlns:views="clr-namespace:DCFormaCalc.Mobile.Views"
        x:Class="DCFormaCalc.Mobile.AppShell"
        Shell.FlyoutBehavior="Disabled"
-       BackgroundColor="#12161B"
-       ForegroundColor="#E6EDF3"
-       TitleColor="#E6EDF3"
+       BackgroundColor="{StaticResource Background}"
+       ForegroundColor="{StaticResource OnSurface}"
+       TitleColor="{StaticResource OnSurface}"
        Title="Izračunaj Me">
 
   <ShellContent Title="Workspace" ContentTemplate="{DataTemplate views:MainPage}" Route="MainPage" />

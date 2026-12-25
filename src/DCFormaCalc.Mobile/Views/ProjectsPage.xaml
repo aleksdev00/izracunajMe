@@ -6,53 +6,56 @@
              x:Class="DCFormaCalc.Mobile.Views.ProjectsPage"
              x:DataType="vm:ProjectsViewModel"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="#12161B">
+             BackgroundColor="{StaticResource Background}">
 
   <Grid Padding="20,28,20,20" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14">
     <!-- Top Header -->
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-      <Label Grid.Column="0" Text="PROJECTS" FontSize="20" FontAttributes="Bold" CharacterSpacing="1.3" TextColor="#E6EDF3" VerticalOptions="Center" />
-      <Button Grid.Column="1" Text="Refresh" Command="{Binding LoadProjectsCommand}" BackgroundColor="#24303F" TextColor="#4EA8DE" FontSize="12" HeightRequest="36" Padding="12,0" CornerRadius="2" />
-      <Button Grid.Column="2" Text="Logout" Command="{Binding LogoutCommand}" BackgroundColor="#2A1D1F" TextColor="#F87171" FontSize="12" HeightRequest="36" Padding="12,0" CornerRadius="2" />
+      <Label Grid.Column="0" Text="PROJECTS" Style="{StaticResource ScreenTitleStyle}" VerticalOptions="Center" />
+      <Border Grid.Column="1" Style="{StaticResource IconButtonBorderStyle}">
+        <Button Text="Refresh" Command="{Binding LoadProjectsCommand}" BackgroundColor="Transparent" TextColor="{StaticResource AkodoPurpleSoft}" FontSize="12" HeightRequest="44" Padding="0" CornerRadius="10" />
+      </Border>
+      <Border Grid.Column="2" Style="{StaticResource IconButtonBorderStyle}">
+        <Button Text="Logout" Command="{Binding LogoutCommand}" BackgroundColor="Transparent" TextColor="{StaticResource Error}" FontSize="12" HeightRequest="44" Padding="0" CornerRadius="10" />
+      </Border>
     </Grid>
 
     <!-- New Project Card -->
-    <Border Grid.Row="1" Stroke="#2C3643" StrokeThickness="1" BackgroundColor="#181E26" Padding="14">
+    <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="14">
       <VerticalStackLayout Spacing="10">
-        <Label Text="NEW PROJECT" FontSize="11" FontAttributes="Bold" CharacterSpacing="1.2" TextColor="#E5A93C" />
-        <Entry Text="{Binding NewProjectName}" Placeholder="Project name (e.g. Kuhinja Marko)" PlaceholderColor="#55606E" TextColor="#E6EDF3" BackgroundColor="#12161B" />
-        <Entry Text="{Binding NewProjectDescription}" Placeholder="Notes / dimensions (optional)" PlaceholderColor="#55606E" TextColor="#E6EDF3" BackgroundColor="#12161B" />
+        <Label Text="NEW PROJECT" Style="{StaticResource InputLabelStyle}" TextColor="{StaticResource AkodoPurpleSoft}" />
+        <Entry Text="{Binding NewProjectName}" Placeholder="Project name (e.g. Kuhinja Marko)" PlaceholderColor="{StaticResource OnSurfaceMuted}" TextColor="{StaticResource OnSurface}" BackgroundColor="{StaticResource SurfaceRaised}" />
+        <Entry Text="{Binding NewProjectDescription}" Placeholder="Notes / dimensions (optional)" PlaceholderColor="{StaticResource OnSurfaceMuted}" TextColor="{StaticResource OnSurface}" BackgroundColor="{StaticResource SurfaceRaised}" />
         <Button Text="+ Create Project"
                 Command="{Binding CreateProjectCommand}"
                 IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
-                BackgroundColor="#E5A93C"
-                TextColor="#12161B"
-                FontAttributes="Bold"
-                CornerRadius="2"
-                HeightRequest="40" />
+                Style="{StaticResource PrimaryButtonStyle}"
+                HorizontalOptions="Fill" />
       </VerticalStackLayout>
     </Border>
 
-    <Label Grid.Row="2" Text="{Binding StatusMessage}" FontSize="12" TextColor="#A9B4C2" />
+    <Label Grid.Row="2" Text="{Binding StatusMessage}" Style="{StaticResource MutedTextStyle}" />
 
     <!-- Project List -->
     <CollectionView Grid.Row="3" ItemsSource="{Binding Projects}">
       <CollectionView.ItemTemplate>
         <DataTemplate x:DataType="models:ProjectSummaryDto">
-          <Border Stroke="#2C3643" StrokeThickness="1" BackgroundColor="#171C23" Padding="14" Margin="0,0,0,10">
+          <Border Style="{StaticResource CardBorderStyle}" Padding="14" Margin="0,0,0,10">
             <Border.GestureRecognizers>
               <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ProjectsViewModel}}, Path=OpenProjectCommand}"
                                     CommandParameter="{Binding .}" />
             </Border.GestureRecognizers>
-            <VerticalStackLayout Spacing="4">
-              <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" TextColor="#E6EDF3" />
-              <Label Text="{Binding Description}" FontSize="13" TextColor="#A9B4C2" />
-              <Label Text="{Binding UpdatedAtUtc, StringFormat='Updated: {0:yyyy-MM-dd HH:mm}'}" FontSize="11" TextColor="#4EA8DE" />
-            </VerticalStackLayout>
+            <Grid ColumnDefinitions="*,Auto">
+              <VerticalStackLayout Grid.Column="0" Spacing="4">
+                <Label Text="{Binding Name}" Style="{StaticResource BodyTextStyle}" FontAttributes="Bold" />
+                <Label Text="{Binding Description}" Style="{StaticResource MutedTextStyle}" />
+                <Label Text="{Binding UpdatedAtUtc, StringFormat='Updated: {0:yyyy-MM-dd HH:mm}'}" FontSize="11" TextColor="{StaticResource AkodoPurpleSoft}" />
+              </VerticalStackLayout>
+              <Path Grid.Column="1" Data="{StaticResource IconChevronRight}" Stroke="{StaticResource OnSurfaceMuted}" StrokeThickness="1.8" VerticalOptions="Center" />
+            </Grid>
           </Border>
         </DataTemplate>
       </CollectionView.ItemTemplate>
     </CollectionView>
   </Grid>
 </ContentPage>
-
